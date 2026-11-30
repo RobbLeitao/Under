@@ -49,4 +49,7 @@ export const ANIMACIONES: Animacion[] = [
   { clave: 'yakare-camina', ancho: 28, alto: 48, cuadros: 4, fps: 7 },
   { clave: 'yakare-habla', ancho: 28, alto: 48, cuadros: 3, fps: 4 },
   { clave: 'patovica-habla', ancho: 32, alto: 52, cuadros: 3, fps: 4 },
+  // Nube, el dueño de Perrier: al hablar mueve la cabeza y señala (hacia la derecha; espejado, a la izquierda).
+  { clave: 'nube-camina', ancho: 26, alto: 53, cuadros: 4, fps: 7 },
+  { clave: 'nube-habla', ancho: 26, alto: 53, cuadros: 3, fps: 4 },
 ];

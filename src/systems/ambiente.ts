@@ -78,12 +78,15 @@ function ajustar() {
   salida.gain.setTargetAtTime(objetivo, contexto.currentTime, 0.4);
 }
 
-/** Un auto que pasa: ruido con un filtro que sube y baja, y se mueve de un lado al otro. */
-export function pasaUnAuto(): void {
+/**
+ * Un auto que pasa: ruido con un filtro que sube y baja, y se mueve de un lado al otro.
+ * La camioneta de Nube pasa uno con su sentido y su duración (en segundos).
+ */
+export function pasaUnAuto(opciones: { deIzquierda?: boolean; duracion?: number } = {}): void {
   if (!contexto || !salida || !ruido || pausado) return;
   const ahora = contexto.currentTime;
-  const duracion = 2.5 + Math.random() * 2;
-  const deIzquierda = Math.random() < 0.5;
+  const duracion = opciones.duracion ?? 2.5 + Math.random() * 2;
+  const deIzquierda = opciones.deIzquierda ?? Math.random() < 0.5;
 
   const fuente = contexto.createBufferSource();
   fuente.buffer = ruido;

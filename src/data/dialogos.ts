@@ -3,7 +3,7 @@
  * {plataforma} es la plataforma de la banda del diálogo (ver bandas.ts).
  */
 
-export type ClaveHablante = 'jugador' | 'nikola' | 'kiosquero' | 'raulo' | 'jota' | 'fat' | 'el-s' | 'yakare' | 'patovica';
+export type ClaveHablante = 'jugador' | 'nikola' | 'kiosquero' | 'raulo' | 'jota' | 'fat' | 'el-s' | 'yakare' | 'patovica' | 'nube';
 
 export interface Hablante {
   nombre: string;
@@ -11,6 +11,8 @@ export interface Hablante {
   tono: number;
   /** Color del texto cuando habla (cada personaje tiene el suyo, como en Thimbleweed Park). */
   color: string;
+  /** Timbre del balbuceo: por defecto, limpio; rasposa suena áspera (Nube). */
+  voz?: 'rasposa';
 }
 
 export const HABLANTES: Record<ClaveHablante, Hablante> = {
@@ -26,6 +28,8 @@ export const HABLANTES: Record<ClaveHablante, Hablante> = {
   'el-s': { nombre: 'El S', tono: 210, color: '#7FE0B0' },
   yakare: { nombre: 'Yakaré', tono: 170, color: '#A8B8FF' },
   patovica: { nombre: 'Patovica', tono: 95, color: '#C8C8C8' },
+  // Nube, el dueño de Perrier: habla como un viejo, grave y rasposo.
+  nube: { nombre: 'Nube', tono: 85, color: '#B8E070', voz: 'rasposa' },
 };
 
 export interface Linea {
@@ -272,6 +276,14 @@ export const DIALOGOS = {
   },
   'yakare-listo': {
     lineas: [{ quien: 'yakare', texto: 'Segundo micrófono, listo. Vos tranquilo.' }],
+  },
+
+  // Nube, el dueño de Perrier (data/nube.ts): llega, le habla a Raulo y, al irse, al jugador.
+  'nube-raulo': {
+    lineas: [{ quien: 'nube', texto: '¡Raulo, a estos los odio!' }],
+  },
+  'nube-te-odio': {
+    lineas: [{ quien: 'nube', texto: '¡Te odio!' }],
   },
 } satisfies Record<string, Dialogo>;
 

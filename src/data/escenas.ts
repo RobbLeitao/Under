@@ -28,6 +28,11 @@ export interface Personaje {
   si?: Condicion;
   /** Nunca se espeja, ni al caminar hacia la izquierda. Jota es diestro: espejado quedaría zurdo. */
   sinEspejar?: boolean;
+  /**
+   * Está de visita (Nube): arranca escondido y la escena lo muestra y lo mueve. Mientras se ve
+   * entero se lo puede tocar; su zona tocable y su punto "acercarse" se mueven con él.
+   */
+  visita?: boolean;
 }
 
 /**
@@ -114,6 +119,11 @@ export interface DatosEscena {
   reglas?: Regla[];
   /** Es un lugar cerrado (el backstage): sin el ambiente de calle. */
   interior?: boolean;
+  /**
+   * La camioneta de Nube (data/nube.ts): en las escenas con calle 'pasa' de un borde al otro
+   * cada tanto; en Perrier 'estaciona' (la visita la arma la escena). Sin esto, no aparece.
+   */
+  camioneta?: 'pasa' | 'estaciona';
   /** Un tema que suena de fondo, bajito y en bucle, mientras el jugador está en la escena (en segundos). */
   musicaFondo?: { tema: string; desde: number; volumen: number };
 }
@@ -214,6 +224,7 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
   // Todos los que hablan tienen sprite; la viñeta sale arriba de su cabeza.
   anclas: {},
   salidas: { derecha: 'VeredaPerrier' },
+  camioneta: 'pasa',
 };
 
 /** Marca de avance con la que la vereda de Perrier pasa a tener misión (flyer y ventanal encendido). */
@@ -257,6 +268,9 @@ export const VEREDA_PERRIER: DatosEscena = {
       si: JOTA_EN_LA_VEREDA,
       sinEspejar: true,
     },
+    // Nube, el dueño, de visita: llega en la camioneta, entra y se va (data/nube.ts). La
+    // posición es solo la referencia de su zona tocable y de su punto "acercarse".
+    { clave: 'nube', textura: 'nube', x: 100, y: 116, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, visita: true },
   ],
   decorados: [
     // La farola al borde de la vereda (el pie, en y 116): tapa al jugador cuando pasa por detrás.
@@ -288,6 +302,19 @@ export const VEREDA_PERRIER: DatosEscena = {
       respuestas: {
         mirar: 'Jota, el bajista de Exiliado. Está desesperado.',
         agarrar: 'Mejor no.',
+      },
+    },
+    // Nube, mientras está en la vereda: la zona y el punto "acercarse" se mueven con él (el
+    // jugador se para del lado de donde viene).
+    {
+      clave: 'nube',
+      nombre: 'Nube',
+      zona: { x: 90, y: 65, ancho: 20, alto: 51 },
+      acercarse: { x: 84, y: 116 },
+      respuestas: {
+        mirar: 'Nube, el dueño de Perrier. Tiene cara de pocos amigos.',
+        agarrar: 'Mejor no.',
+        hablar: { dialogo: 'nube-te-odio' },
       },
     },
     {
@@ -347,6 +374,7 @@ export const VEREDA_PERRIER: DatosEscena = {
   ],
   anclas: {},
   salidas: { izquierda: 'EsquinaBunker', derecha: 'VeredaVorterix' },
+  camioneta: 'estaciona',
   // Se revisan antes que las reglas de las misiones: sin misión, la misión 2 no arranca.
   reglas: [
     { punto: 'raulo', accion: 'hablar', si: SIN_MISION, respuesta: { dialogo: 'raulo-sin-mision' } },
@@ -509,6 +537,7 @@ export const VEREDA_VORTERIX: DatosEscena = {
   ],
   anclas: {},
   salidas: { izquierda: 'VeredaPerrier' },
+  camioneta: 'pasa',
   // Se revisan antes que las reglas de la misión: sin misión, la misión 3 no arranca.
   reglas: [
     { punto: 'marquesina', accion: 'mirar', si: VORTERIX_SIN_MISION, respuesta: 'Hoy no hay nada. Habrá que volver otra noche.' },

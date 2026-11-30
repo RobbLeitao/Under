@@ -25,6 +25,8 @@ const SPRITES: Record<string, { archivo: string; ancho: number; alto: number }> 
   'el-s': { archivo: 'el-s.svg', ancho: 20, alto: 55 },
   yakare: { archivo: 'yakare.svg', ancho: 22, alto: 46 },
   patovica: { archivo: 'patovica.svg', ancho: 26, alto: 50 },
+  // Nube, el dueño de Perrier.
+  nube: { archivo: 'nube.svg', ancho: 20, alto: 51 },
 };
 
 /** Partes de las escenas en SVG que van aparte del fondo (decorados y objetos), con su tamaño en unidades. */
@@ -39,6 +41,9 @@ const PIEZAS: Record<string, { archivo: string; ancho: number; alto: number }> =
   'farola-vorterix': { archivo: 'farola-vorterix.svg', ancho: 17, alto: 89 },
   // El rollo de cinta sobre la mesa del camarín: desaparece al agarrarlo.
   'cinta-mesa': { archivo: 'cinta-mesa.svg', ancho: 7, alto: 6 },
+  // La camioneta de Nube: dos cuadros de ruedas que se alternan mientras anda.
+  'camioneta-nube-1': { archivo: 'camioneta-nube-1.svg', ancho: 87, alto: 51 },
+  'camioneta-nube-2': { archivo: 'camioneta-nube-2.svg', ancho: 87, alto: 51 },
 };
 
 /** Fondos de 1280x560 (el SVG ya mide eso). */
