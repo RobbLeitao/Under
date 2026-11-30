@@ -521,6 +521,7 @@ Temas: Kainoas, "Magnética"; Avtomata, "Arruinado". Links de las dos bandas: Sp
 - Ya están: fotos de la fachada de Vorterix, del escenario, de FAT, de El S y de Yakaré; logos y temas de las dos bandas.
 - La puerta de artistas y el camarín se dibujan genéricos. FAT, El S y Yakaré ya dieron su OK.
 - El segundo exacto donde empieza cada fragmento de 10 segundos del show.
+- **El marcador de Nikola se queda en el inventario** al terminar la misión (decidido): no se devuelve ni desaparece. Queda para usarlo más adelante, por ejemplo para escribir en paredes o en más combinaciones.
 
 ## Historial de cambios
 
