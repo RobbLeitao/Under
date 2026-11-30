@@ -46,6 +46,56 @@ El celular del jugador funciona como un **inventario virtual**: guarda todo lo q
 - **Notas:** el objetivo de la misión actual, para quien retoma el juego después de un rato.
 - **Agenda:** las fechas de las bandas, cuando se sume el aviso de shows.
 
+### Pistas
+
+Para quien nunca jugó una aventura gráfica, hay un **botón de pistas** con una lamparita, arriba a la derecha, al lado de la pausa (mismo tamaño, mínimo 44 px). En computadora también se pide con la tecla H.
+
+- **El jugador piensa en voz alta:** la pista aparece sobre su cabeza, en su color, como cualquier diálogo.
+- **Dos niveles:** el primer toque da una pista suave (qué hay que hacer, dicho como un pensamiento). El segundo toque da una concreta (cómo hacerlo, y puede nombrar los botones). Los toques siguientes repiten la concreta. Al avanzar un paso, se vuelve a la suave.
+- **Sin castigo ni límite:** pedir pistas no quita nada.
+- **Según el avance:** cada misión tiene su lista de pistas con condiciones (marcas y objetos en el inventario), en sus datos. Gana la primera que se cumple. Fuera de una misión, la pista dice hacia dónde ir.
+- **Un recordatorio para principiantes:** si pasa un minuto sin avanzar, la lamparita titila una vez, suave, para recordar que existe.
+- **Medición:** cada pedido de pista es un evento anónimo con la misión y el paso. Así se ve en qué parte se traba la gente.
+
+**Misión 1** (suave / concreta)
+
+- **Al empezar:** "Ese que llegó apurado busca algo. Podría preguntarle." / "Hablá con Nikola: tocalo y elegí Hablar."
+- **Después de hablar con Nikola:** "Nikola pasó por el kiosco. Capaz el kiosquero vio algo." / "Hablá con el kiosquero."
+- **Después del kiosquero, sin plata:** "El perro tiene hambre y acá no se fía. Necesito plata." / "Mirá debajo del banco de la parada."
+- **Vio las monedas:** "Esas monedas me vendrían bien." / "Agarrá las monedas de abajo del banco."
+- **Con las monedas:** "Con esta plata le puedo comprar algo al perro." / "Dale las monedas al kiosquero: tocá las monedas y después al kiosquero."
+- **Con las galletitas:** "A ver si el perro cambia el pasamontañas por comida." / "Dale las galletitas al perro."
+- **Con el pasamontañas:** "¡Nikola lo está esperando!" / "Dale el pasamontañas a Nikola."
+
+**Misión 2**
+
+- **Misión 1 terminada, todavía en la esquina:** "Esta noche toca Exiliado en Perrier. Queda para la derecha." / "Caminá hasta el borde derecho de la pantalla."
+- **En Perrier, al llegar:** "El encargado sabe todo lo que pasa en Perrier." / "Hablá con Raulo."
+- **Jota salió a la vereda:** "El bajista está desesperado. ¿Qué le habrá pasado?" / "Hablá con Jota."
+- **Después de hablar con Jota:** "Raulo dijo que lo dejara pensar. Capaz ya se le ocurrió algo." / "Hablá con Raulo otra vez."
+- **Sabe lo de la llave:** "La llave está abajo de la rejilla. Necesito algo largo y finito." / "Pedile algo a Jota: hablá con él."
+- **Con la cuerda cortada:** "La punta de la cuerda quedó rara. Mirándola bien…" / "Usá la cuerda en la rejilla: tocá la cuerda y después la rejilla."
+- **Con la llave:** "Raulo dijo que si le sacaba la llave me dejaba pasar." / "Dale la llave a Raulo."
+- **Con las cuerdas nuevas:** "Jota necesita esas cuerdas para tocar." / "Dale las cuerdas a Jota."
+
+**Misión 3**
+
+- **Misión 2 terminada, todavía en Perrier o en la esquina:** "Esta noche tocan Avtomata y Kainoas en Vorterix. Queda pasando Perrier." / "Caminá hasta el borde derecho de la vereda de Perrier."
+- **En Vorterix, al llegar:** "Está agotado… Pero esa cara de la fila la conozco." / "Hablá con Jota, en la fila."
+- **Después de hablar con Jota:** "Jota dijo que fuera a la puerta de artistas de parte de él." / "Hablá con El S, en la puerta de ARTISTAS."
+- **Con la credencial:** "Con esta credencial puedo pasar." / "Dale la credencial al patovica."
+- **En el backstage, sin la letra:** "FAT tiene la letra que El S no se sabe." / "Hablá con FAT, en el camarín."
+- **Con la hoja, sin el marcador:** "Así no se lee desde el escenario. Nikola tenía un marcador…" / "Pedile el marcador a Nikola, en la fila."
+- **Con la hoja y el marcador:** "Así no se lee desde el escenario. Tengo con qué pasarla en grande." / "Combiná la hoja con el marcador: tocá uno en el inventario y después el otro."
+- **Con la letra en grande, sin cinta:** "Ahora hay que pegarla en el piso del escenario. ¿Con qué?" / "Mirá la mesa del camarín."
+- **Con la letra en grande y la cinta:** "Ya tengo todo para pegarla." / "Combiná la letra en grande con la cinta."
+- **Con el machete:** "El machete va donde El S lo pueda leer." / "Usá el machete en el borde del escenario, a la derecha."
+- **Sin el setlist:** "Para un micrófono más, el sonidista tiene que saber." / "Hablá con Yakaré, en la consola."
+- **Con el setlist:** "Yakaré quiere que anote a El S en el setlist." / "Combiná el setlist con el marcador."
+- **Con el setlist anotado:** "Ahora sí, que lo tenga Yakaré." / "Dale el setlist anotado a Yakaré."
+
+**Sin misiones pendientes:** "Por ahora no hay más. Puedo escuchar las bandas en el Phone." / "Tocá Phone, abajo a la derecha."
+
 ## Contenido de la demo
 
 La demo tiene **2 venues, 5 bandas y 3 misiones**. Rob habla con las bandas y los venues para que se sumen; el resto se agrega de a poco.
@@ -370,6 +420,8 @@ Una misión difícil, de 12 a 15 minutos, en el **Teatro Vorterix de Mar del Pla
 
 Se puede ir a Vorterix en cualquier momento. Mientras la misión 2 no esté terminada, la vereda está **sin misión**: la marquesina apagada, la boletería con la persiana baja, las puertas cerradas, sin fila, sin patovica y sin El S, y la misión 3 no arranca.
 
+**Después del show** (misión 3 cumplida), ya no hay fila: terminó la noche. En la despedida de FAT y El S, la vereda tiene las luces todavía prendidas y la puerta abierta, pero no hay fila, vallas, patovica, Nikola ni Jota. Cuando el jugador se va de la pantalla y vuelve, Vorterix está cerrado, como sin misión (igual que el flyer de Perrier, que desaparece al irse). **Mirar la marquesina después del show:** "Ya terminó todo. Qué nochecita."
+
 ### Escenas
 
 1. **La vereda de Vorterix, de noche.** Marquesina con la fecha, boletería con el cartel AGOTADO, la fila de gente con entrada (con Jota y Nikola), un patovica en la puerta y, al costado, la puerta de artistas.
@@ -527,5 +579,6 @@ Temas: Kainoas, "Magnética"; Avtomata, "Arruinado". Links de las dos bandas: Sp
 
 Una línea por hito, de lo más nuevo a lo más viejo. Cada versión del documento se copia a `docs/diseno.md` del repo en un PR cuando se cierra una misión, así el historial de git guarda cada versión. El detalle fino de cada cambio queda en las revisiones del documento.
 
+- **v3 · 30/11/2026 · Misión 3, “El invitado”.** Show de Avtomata + Kainoas en el Teatro Vorterix: FAT, El S y Yakaré (personas reales) y un patovica genérico. Primera misión con objetos combinados. Vereda de Vorterix con y sin misión y después del show, backstage y los dos shows, con los cantantes saltando y flash al ritmo (cuidando la fotosensibilidad). Misión 3 jugable en el juego. Botón de pistas con las pistas de las tres misiones. Nota para después de la demo: más detalle en los personajes.
 - **v2 · 28/11/2026 · Misión 2, "La cuarta cuerda".** Guion y diálogos con Raulo y Jota (Exiliado), vereda de Vinoteca Perrier con y sin misión, flyer de Exiliado en la pared, salón con el show de 10 segundos y botón Saltar, paso de una pantalla a otra por los bordes. Jota es diestro y nunca se espeja. Misión 2 jugable en el juego. Tablero de UNDER en Trello. Primera sincronización completa entre el documento y el repo.
 - **v1 · 27/11/2026 · Misión 1, "El pasamontañas perdido".** Concepto, público y medición. Estilo visual con Thimbleweed Park como norte: personajes cabezones, contorno de color y diálogos flotantes sin viñeta. Logo de El Bunker en 8 bits, kiosco nuevo y cartel de Av. Independencia. Pantalla de inicio, pausa, teclado y misión 1 jugables en el juego.
