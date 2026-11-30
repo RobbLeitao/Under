@@ -35,7 +35,7 @@ Hecho en Claude Design. Los bocetos están en `assets/` y la versión que carga 
 | Interfaz, acento | `#E8C46A` |
 | Interfaz, fondo de botones | `#241F2E` con borde `#3A3348` |
 | Texto secundario | `#9A8FB0` |
-| Texto de diálogo | color de cada personaje (jugador `#F4EFE6`, Nikola `#FF9A4A`, kiosquero `#8FD9FF`, Raulo `#FFD45A`, Jota `#C9A0FF`) con contorno `#0B0810` |
+| Texto de diálogo | color de cada personaje (jugador `#F4EFE6`, Nikola `#FF9A4A`, kiosquero `#8FD9FF`, Raulo `#FFD45A`, Jota `#C9A0FF`, FAT `#FF6B6B`, El S `#7FE0B0`, Yakaré `#A8B8FF`, patovica `#C8C8C8`) con contorno `#0B0810` |
 | Fondo general | `#15131A` |
 
 El cielo se pinta en franjas de 4 unidades, con el borde entre franjas tramado, para que el degradé no se vea escalonado.
@@ -56,6 +56,11 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 | `kiosquero.svg` | 18x23 |
 | `raulo.svg` | 26x59 |
 | `jota.svg` | 36x51 (con el bajo) |
+| `jota-publico.svg` | 20x51 (sin el bajo, en la fila de Vorterix) |
+| `fat.svg` | 26x55 |
+| `el-s.svg` | 20x55 |
+| `yakare.svg` | 22x46 |
+| `patovica.svg` | 26x50 |
 
 - **Jugador, skin metalero:** pelo largo castaño con raya al medio que cae sobre los hombros, chaleco de jean con parches, remera negra con estampa, jean negro, zapatillas blancas.
 - **Nikola (Orate):** pelo oscuro peinado para atrás, con entradas y canas a los costados; lentes de aviador negros que ocupan casi todo el ancho de la cara; bigote negro espeso, la zona de la boca oscura y la barba entrecana a los costados; remera negra y reloj negro. Mira hacia la izquierda.
@@ -63,7 +68,12 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 - **Perro:** marrón claro, con el pasamontañas negro en la boca (y la versión sin él).
 - **Kiosquero:** una silueta violácea (`#24162F`, con un borde de luz `#4B3563`), de la cintura para arriba, recortada contra la luz del fondo del kiosco. Se para detrás del mostrador (pies en y 84) y gesticula al hablar (`kiosquero-habla`). No tiene rasgos a propósito: es un personaje genérico.
 - **Raulo (encargado de Perrier):** el más alto del juego, casi 2 m. De frente: cresta canosa, costados rapados, párpados pesados, barba oscura con canas en el mentón, remera negra. Hojas `raulo-camina` (4 cuadros, 32x61) y `raulo-habla` (3 cuadros, 32x61).
-- **Jota (Exiliado):** estatura media, pelo castaño ondulado por debajo de los hombros, barba tupida, campera de jean negra con botones, remera negra con estampa y el bajo oscuro con golpeador carey. **Es diestro: su sprite nunca se espeja**, ni al caminar hacia la izquierda. Al caminar no balancea los brazos porque sostiene el bajo. Hojas `jota-camina` (4 cuadros, 42x53) y `jota-habla` (3 cuadros, 42x53).
+- **Jota (Exiliado):** estatura media, pelo castaño ondulado por debajo de los hombros, barba tupida, campera de jean negra con botones, remera negra con estampa y el bajo oscuro con golpeador carey. **Es diestro: su sprite nunca se espeja**, ni al caminar hacia la izquierda. Al caminar no balancea los brazos porque sostiene el bajo. Hojas `jota-camina` (4 cuadros, 42x53) y `jota-habla` (3 cuadros, 42x53). En la misión 3 está en la fila de Vorterix, de público y sin el bajo: `jota-publico.svg` y `jota-publico-habla` (3 cuadros, 26x53).
+- **FAT (Kainoas):** alto y grandote. Bandana roja estampada, anteojos oscuros con reflejo azul, barba negra tupida y sonrisa grande, remera negra con el logo de Kainoas, tatuajes en los antebrazos, bermuda negra. Gesticula mucho. Hojas `fat-camina` (4 cuadros, 32x57), `fat-habla` (3 cuadros, 32x57: un brazo arriba, después los dos abiertos) y `fat-salta` (4 cuadros, 32x65).
+- **El S (Avtomata):** alto y flaco. Pelo largo lacio, castaño muy oscuro, barba corta, remera negra con estampa clara, bermuda negra larga, tatuajes. Se ríe mucho y es algo tímido. Hojas `el-s-camina` (4 cuadros, 26x57), `el-s-habla` (3 cuadros, 26x57: se ríe y se tapa la boca) y `el-s-salta` (4 cuadros, 26x65).
+- **Yakaré (sonidista de Vorterix):** estatura media, pelo corto ondulado y barba candado, gris oscuro con canas, buzo negro con capucha y un escudo rojo, pantalón beige. Hojas `yakare-camina` (4 cuadros, 28x48) y `yakare-habla` (3 cuadros, 28x48: asiente y hace los cuernitos).
+- **Patovica (genérico):** grandote, pelado, perilla, auricular, remera negra, brazos cruzados. No camina: `patovica-habla` (3 cuadros, 32x52, solo la cabeza).
+- **Saltar (`-salta`):** se agacha, sube, arriba con los brazos en alto y las piernas encogidas, y cae. Las hojas tienen 10 filas más arriba para el salto: los pies del cuadro quieto quedan en la misma línea que en el sprite base.
 
 ## Escena: esquina de El Bunker
 
@@ -106,6 +116,41 @@ Dibujado a mano en pixel art, solo con negro `#141018`, blanco `#F4EFE6` y rojo 
 
 - **Grande:** `assets/logos/el-bunker.svg`, 72x78 unidades. Para la pantalla de carga, el Phone o el final de la misión.
 - **Cartel de la puerta:** `assets/logos/el-bunker-cartel.svg`, 22x20, sobre una placa clara. El texto "EL BUNKER" lo dibuja el juego encima de la banda roja.
+
+## Escena: vereda de Vorterix
+
+Basada en la foto de la fachada, de noche. De izquierda a derecha: edificio de balcones con un local genérico en la planta baja; la farola; la fachada negra de Vorterix con las ventanas encendidas arriba, la chapa con su grilla, la gran X blanca y los aires acondicionados; la marquesina con **HOY AVTOMATA + KAINOAS**; abajo, la boletería con el cartel **AGOTADO**, las puertas negras con X, la puerta del medio abierta (por donde entra la gente) y el cartel amarillo; a la derecha, el edificio claro con la puerta de **ARTISTAS** (genérica, con lamparita) y un portón; adelante, el árbol. La fila espera a la izquierda, en siluetas, con las vallas.
+
+- **Fondo del juego:** `public/assets/escenas/vereda-vorterix.svg`, sin personajes.
+- **Sin misión** (la misión 2 no terminó): `public/assets/escenas/vereda-vorterix-sin-mision.svg`. Marquesina apagada y sin letras, boletería con la persiana baja, la puerta del medio cerrada con candado, sin fila ni vallas y la lamparita de ARTISTAS apagada. Usa la misma farola.
+- **Farola:** `public/assets/escenas/farola-vorterix.svg` (17x89, en x 61, y 28), decorado con la base en y 116.
+- **Dónde va cada uno:** Nikola y Jota en la fila (x 30 y 54), el patovica en la puerta abierta (x 128), El S al costado de la puerta de artistas (x 250).
+- **Boceto con personajes:** `assets/escenas/vereda-vorterix-boceto.svg`.
+
+## Escena: backstage de Vorterix
+
+`public/assets/escenas/vorterix-backstage.svg`. A la izquierda, el camarín: espejo con lamparitas, la mesa con agua, púas y toallas, un perchero, pósters genéricos y un sillón gastado. En el medio, el marco de la puerta. A la derecha, el costado del escenario: flight cases, la consola de monitores (Yakaré se para detrás, en x 230) y el telón lateral con la luz del show que se filtra.
+
+- **Cinta de embalar:** `public/assets/escenas/cinta-mesa.svg` (7x6, en x 62, y 66), objeto aparte sobre la mesa: desaparece al agarrarla.
+- **Boceto con personajes:** `assets/escenas/vorterix-backstage-boceto.svg`.
+
+## Escenas: los shows en Vorterix
+
+Basadas en la foto del escenario, vistas desde el público: telón gris plisado, fila de lámparas cálidas, cortinas laterales claras, pared izquierda oscura, pared derecha dorada con dibujo de damasco, baranda dorada adelante a la derecha y el público de espaldas en tres filas. **Sin logos de bandas** (se probó un telón con el logo y no quedó bien).
+
+- **Avtomata:** `public/assets/escenas/vorterix-show-avtomata.svg`, luz roja y violeta. El S canta en el centro (x 146, pies en y 87).
+- **Kainoas con El S:** `public/assets/escenas/vorterix-show-kainoas.svg`, luz cálida. FAT en x 120 y El S en x 170 (pies en y 87).
+- Los fondos traen la banda en siluetas y los pies de micrófono. Los cantantes los dibuja el juego con su hoja `-salta`, en bucle, desfasados entre sí.
+- **Flash al ritmo:** mientras suena el tema, destellos suaves sobre el escenario (blanco cálido `#FFF2D0` para Kainoas, rojo `#FF4A6A` para Avtomata): dos por compás, **nunca más de tres por segundo** y sin llenar la pantalla de blanco, por fotosensibilidad. Si el dispositivo pide reducir movimiento, sin flash.
+- **Bocetos con los cantantes:** `assets/escenas/vorterix-show-avtomata-boceto.svg` y `assets/escenas/vorterix-show-kainoas-boceto.svg`.
+
+## Objetos de la misión 3
+
+En `public/assets/objetos/`, de 16x16: `marcador.svg`, `credencial-staff.svg`, `hoja-letra.svg` (la letra chiquita, en lápiz), `letra-grande.svg` (hoja + marcador), `cinta.svg`, `machete.svg` (letra en grande + cinta, con cinta en las esquinas), `setlist.svg` y `setlist-anotado.svg` (setlist + marcador, con la cruz roja del "+ EL S").
+
+## Logos de Kainoas y Avtomata en 8 bits
+
+Dibujados a mano a partir de los originales, en blanco sobre negro: `assets/logos/kainoas-8bits.svg` (50x25, el rombo con llamas y la espiral, con KAINOAS abajo) y `assets/logos/avtomata-8bits.svg` (56x7, letras finas, las A sin travesaño y la O cruzada). No van en los escenarios; quedan para detalles futuros. Las figuritas usan los logos originales (`public/assets/logos/kainoas.png` y `avtomata.png`).
 
 ## Interfaz
 

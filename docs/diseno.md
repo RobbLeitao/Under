@@ -58,7 +58,7 @@ La demo tiene **2 venues, 5 bandas y 3 misiones**. Rob habla con las bandas y lo
 | Avtomata | Modern death metal | El S | Cantante |
 | Exiliado | Rock metal alternativo | Jota | Bajista |
 
-**Venues:** Vinoteca Perrier y Teatro Vorterix. En Perrier está Raulo, el encargado (persona real): aparece en todas las misiones que pasan por ahí y puede ser protagonista de más de una. En la pared de Perrier hay un flyer que cambia con cada misión (la banda que toca esa noche); si el jugador pasa por la vereda y no hay misión en curso, no hay flyer. Sala de ensayo de todas las bandas, por ahora: El Bunker - Estudio y Salas de Ensayo.
+**Venues:** Vinoteca Perrier y Teatro Vorterix. En Perrier está Raulo, el encargado (persona real): aparece en todas las misiones que pasan por ahí y puede ser protagonista de más de una. En la pared de Perrier hay un flyer que cambia con cada misión (la banda que toca esa noche); si el jugador pasa por la vereda y no hay misión en curso, no hay flyer. En Vorterix está Yakaré, el sonidista (persona real), también recurrente. Sala de ensayo de todas las bandas, por ahora: El Bunker - Estudio y Salas de Ensayo.
 
 ### Misiones (borrador)
 
@@ -66,7 +66,7 @@ Las misiones son de público: el jugador no toca, sino que ayuda y descubre. Los
 
 1. **El encuentro (fácil).** En la calle, el jugador se cruza con Nikola, de Orate, que perdió su pasamontañas camino al ensayo. Lo perdió en la misma cuadra de El Bunker, cerca del kiosco. Recompensa: un tema de Orate en el Phone del jugador y la invitación a escucharlos en {plataforma}.
 2. **La cuarta cuerda: el show de Exiliado en Vinoteca Perrier (media).** A Jota se le corta la cuarta cuerda del bajo antes del show, y el jugador consigue un repuesto para que Exiliado pueda tocar. Recompensa: la figurita de Jota y un tema de Exiliado en el Phone. Guion completo más abajo. Abismal y Peke pasan a otra misión, a definir.
-3. **La noche del show en Teatro Vorterix (difícil).** Tocan Kainoas y Avtomata, pero antes del show algo falla: un cable, un pedal o un músico que no llega. El jugador ayuda a FAT y a El S combinando objetos y pistas de las misiones anteriores. Recompensa: la música de las 5 bandas y el álbum completo.
+3. **La noche del show en Teatro Vorterix (difícil).** Abre Avtomata y cierra Kainoas, que invita a El S a cantar el último tema como sorpresa. El jugador no tiene entrada (está agotado), entra como staff y arma la sorpresa combinando objetos, con ayuda de personajes de las misiones anteriores. Recompensa: las figuritas de FAT y El S y un tema de cada banda. Guion completo más abajo.
 
 ## Música y puente con el mundo real
 
@@ -129,6 +129,8 @@ Como el público incluye menores, la medición es anónima: los eventos no se as
 - [ ] Definir de antemano qué resultado haría seguir, cambiar o frenar
 
 **Estado al 28/11:** la pantalla de inicio, la misión 1 y la misión 2 están terminadas en el juego. Lo que sigue está en el tablero de Trello (ver el Historial de cambios). El seguimiento de recursos está en la planilla "UNDER: qué necesita cada misión".
+
+**Nota para después de la demo:** los personajes van a tener más detalle, todavía más cerca de Thimbleweed Park: siguen siendo pixel art, pero con más píxeles para trabajar caras, ropa y gestos. Se encara una vez que la demo sea jugable de punta a punta, con la pantalla de inicio, el menú, la plaza y la navegación entre pantallas.
 
 ## Riesgos y temas abiertos
 
@@ -357,6 +359,168 @@ Los diálogos de Raulo y de Jota se ajustan con ellos, para que suenen como habl
 ### Temas abiertos
 
 - Pendiente para más adelante: la misión de Abismal y Peke.
+
+## Misión 3: "El invitado" (guion, borrador)
+
+Una misión difícil, de 12 a 15 minutos, en el **Teatro Vorterix de Mar del Plata**, la noche de **Avtomata + Kainoas**. Avtomata abre; Kainoas cierra por trayectoria e invita a **El S** a cantar el último tema, como sorpresa. Presenta a **FAT** (Kainoas), a **El S** (Avtomata) y a **Yakaré**, el sonidista de Vorterix. Es la primera misión que **combina objetos**. A diferencia de las anteriores, el show se hace igual: lo que está en juego es que el jugador entre (está agotado) y que salga bien la sorpresa del cierre.
+
+### Cómo se llega
+
+**Caminando,** por el borde derecho de la vereda de Perrier, y se vuelve por el borde izquierdo de Vorterix. Cuando haya más misiones se puede sumar algo en el medio.
+
+Se puede ir a Vorterix en cualquier momento. Mientras la misión 2 no esté terminada, la vereda está **sin misión**: la marquesina apagada, la boletería con la persiana baja, las puertas cerradas, sin fila, sin patovica y sin El S, y la misión 3 no arranca.
+
+### Escenas
+
+1. **La vereda de Vorterix, de noche.** Marquesina con la fecha, boletería con el cartel AGOTADO, la fila de gente con entrada (con Jota y Nikola), un patovica en la puerta y, al costado, la puerta de artistas.
+2. **El backstage.** El camarín compartido, con una mesa (agua, púas, toallas, cinta de embalar), y el costado del escenario, con Yakaré en la consola de monitores.
+3. **El show.** Dos escenas cortas, sin control del jugador y con botón Saltar: la apertura de Avtomata y el cierre de Kainoas con El S.
+
+### Paso a paso
+
+**Primera parte: entrar**
+
+1. **Llegar.** La boletería dice AGOTADO y el patovica no deja pasar a nadie sin entrada.
+2. **Hablar con Jota,** en la fila (guiño a la misión 2). Reconoce al jugador y lo manda a la puerta de artistas, de su parte.
+3. **Hablar con Nikola,** en la fila (guiño a la misión 1). Le presta un **marcador**.
+4. **La puerta de artistas.** El S sale a tomar aire. Al nombrar a Jota, confía en el jugador y le cuenta la sorpresa: va a cantar el último tema con Kainoas, pero no se sabe la segunda estrofa. Él no puede dar vueltas sin que lo vean; al jugador no lo conoce nadie. Le da una **credencial de staff**.
+5. **Dar la credencial al patovica.** El jugador pasa al backstage y Avtomata sale a tocar (escena corta del show, con su tema). Después, el tema sigue sonando de fondo mientras se arma la sorpresa.
+
+**Segunda parte: la sorpresa**
+
+6. **Hablar con FAT,** en el camarín. Le da la **hoja con la letra**, escrita en lápiz y muy chiquita.
+7. **Combinar la hoja con el marcador:** la **letra en grande**.
+8. **Agarrar la cinta** de la mesa del camarín.
+9. **Combinar la letra en grande con la cinta:** el **machete**, para pegar en el piso del escenario, como los setlists.
+10. **Hablar con Yakaré.** Sin anotarlo en la planilla no arma un segundo micrófono. Le da al jugador el **setlist** de Kainoas.
+11. **Combinar el setlist con el marcador:** el **setlist anotado** ("+ EL S" en el último tema).
+12. **Dar el setlist anotado a Yakaré y usar el machete en el escenario.** Termina Avtomata y todo está listo para el cierre.
+
+**El show**
+
+13. **El cierre.** Kainoas toca y, en el último tema, FAT llama a El S. Cantan los dos, con el jugador al costado del escenario. Suenan unos 10 segundos del tema de Kainoas que se gana en esta misión.
+14. **De vuelta en la vereda,** con la gente saliendo. FAT y El S se despiden juntos del jugador. Cierre y recompensas.
+
+### Diálogos (borrador)
+
+**Cómo hablan.** FAT es muy excéntrico y gesticula mucho; saluda con "¿Cómo andás, vieja?". El S se ríe mucho: es algo tímido pero extrovertido. Yakaré saluda con "¿Qué hace'?"; el resto de su forma de hablar, por ahora, es genérica. El patovica es genérico.
+
+**Antes de terminar la misión 2** (sin show: marquesina apagada y todo cerrado)
+
+- **Mirar la marquesina:** "Hoy no hay nada. Habrá que volver otra noche."
+- **Mirar la puerta:** "Cerrado. Con candado."
+
+**1. Llegar**
+
+- **Mirar la boletería:** "AGOTADO. Obvio."
+- **Patovica:** "¿Entrada? Sin entrada no pasás, flaco."
+
+**2. Jota, en la fila**
+
+- **Jota:** "¡Eh, el de la cuerda! ¿No conseguiste entrada? Se agotó en un día."
+- **Jota:** "Andá a la puerta de artistas y decile a El S que vas de mi parte."
+
+**3. Nikola, en la fila**
+
+- **Nikola:** "¡{jugador}! ¿Qué hacés, man?"
+- **Pedirle algo:** "¿Un marcador? Tomá, con este firmo pasamontañas." El jugador recibe el **marcador**.
+
+**4. La puerta de artistas**
+
+- **El S:** "Jaja, ¿y vos quién sos?"
+- **Jugador:** "Vengo de parte de Jota."
+- **El S:** "¡Ah, sos el de Perrier! Jaja. Bueno, escuchá… te cuento algo, pero no se lo digas a nadie."
+- **El S:** "Kainoas me invitó a cantar el último tema. Es sorpresa."
+- **El S:** "El problema es que la segunda estrofa no me la sé. Jaja. Bueno, no da risa."
+- **El S:** "Yo no puedo andar dando vueltas, me ve todo el mundo. A vos no te conoce nadie. Tomá, con esto pasás."
+- El jugador recibe la **credencial de staff**.
+
+**5. Entrar**
+
+- **Patovica:** "Staff. Pasá."
+- (Avtomata sale a tocar: unos 10 segundos de su tema, con Saltar.)
+
+**6. FAT, en el camarín**
+
+- **FAT** (con los brazos abiertos): "¿Cómo andás, vieja? ¿Vos sos el cómplice?"
+- **FAT:** "Tomá la letra. La escribí en el flete, viniendo para acá, con un lápiz que encontré."
+- El jugador recibe la **hoja con la letra**.
+- **Mirar la hoja:** "Letra chiquita, en lápiz. Desde el escenario no se lee ni a palos."
+
+**7. La letra en grande**
+
+- **Combinar la hoja con el marcador:** "La paso en grande." El jugador recibe la **letra en grande**.
+
+**8. La mesa del camarín**
+
+- **Mirar la mesa:** "Botellas de agua, púas, toallas y un rollo de cinta de embalar."
+- **Agarrar la cinta:** el jugador recibe la **cinta**.
+
+**9. El machete**
+
+- **Combinar la letra en grande con la cinta:** "Listo, para pegar en el piso. Como los setlists." El jugador recibe el **machete**.
+
+**10. Yakaré, en la consola**
+
+- **Yakaré:** "¿Qué hace'?"
+- **Yakaré:** "¿Un micrófono más en el último tema? Si no está en la planilla, no existe."
+- **Yakaré:** "Tomá el setlist de Kainoas. Anotalo y traémelo."
+- El jugador recibe el **setlist**.
+
+**11. El setlist anotado**
+
+- **Combinar el setlist con el marcador:** "Último tema: + EL S." El jugador recibe el **setlist anotado**.
+
+**12. Todo listo**
+
+- **Dar el setlist anotado a Yakaré:** "Ahora sí. Segundo micrófono, listo."
+- **Usar el machete en el escenario:** "Pegado. Que no lo pise nadie."
+
+**13. El cierre**
+
+- **FAT, desde el escenario** (gesticulando): "¡VORTERIX! ¡Para el último tema, suban a El S!"
+- (Suenan unos 10 segundos del tema de Kainoas que el jugador gana en esta misión, con El S cantando como invitado.)
+
+**14. De vuelta en la vereda**
+
+- **FAT:** "¡Vieja, sos un genio! Tomá, escuchanos en {plataforma}."
+- **El S:** "Jaja, me salió la segunda estrofa y todo. Escuchá Avtomata también, eh."
+
+Los diálogos de FAT, El S y Yakaré se ajustan con ellos, para que suenen como hablan.
+
+### Recompensas
+
+- Las **figuritas de FAT y de El S** en el álbum.
+- Un **tema de Kainoas** y un **tema de Avtomata** en el Phone: los mismos temas originales que suenan en el show (el de Kainoas en el cierre con El S; el de Avtomata en su apertura), desde los archivos que pasan las bandas.
+- Los **enlaces para escuchar a Kainoas y a Avtomata** en {plataforma}.
+
+Temas: Kainoas, "Magnética"; Avtomata, "Arruinado". Links de las dos bandas: Spotify (para cargar en `src/data/bandas.ts`).
+
+### Recursos necesarios
+
+| Tipo | Elementos |
+| --- | --- |
+| Fondos | La vereda de Vorterix (marquesina, boletería, fila, puerta de artistas); el backstage (camarín y costado del escenario); el escenario para las dos escenas del show |
+| Personajes | FAT, El S y Yakaré (personas reales, con animaciones de caminar y de hablar); el patovica (genérico); Jota y Nikola en la fila; público en siluetas |
+| Objetos | Marcador, credencial de staff, hoja con la letra, letra en grande, cinta, machete, setlist, setlist anotado |
+| Interfaz | Combinar objetos en el inventario (arrastrar uno sobre otro, o tocar uno y después el otro) |
+| Logos | Kainoas y Avtomata, para las figuritas |
+| Música | Un tema original de Kainoas y uno de Avtomata, con su fragmento de unos 10 segundos para el show |
+
+### Notas para el arte y el desarrollo
+
+- **Combinar objetos es una mecánica nueva:** se toca un objeto del inventario y después otro del inventario (o se arrastra uno sobre otro). Las combinaciones que no sirven responden con una frase corta.
+- **El marcador no se gasta:** se usa en dos combinaciones.
+- FAT y El S son altos; El S es más flaco.
+- **En el escenario, los cantantes saltan:** FAT y El S tienen una animación de saltar de 4 cuadros (se agachan, suben, brazos en alto, caen). En el cierre saltan los dos, un poco desfasados.
+- **Flash al ritmo del tema:** mientras suena el tema en el show, las luces destellan dos veces por compás (blanco cálido para Kainoas, rojo para Avtomata). Por fotosensibilidad, **nunca más de tres destellos por segundo**, suaves y sin pantalla blanca entera; si el dispositivo pide reducir movimiento, el flash se apaga.
+- **Sin logos de bandas en los escenarios:** se probó un telón de fondo con el logo y no quedó bien.
+
+### Temas abiertos
+
+- Ya están: fotos de la fachada de Vorterix, del escenario, de FAT, de El S y de Yakaré; logos y temas de las dos bandas.
+- La puerta de artistas y el camarín se dibujan genéricos. FAT, El S y Yakaré ya dieron su OK.
+- El segundo exacto donde empieza cada fragmento de 10 segundos del show.
 
 ## Historial de cambios
 
