@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import { ANCHO, ALTO_ESCENA, BOTONES_ARRIBA, ESCALA } from '../config';
-import type { DatosEscena, Lado, Personaje, PuntoInteres, Respuesta } from '../data/escenas';
+import type { DatosEscena, Lado, Personaje, PuntoInteres, Respuesta, Superficie } from '../data/escenas';
 import { RESPUESTAS_POR_DEFECTO, RESPUESTA_USAR_POR_DEFECTO } from '../data/acciones';
-import { DIALOGOS, type ClaveHablante, type Dialogo } from '../data/dialogos';
+import { DIALOGOS, type ClaveHablante, type Dialogo, type Linea } from '../data/dialogos';
 import { OBJETOS } from '../data/objetos';
 import { RESPUESTA_NO_COMBINA } from '../data/combinaciones';
 import type { Accion, Efecto, Mision, Regla } from '../data/misiones/tipos';
-import { cumple, guardarEscena, hayNovedades } from '../systems/estado';
+import { cumple, firmaEn, guardarEscena, guardarFirma, hayNovedades } from '../systems/estado';
+import { pixelesFirma, type FuenteFibron } from '../systems/firmas';
+import { cargarNombre } from '../systems/guardado';
 import { contarSinAvance, pedirPista } from '../systems/pistas';
 import { aplicarEfectos, buscarCombinacion, buscarRegla, misionQueTermina, texturaDe } from '../systems/misiones';
 import { inventario } from '../systems/inventario';
@@ -46,6 +48,8 @@ const PASOS_ENTRADA = 16;
 const MS_FUNDIDO = 280;
 /** Cada cuánto se revisa si la escena quedó libre (sin diálogo, pista ni escena automática). */
 const MS_REVISAR_LIBRE = 200;
+/** Las firmas que van sobre el fondo: por encima de él y de los carteles, detrás de todo lo demás. */
+const PROFUNDIDAD_FIRMA = 0.5;
 
 type Direccion = 'izquierda' | 'derecha' | 'arriba' | 'abajo';
 
@@ -211,6 +215,12 @@ export abstract class EscenaJuego extends Phaser.Scene {
         .setDepth(datos.y * ESCALA + 1);
       this.objetosEnEscena.push({ sprite, datos });
       if (datos.brilla) this.destello(sprite);
+    }
+
+    // Las firmas con el fibrón que ya estaban.
+    for (const superficie of this.datos.superficies ?? []) {
+      const nombre = firmaEn(this.claveFirma(superficie));
+      if (nombre) this.dibujarFirma(superficie, nombre);
     }
 
     this.colocarJugador();
@@ -907,7 +917,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
     if (this.ocupado) return;
     const punto = this.datos.puntos.find((q) => this.puntoActivo(q) && this.zonas.get(q.clave)?.getBounds().contains(x, y));
     if (!punto) return;
-    this.seleccionar(punto);
+    this.seleccionar(punto, objeto);
     void this.actuar({ usar: objeto });
   }
 
@@ -915,17 +925,19 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private tocarPunto(punto: PuntoInteres) {
     if (this.ocupado) return;
     const objeto = this.barra.objetoElegido;
-    this.seleccionar(punto);
+    this.seleccionar(punto, objeto);
     if (objeto) {
       this.barra.elegirObjeto(null);
       void this.actuar({ usar: objeto });
     }
   }
 
-  private seleccionar(punto: PuntoInteres) {
+  /** Elige el punto y camina hasta él (para firmar con el marcador, al costado de la superficie). */
+  private seleccionar(punto: PuntoInteres, objeto?: string | null) {
     this.seleccionado = punto;
     this.barra.setObjetivo(punto.nombre);
-    const destino = this.acercarseA(punto);
+    const firma = objeto === 'marcador' ? this.datos.superficies?.find((s) => s.punto === punto.clave)?.acercarse : undefined;
+    const destino = firma ? { x: firma.x * ESCALA, y: firma.y * ESCALA } : this.acercarseA(punto);
     this.caminarHacia(destino.x, destino.y, false);
   }
 
@@ -946,6 +958,17 @@ export abstract class EscenaJuego extends Phaser.Scene {
     await this.llegada;
     // Si mientras caminaba tocó otra cosa, la acción ya no corresponde.
     if (this.seleccionado !== punto) {
+      this.ocupado = false;
+      return;
+    }
+
+    // El marcador de Nikola sobre una superficie clara: firma.
+    const superficie =
+      typeof accion !== 'string' && accion.usar === 'marcador'
+        ? this.datos.superficies?.find((s) => s.punto === punto.clave)
+        : undefined;
+    if (superficie) {
+      await this.firmar(superficie);
       this.ocupado = false;
       return;
     }
@@ -992,6 +1015,55 @@ export abstract class EscenaJuego extends Phaser.Scene {
       this.barra.mostrarMensaje(`Conseguiste ${nombres}. Tocá el objeto abajo y después dónde usarlo.`, 6000);
     }
     this.ocupado = false;
+  }
+
+  /** Clave con la que se guarda la firma de una superficie de esta escena. */
+  private claveFirma(superficie: Superficie) {
+    return `${this.datos.clave}:${superficie.punto}`;
+  }
+
+  /**
+   * Firma con el fibrón (docs/diseno.md): una sola vez por superficie. La primera vez aparece el
+   * nombre, el jugador lo dice y, si está, alguien responde. El marcador no se gasta.
+   */
+  private async firmar(superficie: Superficie) {
+    const clave = this.claveFirma(superficie);
+    if (firmaEn(clave)) {
+      await this.dialogo(DIALOGOS['firma-repetida']);
+      return;
+    }
+    const nombre = cargarNombre() ?? 'vos';
+    guardarFirma(clave, nombre);
+    this.dibujarFirma(superficie, nombre);
+
+    const lineas: Linea[] = [...DIALOGOS['firma-primera'].lineas];
+    const reaccion = superficie.reaccion;
+    if (reaccion && this.estaEnEscena(reaccion.quien)) lineas.push(...DIALOGOS[reaccion.dialogo].lineas);
+    await this.dialogo({ lineas });
+  }
+
+  /** El personaje está en la escena y se lo ve (El S solo está la noche del show). */
+  private estaEnEscena(clave: string) {
+    const personaje = this.datos.personajes.find((p) => p.clave === clave);
+    const sprite = this.sprite(clave);
+    return !!personaje && cumple(personaje.si) && !!sprite?.visible && sprite.alpha === 1;
+  }
+
+  /**
+   * Dibuja el nombre con la letra de fibron.json, a escala, en su superficie: sobre el fondo,
+   * detrás de los personajes, o con su decorado, por encima (el vidrio de la parada).
+   */
+  private dibujarFirma(superficie: Superficie, nombre: string) {
+    const fuente = this.cache.json.get('fibron') as FuenteFibron | undefined;
+    if (!fuente) return;
+    const decorado = this.datos.decorados.find((d) => d.textura === superficie.decorado);
+    const tinta = this.add
+      .graphics()
+      .setDepth(decorado ? decorado.base * ESCALA + 0.1 : PROFUNDIDAD_FIRMA)
+      .fillStyle(Phaser.Display.Color.HexStringToColor(fuente.tinta).color);
+    for (const p of pixelesFirma(nombre, fuente)) {
+      tinta.fillRect((superficie.firma.x + p.x) * ESCALA, (superficie.firma.y + p.y) * ESCALA, ESCALA, ESCALA);
+    }
   }
 
   /** Aplica efectos y pone la escena de acuerdo con el avance. Devuelve los objetos que se agregaron. */

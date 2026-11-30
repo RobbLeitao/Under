@@ -76,6 +76,8 @@ export class Preload extends Phaser.Scene {
   }
 
   preload() {
+    // La letra de las firmas con el fibrón (systems/firmas.ts).
+    this.load.json('fibron', 'assets/fuentes/fibron.json');
     for (const [clave, archivo] of Object.entries(FONDOS)) this.load.svg(clave, `assets/escenas/${archivo}`);
     for (const [clave, p] of Object.entries(PIEZAS)) {
       this.load.svg(clave, `assets/escenas/${p.archivo}`, { width: p.ancho * ESCALA, height: p.alto * ESCALA });

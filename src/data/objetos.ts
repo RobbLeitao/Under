@@ -24,7 +24,12 @@ export const OBJETOS: Record<string, Objeto> = {
   'cuerdas-bajo': { nombre: 'un juego de cuerdas de bajo', mirar: 'Cuerdas de bajo nuevas, en su sobre.' },
   // Misión 3. Algunos se combinan entre sí (data/combinaciones.ts). El marcador no se gasta.
   // Provisorios: salvo la hoja, el guion no dice qué se ve al mirarlos.
-  marcador: { nombre: 'el marcador de Nikola', mirar: 'Un marcador negro, grueso. Con este firma pasamontañas.' },
+  // Sirve para firmar en las superficies claras (data/escenas.ts, `superficies`). En lo demás, no.
+  marcador: {
+    nombre: 'el marcador de Nikola',
+    mirar: 'Un marcador negro, grueso. Con este firma pasamontañas.',
+    usarEnOtraCosa: 'Ahí no se va a leer.',
+  },
   'credencial-staff': { nombre: 'la credencial de staff', mirar: 'Dice STAFF. Con esto paso.' },
   'hoja-letra': {
     nombre: 'la hoja con la letra',

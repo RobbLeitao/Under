@@ -88,6 +88,29 @@ export interface ObjetoEnEscena {
   brilla?: boolean;
 }
 
+/**
+ * Una superficie clara donde se puede firmar con el fibrón de Nikola (docs/estilo-visual.md,
+ * "Firmas con el fibrón"). Se usa el marcador sobre su punto y aparece el nombre del jugador.
+ */
+export interface Superficie {
+  /** Punto de la escena que se toca para firmar: uno propio o uno que ya existe (la puerta). */
+  punto: string;
+  /** Esquina de arriba a la izquierda de la firma, en unidades. */
+  firma: { x: number; y: number };
+  /**
+   * Dónde se para el jugador para firmar (pies), si no es el `acercarse` del punto: al costado,
+   * para no tapar la firma mientras la dice.
+   */
+  acercarse?: { x: number; y: number };
+  /**
+   * Si está, la firma se dibuja con ese decorado, por encima (el vidrio de la parada). Si no,
+   * va sobre el fondo, detrás de los personajes.
+   */
+  decorado?: string;
+  /** Quién responde la primera vez que se firma, si está en la escena, y qué dice. */
+  reaccion?: { quien: string; dialogo: ClaveDialogo };
+}
+
 /** Lado de la escena por el que se entra o se sale caminando. */
 export type Lado = 'izquierda' | 'derecha';
 
@@ -105,6 +128,8 @@ export interface DatosEscena {
   decorados: Decorado[];
   objetos: ObjetoEnEscena[];
   puntos: PuntoInteres[];
+  /** Dónde se puede firmar con el fibrón. */
+  superficies?: Superficie[];
   /** Dónde salen las viñetas de quien habla sin sprite en la escena (arriba de la cabeza). */
   anclas: Partial<Record<ClaveHablante, { x: number; y: number }>>;
   /**
@@ -220,6 +245,29 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
         agarrar: 'Está cerrada.',
       },
     },
+    // Superficies para firmar con el fibrón (abajo, en `superficies`). Van al final: donde se
+    // superponen con alguien, gana el otro.
+    {
+      clave: 'persiana-local',
+      nombre: 'la persiana',
+      zona: { x: 70, y: 50, ancho: 46, alto: 42 },
+      acercarse: { x: 93, y: 108 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'Una persiana baja. Clarita, sin una firma.' },
+    },
+    {
+      clave: 'vidrio-parada',
+      nombre: 'el vidrio de la parada',
+      zona: { x: 10, y: 74, ancho: 36, alto: 24 },
+      acercarse: { x: 30, y: 114 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'El vidrio de la parada del colectivo.' },
+    },
+  ],
+  superficies: [
+    { punto: 'persiana-local', firma: { x: 76, y: 78 }, acercarse: { x: 124, y: 108 } },
+    // Va con el decorado de la parada, por encima del vidrio.
+    { punto: 'vidrio-parada', firma: { x: 13, y: 80 }, decorado: 'parada-colectivo', acercarse: { x: 58, y: 113 } },
   ],
   // Todos los que hablan tienen sprite; la viñeta sale arriba de su cabeza.
   anclas: {},
@@ -371,6 +419,33 @@ export const VEREDA_PERRIER: DatosEscena = {
         agarrar: 'No entra ni un dedo.',
       },
     },
+    // Superficies para firmar con el fibrón (abajo, en `superficies`); la puerta es la de arriba.
+    {
+      clave: 'persiana-garaje',
+      nombre: 'la persiana del garaje',
+      zona: { x: 232, y: 40, ancho: 56, alto: 60 },
+      acercarse: { x: 260, y: 108 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'La persiana de un garaje.', agarrar: 'Está cerrada.' },
+    },
+    {
+      clave: 'puerta-vecino',
+      nombre: 'la puerta del vecino',
+      zona: { x: 18, y: 64, ancho: 18, alto: 36 },
+      acercarse: { x: 27, y: 108 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'La puerta del vecino. Blanca, impecable.', agarrar: 'Está cerrada.' },
+    },
+  ],
+  superficies: [
+    {
+      punto: 'puerta',
+      firma: { x: 153, y: 84 },
+      acercarse: { x: 192, y: 110 },
+      reaccion: { quien: 'raulo', dialogo: 'firma-raulo' },
+    },
+    { punto: 'persiana-garaje', firma: { x: 246, y: 82 }, acercarse: { x: 234, y: 108 } },
+    { punto: 'puerta-vecino', firma: { x: 19, y: 84 }, acercarse: { x: 60, y: 108 } },
   ],
   anclas: {},
   salidas: { izquierda: 'EsquinaBunker', derecha: 'VeredaVorterix' },
@@ -534,6 +609,25 @@ export const VEREDA_VORTERIX: DatosEscena = {
       // Provisorias: no están en el guion.
       respuestas: { mirar: 'Dice ARTISTAS. Por acá entran las bandas.', agarrar: 'Está cerrada.' },
     },
+    // Superficie para firmar con el fibrón (abajo, en `superficies`). Con FAT en la vereda
+    // (la despedida), FAT tapa casi toda la zona y gana él.
+    {
+      clave: 'persiana-garaje',
+      nombre: 'la persiana del garaje',
+      zona: { x: 260, y: 62, ancho: 28, alto: 38 },
+      acercarse: { x: 274, y: 107 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'La persiana del garaje del teatro.', agarrar: 'Está cerrada.' },
+    },
+  ],
+  superficies: [
+    {
+      punto: 'puerta-artistas',
+      firma: { x: 225, y: 84 },
+      acercarse: { x: 212, y: 106 },
+      reaccion: { quien: 'el-s', dialogo: 'firma-el-s' },
+    },
+    { punto: 'persiana-garaje', firma: { x: 262, y: 86 }, acercarse: { x: 302, y: 106 } },
   ],
   anclas: {},
   salidas: { izquierda: 'VeredaPerrier' },
@@ -622,6 +716,18 @@ export const BACKSTAGE_VORTERIX: DatosEscena = {
       // Provisoria: no está en el guion.
       respuestas: { mirar: 'El costado del escenario. Desde acá se ve a Avtomata tocando.' },
     },
+    // Superficie para firmar con el fibrón (abajo, en `superficies`).
+    {
+      clave: 'espejo',
+      nombre: 'el espejo',
+      zona: { x: 18, y: 22, ancho: 60, alto: 34 },
+      acercarse: { x: 48, y: 106 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'El espejo del camarín.', agarrar: 'Está amurado.' },
+    },
+  ],
+  superficies: [
+    { punto: 'espejo', firma: { x: 22, y: 46 }, reaccion: { quien: 'fat', dialogo: 'firma-fat' } },
   ],
   anclas: {},
   interior: true,
