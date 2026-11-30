@@ -101,6 +101,15 @@ export function novedadesVistas() {
   if (marcas.delete(MARCA_NOVEDADES)) guardar();
 }
 
+/**
+ * Resumen del avance: las marcas (salvo la de novedades del Phone, que no es avance) y lo que hay
+ * en el inventario. Cambia cuando aparece una marca nueva o cambia el inventario.
+ */
+export function firmaAvance(): string {
+  const lista = [...marcas].filter((m) => m !== MARCA_NOVEDADES).sort();
+  return `${lista.join(',')}|${[...inventario.lista()].sort().join(',')}`;
+}
+
 export function cumple(condicion: Condicion | undefined): boolean {
   if (!condicion) return true;
   return (

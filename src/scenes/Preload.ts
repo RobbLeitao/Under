@@ -49,9 +49,16 @@ const FONDOS: Record<string, string> = {
   'fondo-salon-perrier-show': 'salon-perrier-show.svg',
   'fondo-vereda-vorterix': 'vereda-vorterix.svg',
   'fondo-vereda-vorterix-sin-mision': 'vereda-vorterix-sin-mision.svg',
+  'fondo-vereda-vorterix-despues-del-show': 'vereda-vorterix-despues-del-show.svg',
   'fondo-vorterix-backstage': 'vorterix-backstage.svg',
   'fondo-vorterix-show-avtomata': 'vorterix-show-avtomata.svg',
   'fondo-vorterix-show-kainoas': 'vorterix-show-kainoas.svg',
+};
+
+/** Íconos de la interfaz en pixel art, con su tamaño en unidades (se rasterizan a x4). */
+const INTERFAZ: Record<string, { archivo: string; ancho: number; alto: number }> = {
+  // La lamparita del botón de pistas.
+  lamparita: { archivo: 'lamparita.svg', ancho: 10, alto: 11 },
 };
 
 /** Los íconos del inventario miden 16x16 unidades. */
@@ -67,6 +74,9 @@ export class Preload extends Phaser.Scene {
     for (const [clave, archivo] of Object.entries(FONDOS)) this.load.svg(clave, `assets/escenas/${archivo}`);
     for (const [clave, p] of Object.entries(PIEZAS)) {
       this.load.svg(clave, `assets/escenas/${p.archivo}`, { width: p.ancho * ESCALA, height: p.alto * ESCALA });
+    }
+    for (const [clave, i] of Object.entries(INTERFAZ)) {
+      this.load.svg(clave, `assets/ui/${i.archivo}`, { width: i.ancho * ESCALA, height: i.alto * ESCALA });
     }
     for (const [clave, s] of Object.entries(SPRITES)) {
       this.load.svg(clave, `assets/sprites/${s.archivo}`, {

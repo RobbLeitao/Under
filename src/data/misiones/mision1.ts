@@ -108,4 +108,56 @@ export const MISION_1: Mision = {
     { personaje: 'perro', textura: 'perro-sin-pasamontanas', si: { con: ['perro-solto'] } },
     { personaje: 'nikola', textura: 'nikola-pasamontanas', si: { con: ['mision1-completa'] } },
   ],
+
+  // Botón de pistas (docs/diseno.md, Pistas). Primero lo que tiene en la mano, después las charlas.
+  pistas: [
+    {
+      paso: 'fuera-de-la-esquina',
+      escenas: ['VeredaPerrier', 'VeredaVorterix'],
+      // Provisoria: el guion no dice qué pasa si se va de la esquina antes de terminar la misión 1.
+      suave: 'Me parece que en la esquina de El Bunker alguien necesita una mano.',
+      concreta: 'Volvé a la esquina de El Bunker: caminá hacia la izquierda.',
+    },
+    {
+      paso: 'con-el-pasamontanas',
+      si: { tiene: ['pasamontanas'] },
+      suave: '¡Nikola lo está esperando!',
+      concreta: 'Dale el pasamontañas a Nikola.',
+    },
+    {
+      paso: 'con-las-galletitas',
+      si: { tiene: ['galletitas'] },
+      suave: 'A ver si el perro cambia el pasamontañas por comida.',
+      concreta: 'Dale las galletitas al perro.',
+    },
+    {
+      paso: 'con-las-monedas',
+      si: { tiene: ['monedas'] },
+      suave: 'Con esta plata le puedo comprar algo al perro.',
+      concreta: 'Dale las monedas al kiosquero: tocá las monedas y después al kiosquero.',
+    },
+    {
+      paso: 'al-empezar',
+      si: { sin: ['nikola-conto'] },
+      suave: 'Ese que llegó apurado busca algo. Podría preguntarle.',
+      concreta: 'Hablá con Nikola: tocalo y elegí Hablar.',
+    },
+    {
+      paso: 'despues-de-nikola',
+      si: { sin: ['kiosquero-conto'] },
+      suave: 'Nikola pasó por el kiosco. Capaz el kiosquero vio algo.',
+      concreta: 'Hablá con el kiosquero.',
+    },
+    {
+      paso: 'vio-las-monedas',
+      si: { con: ['vio-monedas'], sin: ['agarro-monedas'] },
+      suave: 'Esas monedas me vendrían bien.',
+      concreta: 'Agarrá las monedas de abajo del banco.',
+    },
+    {
+      paso: 'sin-plata',
+      suave: 'El perro tiene hambre y acá no se fía. Necesito plata.',
+      concreta: 'Mirá debajo del banco de la parada.',
+    },
+  ],
 };

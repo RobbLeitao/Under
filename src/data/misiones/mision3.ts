@@ -80,8 +80,6 @@ export const MISION_3: Mision = {
     // Paso 5: la credencial al patovica.
     darCredencial({ usar: 'credencial-staff' }),
     darCredencial('hablar'),
-    // Provisoria: después del show, el patovica ya no pide entrada.
-    { punto: 'patovica', accion: 'hablar', si: { con: ['mision3-completa'] }, respuesta: { dialogo: 'patovica-adentro' } },
     // Paso 1: sin entrada no se pasa.
     { punto: 'patovica', accion: 'hablar', respuesta: { dialogo: 'patovica-sin-entrada' } },
 
@@ -178,4 +176,85 @@ export const MISION_3: Mision = {
   ],
 
   apariencias: [],
+
+  // Botón de pistas (docs/diseno.md, Pistas). Primero lo que tiene en la mano, después las charlas.
+  pistas: [
+    {
+      paso: 'con-el-setlist-anotado',
+      si: { tiene: ['setlist-anotado'] },
+      suave: 'Ahora sí, que lo tenga Yakaré.',
+      concreta: 'Dale el setlist anotado a Yakaré.',
+    },
+    {
+      paso: 'con-el-machete',
+      si: { tiene: ['machete'] },
+      suave: 'El machete va donde El S lo pueda leer.',
+      concreta: 'Usá el machete en el borde del escenario, a la derecha.',
+    },
+    {
+      paso: 'con-la-letra-y-la-cinta',
+      si: { tiene: ['letra-grande', 'cinta'] },
+      suave: 'Ya tengo todo para pegarla.',
+      concreta: 'Combiná la letra en grande con la cinta.',
+    },
+    {
+      paso: 'con-la-letra-sin-cinta',
+      si: { tiene: ['letra-grande'] },
+      suave: 'Ahora hay que pegarla en el piso del escenario. ¿Con qué?',
+      concreta: 'Mirá la mesa del camarín.',
+    },
+    {
+      paso: 'con-la-hoja-y-el-marcador',
+      si: { tiene: ['hoja-letra', 'marcador'] },
+      suave: 'Así no se lee desde el escenario. Tengo con qué pasarla en grande.',
+      concreta: 'Combiná la hoja con el marcador: tocá uno en el inventario y después el otro.',
+    },
+    {
+      paso: 'con-la-hoja-sin-marcador',
+      si: { tiene: ['hoja-letra'] },
+      suave: 'Así no se lee desde el escenario. Nikola tenía un marcador…',
+      concreta: 'Pedile el marcador a Nikola, en la fila.',
+    },
+    {
+      paso: 'con-el-setlist',
+      si: { tiene: ['setlist'] },
+      suave: 'Yakaré quiere que anote a El S en el setlist.',
+      concreta: 'Combiná el setlist con el marcador.',
+    },
+    {
+      paso: 'backstage-sin-la-letra',
+      si: { con: ['entro-backstage'], sin: ['fat-dio-letra'] },
+      suave: 'FAT tiene la letra que El S no se sabe.',
+      concreta: 'Hablá con FAT, en el camarín.',
+    },
+    {
+      paso: 'sin-el-setlist',
+      si: { con: ['entro-backstage'], sin: ['yakare-dio-setlist'] },
+      suave: 'Para un micrófono más, el sonidista tiene que saber.',
+      concreta: 'Hablá con Yakaré, en la consola.',
+    },
+    {
+      paso: 'con-la-credencial',
+      si: { tiene: ['credencial-staff'] },
+      suave: 'Con esta credencial puedo pasar.',
+      concreta: 'Dale la credencial al patovica.',
+    },
+    {
+      paso: 'despues-de-jota',
+      si: { con: ['jota-fila-conto'] },
+      suave: 'Jota dijo que fuera a la puerta de artistas de parte de él.',
+      concreta: 'Hablá con El S, en la puerta de ARTISTAS.',
+    },
+    {
+      paso: 'en-vorterix',
+      escenas: ['VeredaVorterix'],
+      suave: 'Está agotado… Pero esa cara de la fila la conozco.',
+      concreta: 'Hablá con Jota, en la fila.',
+    },
+    {
+      paso: 'hacia-vorterix',
+      suave: 'Esta noche tocan Avtomata y Kainoas en Vorterix. Queda pasando Perrier.',
+      concreta: 'Caminá hasta el borde derecho de la vereda de Perrier.',
+    },
+  ],
 };

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ANCHO, ALTO_ESCENA, ESCALA } from '../config';
+import { ANCHO, ALTO_ESCENA, BOTONES_ARRIBA, ESCALA } from '../config';
 import type { DatosEscena, Lado, Personaje, PuntoInteres, Respuesta } from '../data/escenas';
 import { RESPUESTAS_POR_DEFECTO, RESPUESTA_USAR_POR_DEFECTO } from '../data/acciones';
 import { DIALOGOS, type ClaveHablante, type Dialogo } from '../data/dialogos';
@@ -7,6 +7,7 @@ import { OBJETOS } from '../data/objetos';
 import { RESPUESTA_NO_COMBINA } from '../data/combinaciones';
 import type { Accion, Efecto, Mision, Regla } from '../data/misiones/tipos';
 import { cumple, guardarEscena, hayNovedades } from '../systems/estado';
+import { contarSinAvance, pedirPista } from '../systems/pistas';
 import { aplicarEfectos, buscarCombinacion, buscarRegla, misionQueTermina, texturaDe } from '../systems/misiones';
 import { inventario } from '../systems/inventario';
 import { cortarFragmento, estaSonando, hayFragmento, tocarFragmento } from '../systems/musica';
@@ -30,7 +31,9 @@ const MS_PASEO_QUIETO = [1500, 4000];
 const MS_ENTRE_AUTOS = [7000, 18000];
 /** Con teclado, el movimiento en profundidad (arriba/abajo) es más lento: la vereda es angosta. */
 const FACTOR_PROFUNDIDAD = 0.5;
-const LADO_BOTON_PAUSA = 56;
+const { lado: LADO_BOTON, margen: MARGEN_BOTONES, separacion: SEPARACION_BOTONES } = BOTONES_ARRIBA;
+/** Cada cuánto se cuenta el tiempo sin avance (para que la lamparita titile). */
+const MS_CHEQUEO_AVANCE = 1000;
 /** Tocar el piso a menos de esto del borde (en unidades) lleva a la escena de al lado. */
 const MARGEN_SALIDA = 12;
 /** Al entrar o salir por un borde, el jugador arranca o termina fuera de la pantalla, a esta distancia (unidades). */
@@ -82,7 +85,7 @@ interface Obstaculo extends Punto {
  * Escena de juego armada a partir de sus datos (data/escenas.ts) y de las misiones que pasan
  * ahí: fondo, decorados, objetos, personajes y puntos para tocar. Se camina tocando el piso
  * o con el teclado (flechas o WASD); al tocar a alguien o algo, el jugador se acerca y se
- * elige una acción en la barra. Esc o P pausan. Por los bordes con `salidas` se pasa
+ * elige una acción en la barra. Esc o P pausan; H (o la lamparita) pide una pista. Por los bordes con `salidas` se pasa
  * caminando a la escena de al lado.
  */
 export abstract class EscenaJuego extends Phaser.Scene {
@@ -223,6 +226,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, alVolver));
 
     this.crearBotonPausa();
+    this.crearBotonPistas();
     this.crearTeclas();
 
     // Se crean al revés: en Phaser la última zona queda arriba, y así gana la primera de la
@@ -393,10 +397,10 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
   /** Botón de pausa arriba a la derecha; queda por encima de las viñetas. */
   private crearBotonPausa() {
-    const x = ANCHO - 16 - LADO_BOTON_PAUSA;
-    const y = 16;
+    const x = ANCHO - MARGEN_BOTONES - LADO_BOTON;
+    const y = MARGEN_BOTONES;
     const fondo = this.add
-      .rectangle(x, y, LADO_BOTON_PAUSA, LADO_BOTON_PAUSA, 0x241f2e, 0.9)
+      .rectangle(x, y, LADO_BOTON, LADO_BOTON, 0x241f2e, 0.9)
       .setOrigin(0)
       .setStrokeStyle(4, 0x3a3348)
       .setDepth(21000)
@@ -408,6 +412,52 @@ export abstract class EscenaJuego extends Phaser.Scene {
       .fillRect(x + 18, y + 16, 8, 24)
       .fillRect(x + 30, y + 16, 8, 24);
     fondo.on('pointerup', () => this.abrirPausa());
+  }
+
+  /**
+   * Botón de pistas, a la izquierda de la pausa: borde dorado y la lamparita. Si pasa un minuto
+   * sin avance, titila una vez, suave (docs/estilo-visual.md, Interfaz).
+   */
+  private crearBotonPistas() {
+    // A la izquierda de la pausa, del mismo tamaño.
+    const x = ANCHO - MARGEN_BOTONES - LADO_BOTON * 2 - SEPARACION_BOTONES;
+    const y = MARGEN_BOTONES;
+    const fondo = this.add
+      .rectangle(x, y, LADO_BOTON, LADO_BOTON, 0x241f2e, 0.9)
+      .setOrigin(0)
+      .setStrokeStyle(4, 0xe8c46a)
+      .setDepth(21000)
+      .setInteractive({ useHandCursor: true });
+    const brillo = this.add
+      .rectangle(x, y, LADO_BOTON, LADO_BOTON, 0xe8c46a)
+      .setOrigin(0)
+      .setDepth(21001)
+      .setAlpha(0);
+    this.add
+      .image(x + LADO_BOTON / 2, y + LADO_BOTON / 2, 'lamparita')
+      .setDepth(21002);
+    fondo.on('pointerup', () => void this.darPista());
+
+    this.time.addEvent({
+      delay: MS_CHEQUEO_AVANCE,
+      loop: true,
+      callback: () => {
+        if (!contarSinAvance(MS_CHEQUEO_AVANCE)) return;
+        this.tweens.add({ targets: brillo, alpha: 0.35, duration: 450, yoyo: true, ease: 'Sine.easeInOut' });
+      },
+    });
+  }
+
+  /**
+   * El jugador piensa en voz alta la pista que corresponde (data/misiones/, campo `pistas`):
+   * sobre su cabeza, en su color, como cualquier diálogo.
+   */
+  private async darPista() {
+    if (this.ocupado || this.saliendo || !this.scene.isActive()) return;
+    this.ocupado = true;
+    const { texto } = pedirPista(this.datos.clave);
+    await this.dialogo({ lineas: [{ quien: 'jugador', texto }] });
+    this.ocupado = false;
   }
 
   private abrirPausa() {
@@ -433,6 +483,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
     };
     teclado.on('keydown-ESC', () => this.abrirPausa());
     teclado.on('keydown-P', () => this.abrirPausa());
+    teclado.on('keydown-H', () => void this.darPista());
   }
 
   update(tiempo: number, delta: number) {
