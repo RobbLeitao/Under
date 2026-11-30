@@ -135,6 +135,7 @@ Basada en la foto de la fachada, de noche. De izquierda a derecha: edificio de b
 
 `public/assets/escenas/vorterix-backstage.svg`. A la izquierda, el camarín: espejo con lamparitas, la mesa con agua, púas y toallas, un perchero, pósters genéricos y un sillón gastado. En el medio, el marco de la puerta. A la derecha, el costado del escenario: flight cases, la consola de monitores (Yakaré se para detrás, en x 230) y el telón lateral con la luz del show que se filtra.
 
+- **Machete pegado:** `public/assets/escenas/machete-pegado.svg` (15x6: el papel con la letra en el piso, con cinta en las puntas). Con `machete-pegado`, va en el borde del escenario del backstage (x 296, y 109) y en el cierre de Kainoas, a los pies de El S (x 176, y 87 en el fondo del show).
 - **Cinta de embalar:** `public/assets/escenas/cinta-mesa.svg` (7x6, en x 62, y 66), objeto aparte sobre la mesa: desaparece al agarrarla.
 - **Boceto con personajes:** `assets/escenas/vorterix-backstage-boceto.svg`.
 
