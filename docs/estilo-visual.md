@@ -122,6 +122,7 @@ Dibujado a mano en pixel art, solo con negro `#141018`, blanco `#F4EFE6` y rojo 
 Basada en la foto de la fachada, de noche. De izquierda a derecha: edificio de balcones con un local genérico en la planta baja; la farola; la fachada negra de Vorterix con las ventanas encendidas arriba, la chapa con su grilla, la gran X blanca y los aires acondicionados; la marquesina con **HOY AVTOMATA + KAINOAS**; abajo, la boletería con el cartel **AGOTADO**, las puertas negras con X, la puerta del medio abierta (por donde entra la gente) y el cartel amarillo; a la derecha, el edificio claro con la puerta de **ARTISTAS** (genérica, con lamparita) y un portón; adelante, el árbol. La fila espera a la izquierda, en siluetas, con las vallas.
 
 - **Fondo del juego:** `public/assets/escenas/vereda-vorterix.svg`, sin personajes.
+- **Sin misión** (la misión 2 no terminó): `public/assets/escenas/vereda-vorterix-sin-mision.svg`. Marquesina apagada y sin letras, boletería con la persiana baja, la puerta del medio cerrada con candado, sin fila ni vallas y la lamparita de ARTISTAS apagada. Usa la misma farola.
 - **Farola:** `public/assets/escenas/farola-vorterix.svg` (17x89, en x 61, y 28), decorado con la base en y 116.
 - **Dónde va cada uno:** Nikola y Jota en la fila (x 30 y 54), el patovica en la puerta abierta (x 128), El S al costado de la puerta de artistas (x 250).
 - **Boceto con personajes:** `assets/escenas/vereda-vorterix-boceto.svg`.

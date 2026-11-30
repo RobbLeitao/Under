@@ -368,6 +368,8 @@ Una misión difícil, de 12 a 15 minutos, en el **Teatro Vorterix de Mar del Pla
 
 **Caminando,** por el borde derecho de la vereda de Perrier, y se vuelve por el borde izquierdo de Vorterix. Cuando haya más misiones se puede sumar algo en el medio.
 
+Se puede ir a Vorterix en cualquier momento. Mientras la misión 2 no esté terminada, la vereda está **sin misión**: la marquesina apagada, la boletería con la persiana baja, las puertas cerradas, sin fila, sin patovica y sin El S, y la misión 3 no arranca.
+
 ### Escenas
 
 1. **La vereda de Vorterix, de noche.** Marquesina con la fecha, boletería con el cartel AGOTADO, la fila de gente con entrada (con Jota y Nikola), un patovica en la puerta y, al costado, la puerta de artistas.
@@ -402,6 +404,11 @@ Una misión difícil, de 12 a 15 minutos, en el **Teatro Vorterix de Mar del Pla
 ### Diálogos (borrador)
 
 **Cómo hablan.** FAT es muy excéntrico y gesticula mucho; saluda con "¿Cómo andás, vieja?". El S se ríe mucho: es algo tímido pero extrovertido. Yakaré saluda con "¿Qué hace'?"; el resto de su forma de hablar, por ahora, es genérica. El patovica es genérico.
+
+**Antes de terminar la misión 2** (sin show: marquesina apagada y todo cerrado)
+
+- **Mirar la marquesina:** "Hoy no hay nada. Habrá que volver otra noche."
+- **Mirar la puerta:** "Cerrado. Con candado."
 
 **1. Llegar**
 
