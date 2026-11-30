@@ -61,6 +61,7 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 | `el-s.svg` | 20x55 |
 | `yakare.svg` | 22x46 |
 | `patovica.svg` | 26x50 |
+| `nube.svg` | 20x51 |
 
 - **Jugador, skin metalero:** pelo largo castaño con raya al medio que cae sobre los hombros, chaleco de jean con parches, remera negra con estampa, jean negro, zapatillas blancas.
 - **Nikola (Orate):** pelo oscuro peinado para atrás, con entradas y canas a los costados; lentes de aviador negros que ocupan casi todo el ancho de la cara; bigote negro espeso, la zona de la boca oscura y la barba entrecana a los costados; remera negra y reloj negro. Mira hacia la izquierda.
@@ -73,6 +74,8 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 - **El S (Avtomata):** alto y flaco. Pelo largo lacio, castaño muy oscuro, barba corta, remera negra con estampa clara, bermuda negra larga, tatuajes. Se ríe mucho y es algo tímido. Hojas `el-s-camina` (4 cuadros, 26x57), `el-s-habla` (3 cuadros, 26x57: se ríe y se tapa la boca) y `el-s-salta` (4 cuadros, 26x65).
 - **Yakaré (sonidista de Vorterix):** estatura media, pelo corto ondulado y barba candado, gris oscuro con canas, buzo negro con capucha y un escudo rojo, pantalón beige. Hojas `yakare-camina` (4 cuadros, 28x48) y `yakare-habla` (3 cuadros, 28x48: asiente y hace los cuernitos).
 - **Patovica (genérico):** grandote, pelado, perilla, auricular, remera negra, brazos cruzados. No camina: `patovica-habla` (3 cuadros, 32x52, solo la cabeza).
+- **Nube (dueño de Perrier):** estatura media/alta y esbelto. Sombrero de paja con cinta negra, pelo largo oscuro atado (la colita cae sobre un hombro), anteojos de marco grueso con cristales claros, boca seria, saco claro de lino abierto, remera negra con estampa de colores, pantalón oscuro. Texto `#B8E070`. Todavía sin animaciones.
+- **La camioneta de Nube:** `public/assets/escenas/camioneta-nube-1.svg` y `-2.svg` (87x51, dos cuadros de ruedas para cuando anda). De costado, mirando a la izquierda: compacta y alta, techo un poco redondeado, amarilla con la franja verde abajo, portaequipajes, barro y raspones. Sin marca ni logos.
 - **Saltar (`-salta`):** se agacha, sube, arriba con los brazos en alto y las piernas encogidas, y cae. Las hojas tienen 10 filas más arriba para el salto: los pies del cuadro quieto quedan en la misma línea que en el sprite base.
 
 ## Escena: esquina de El Bunker

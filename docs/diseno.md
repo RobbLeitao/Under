@@ -110,6 +110,8 @@ La demo tiene **2 venues, 5 bandas y 3 misiones**. Rob habla con las bandas y lo
 
 **Venues:** Vinoteca Perrier y Teatro Vorterix. En Perrier está Raulo, el encargado (persona real): aparece en todas las misiones que pasan por ahí y puede ser protagonista de más de una. En la pared de Perrier hay un flyer que cambia con cada misión (la banda que toca esa noche); si el jugador pasa por la vereda y no hay misión en curso, no hay flyer. En Vorterix está Yakaré, el sonidista (persona real), también recurrente. Sala de ensayo de todas las bandas, por ahora: El Bunker - Estudio y Salas de Ensayo.
 
+**Nube, el dueño de Vinoteca Perrier** (persona real, NPC; permiso a confirmar). Estatura media/alta y esbelto, sombrero de paja con cinta negra, pelo largo atado, anteojos de marco grueso, saco claro y remera negra con estampa. Habla como un viejo, con modismos de antes y voz rasposa (su balbuceo es grave). Anda en su camioneta amarilla con la franja verde. Arte aprobado en el canvas ("Nube, el dueño de Perrier, y su camioneta"). Los diálogos son un borrador a revisar: "¡Epa, purrete! ¿Qué andás haciendo por acá?", "En mis tiempos los recitales eran con un parlante y gracias. ¡Ahora miralos!", "Esta chancha tiene más kilómetros que yo, eh.", "Macanudo el pibe. Pasá, pasá, que adentro está lindo." Propuesta de cuándo aparece, a confirmar: a veces llega a Perrier en la camioneta, estaciona y se baja a charlar; y de vez en cuando la camioneta pasa por la calle en cualquier escena.
+
 ### Misiones (borrador)
 
 Las misiones son de público: el jugador no toca, sino que ayuda y descubre. Los nombres de venues y bandas se completan cuando confirmen.
