@@ -285,6 +285,24 @@ export const DIALOGOS = {
   'nube-te-odio': {
     lineas: [{ quien: 'nube', texto: '¡Te odio!' }],
   },
+
+  // Firmar con el fibrón de Nikola (docs/diseno.md). La primera vez en cada superficie, y si ya firmó ahí.
+  'firma-primera': {
+    lineas: [{ quien: 'jugador', texto: '{jugador} estuvo acá.' }],
+  },
+  'firma-repetida': {
+    lineas: [{ quien: 'jugador', texto: 'Ya firmé acá.' }],
+  },
+  // Los que reaccionan a la firma, si están (borrador del guion).
+  'firma-raulo': {
+    lineas: [{ quien: 'raulo', texto: 'Eh, pendejo… Bueno, dejala. Quedó linda.' }],
+  },
+  'firma-el-s': {
+    lineas: [{ quien: 'el-s', texto: 'Jaja, ¡quedó buenísima!' }],
+  },
+  'firma-fat': {
+    lineas: [{ quien: 'fat', texto: '¡Vieja, ahora sos parte de la historia de Vorterix!' }],
+  },
 } satisfies Record<string, Dialogo>;
 
 export type ClaveDialogo = keyof typeof DIALOGOS;

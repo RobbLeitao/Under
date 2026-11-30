@@ -12,6 +12,8 @@ interface Guardado {
   recompensas: string[];
   /** Escena donde estaba el jugador, para seguir ahí al volver a jugar. */
   escena?: string;
+  /** Firmas con el fibrón: "<escena>:<punto>" → el nombre que se escribió ahí. */
+  firmas?: Record<string, string>;
 }
 
 const CLAVE = 'partida';
@@ -19,6 +21,7 @@ const CLAVE = 'partida';
 const marcas = new Set<string>();
 const recompensas = new Set<string>();
 let escena: string | null = null;
+const firmas = new Map<string, string>();
 
 function guardar() {
   const datos: Guardado = {
@@ -27,6 +30,7 @@ function guardar() {
     inventario: [...inventario.lista()],
     recompensas: [...recompensas],
     escena: escena ?? undefined,
+    firmas: Object.fromEntries(firmas),
   };
   escribirJSON(CLAVE, datos);
 }
@@ -39,13 +43,15 @@ export function iniciarEstado() {
     datos.recompensas.forEach((r) => recompensas.add(r));
     inventario.cargar(datos.inventario);
     escena = datos.escena ?? null;
+    for (const [clave, nombre] of Object.entries(datos.firmas ?? {})) firmas.set(clave, nombre);
   }
   inventario.on('cambio', guardar);
 }
 
-/** Borra el progreso (no el nombre del jugador). */
+/** Borra el progreso y las firmas (no el nombre del jugador). */
 export function reiniciarPartida() {
   marcas.clear();
+  firmas.clear();
   recompensas.clear();
   escena = null;
   inventario.cargar([]);
@@ -60,6 +66,17 @@ export function escenaGuardada(): string | null {
 export function guardarEscena(clave: string) {
   if (escena === clave) return;
   escena = clave;
+  guardar();
+}
+
+/** El nombre que se firmó en esa superficie ("<escena>:<punto>"), o null si todavía no se firmó. */
+export function firmaEn(clave: string): string | null {
+  return firmas.get(clave) ?? null;
+}
+
+/** Guarda una firma. No es avance de misión: no cuenta para las pistas. */
+export function guardarFirma(clave: string, nombre: string) {
+  firmas.set(clave, nombre);
   guardar();
 }
 
