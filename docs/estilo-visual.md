@@ -61,6 +61,7 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 | `el-s.svg` | 20x55 |
 | `yakare.svg` | 22x46 |
 | `patovica.svg` | 26x50 |
+| `nube.svg` | 20x51 |
 
 - **Jugador, skin metalero:** pelo largo castaño con raya al medio que cae sobre los hombros, chaleco de jean con parches, remera negra con estampa, jean negro, zapatillas blancas.
 - **Nikola (Orate):** pelo oscuro peinado para atrás, con entradas y canas a los costados; lentes de aviador negros que ocupan casi todo el ancho de la cara; bigote negro espeso, la zona de la boca oscura y la barba entrecana a los costados; remera negra y reloj negro. Mira hacia la izquierda.
@@ -73,6 +74,8 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 - **El S (Avtomata):** alto y flaco. Pelo largo lacio, castaño muy oscuro, barba corta, remera negra con estampa clara, bermuda negra larga, tatuajes. Se ríe mucho y es algo tímido. Hojas `el-s-camina` (4 cuadros, 26x57), `el-s-habla` (3 cuadros, 26x57: se ríe y se tapa la boca) y `el-s-salta` (4 cuadros, 26x65).
 - **Yakaré (sonidista de Vorterix):** estatura media, pelo corto ondulado y barba candado, gris oscuro con canas, buzo negro con capucha y un escudo rojo, pantalón beige. Hojas `yakare-camina` (4 cuadros, 28x48) y `yakare-habla` (3 cuadros, 28x48: asiente y hace los cuernitos).
 - **Patovica (genérico):** grandote, pelado, perilla, auricular, remera negra, brazos cruzados. No camina: `patovica-habla` (3 cuadros, 32x52, solo la cabeza).
+- **Nube (dueño de Perrier):** estatura media/alta y esbelto. Sombrero de paja con cinta negra, pelo largo oscuro atado (la colita cae sobre un hombro), anteojos de marco grueso con cristales claros, boca seria, saco claro de lino abierto, remera negra con estampa de colores, pantalón oscuro. Texto `#B8E070`. Hojas `nube-camina` (4 cuadros, 26x53) y `nube-habla` (3 cuadros, 26x53: mueve la cabeza y señala).
+- **La camioneta de Nube:** `public/assets/escenas/camioneta-nube-1.svg` y `-2.svg` (87x51, dos cuadros de ruedas que se alternan cada 130 ms mientras anda). De costado, mirando a la izquierda (hacia la derecha va espejada). Anda por la calle, con las ruedas apoyadas en y 138, y tapa lo que esté en la vereda detrás de ella. En Perrier estaciona a la izquierda (x 4), frente al edificio vecino, para no tapar la puerta ni la rejilla: compacta y alta, techo un poco redondeado, amarilla con la franja verde abajo, portaequipajes, barro y raspones. Sin marca ni logos.
 - **Saltar (`-salta`):** se agacha, sube, arriba con los brazos en alto y las piernas encogidas, y cae. Las hojas tienen 10 filas más arriba para el salto: los pies del cuadro quieto quedan en la misma línea que en el sprite base.
 
 ## Escena: esquina de El Bunker
@@ -122,6 +125,7 @@ Dibujado a mano en pixel art, solo con negro `#141018`, blanco `#F4EFE6` y rojo 
 Basada en la foto de la fachada, de noche. De izquierda a derecha: edificio de balcones con un local genérico en la planta baja; la farola; la fachada negra de Vorterix con las ventanas encendidas arriba, la chapa con su grilla, la gran X blanca y los aires acondicionados; la marquesina con **HOY AVTOMATA + KAINOAS**; abajo, la boletería con el cartel **AGOTADO**, las puertas negras con X, la puerta del medio abierta (por donde entra la gente) y el cartel amarillo; a la derecha, el edificio claro con la puerta de **ARTISTAS** (genérica, con lamparita) y un portón; adelante, el árbol. La fila espera a la izquierda, en siluetas, con las vallas.
 
 - **Fondo del juego:** `public/assets/escenas/vereda-vorterix.svg`, sin personajes.
+- **Después del show** (misión 3 cumplida): `public/assets/escenas/vereda-vorterix-despues-del-show.svg`. Luces prendidas y la puerta abierta con gente adentro, pero sin fila ni vallas. Usa la misma farola. Al volver a la pantalla, se usa el fondo sin misión.
 - **Sin misión** (la misión 2 no terminó): `public/assets/escenas/vereda-vorterix-sin-mision.svg`. Marquesina apagada y sin letras, boletería con la persiana baja, la puerta del medio cerrada con candado, sin fila ni vallas y la lamparita de ARTISTAS apagada. Usa la misma farola.
 - **Farola:** `public/assets/escenas/farola-vorterix.svg` (17x89, en x 61, y 28), decorado con la base en y 116.
 - **Dónde va cada uno:** Nikola y Jota en la fila (x 30 y 54), el patovica en la puerta abierta (x 128), El S al costado de la puerta de artistas (x 250).
@@ -154,6 +158,7 @@ Dibujados a mano a partir de los originales, en blanco sobre negro: `assets/logo
 
 ## Interfaz
 
+- **Botón de pistas:** arriba a la derecha, a la izquierda de la pausa, del mismo tamaño (56x56) y con borde dorado `#E8C46A`. Lleva una lamparita amarilla en pixel art (10x11 unidades, a x4). Si pasa un minuto sin avanzar, titila una vez, suave. Boceto en el tablero "Botón de pistas" del canvas.
 - **Barra de abajo:** tres botones grandes (Mirar, Agarrar, Hablar), el texto de la acción actual arriba de ellos, inventario de cuatro lugares y botón **Phone** a la derecha.
 - **Diálogos, como en Thimbleweed Park:** el texto flota sobre la cabeza del que habla, sin caja ni nombre, en el color de cada personaje (campo `color` en `src/data/dialogos.ts`) y con un contorno oscuro de 8 px para leerse sobre cualquier fondo. La línea aparece entera, centrada, de 30 px y hasta 560 px de ancho; cada toque pasa a la siguiente. El botón "escuchanos en {plataforma}" va abajo del texto. Un personaje nuevo necesita un color que se distinga de los demás.
 - **Phone:** pantalla de celular de 360x640 con la hora real del dispositivo, apps Música y Álbum, y Mapa y Chats deshabilitados en la demo.
