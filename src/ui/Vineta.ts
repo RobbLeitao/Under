@@ -91,7 +91,7 @@ class Vineta extends Phaser.GameObjects.Container {
       callback: () => {
         this.letras++;
         const letra = completo[this.letras - 1];
-        if (this.letras % 2 === 1 && /[\p{L}\p{N}]/u.test(letra)) balbucear(escena, hablante.tono);
+        if (this.letras % 2 === 1 && /[\p{L}\p{N}]/u.test(letra)) balbucear(escena, hablante.tono, hablante.voz);
         if (this.letras >= this.total) this.callarse();
       },
     });

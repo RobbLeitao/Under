@@ -15,6 +15,8 @@ import { detenerAmbiente, iniciarAmbiente, pasaUnAuto } from '../systems/ambient
 import { BarraAcciones } from '../ui/BarraAcciones';
 import { reproducirDialogo } from '../ui/Vineta';
 import { mostrarMisionCumplida } from '../ui/PanelMision';
+import { NUBE } from '../data/nube';
+import { Camioneta, msHastaPoderPasar, registrarPasada } from './Camioneta';
 
 /** Velocidad del jugador, en píxeles por segundo. */
 const VELOCIDAD = 260;
@@ -42,6 +44,8 @@ const AFUERA = 12;
 const PASOS_ENTRADA = 16;
 /** Fundido al pasar de una escena a otra. */
 const MS_FUNDIDO = 280;
+/** Cada cuánto se revisa si la escena quedó libre (sin diálogo, pista ni escena automática). */
+const MS_REVISAR_LIBRE = 200;
 
 type Direccion = 'izquierda' | 'derecha' | 'arriba' | 'abajo';
 
@@ -65,7 +69,7 @@ interface Paseante {
   proximaParada: number;
 }
 
-const entre = ([min, max]: number[]) => min + Math.random() * (max - min);
+export const entre = ([min, max]: readonly number[]) => min + Math.random() * (max - min);
 
 /** Un punto del piso, en píxeles (posición de los pies). */
 export interface Punto {
@@ -121,6 +125,8 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private saliendo = false;
   /** Por dónde entró el jugador a la escena (null si arrancó ahí). */
   protected entrada: EntradaEscena = {};
+  /** La escena se apagó (el jugador se fue): lo que estaba esperando se corta. */
+  protected apagada = false;
 
   protected constructor(
     protected readonly datos: DatosEscena,
@@ -148,10 +154,12 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.moviendoConTeclado = false;
     this.salidaPendiente = null;
     this.saliendo = false;
+    this.apagada = false;
   }
 
   create() {
     guardarEscena(this.datos.clave);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.apagada = true));
     this.fondo = this.add.image(0, 0, this.texturaFondo()).setOrigin(0);
 
     for (const c of this.datos.carteles) {
@@ -170,6 +178,8 @@ export abstract class EscenaJuego extends Phaser.Scene {
         .setOrigin(0.5, 1)
         .setDepth(p.y * ESCALA)
         .setName(p.clave);
+      // Los de visita (Nube) arrancan escondidos: los muestra la escena.
+      if (p.visita) sprite.setVisible(false);
       // Jota es diestro: su sprite nunca se espeja, ni aunque algo lo pida al caminar.
       if (p.sinEspejar) {
         sprite.setFlipX = () => sprite;
@@ -252,6 +262,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
         });
       programarAuto();
     }
+    if (this.datos.camioneta === 'pasa') this.programarCamioneta();
     this.tocarMusicaFondo();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       detenerAmbiente();
@@ -292,6 +303,66 @@ export abstract class EscenaJuego extends Phaser.Scene {
    */
   protected alEmpezar() {
     if (this.entrada.entrada) void this.automatico(this.entrarCaminando());
+  }
+
+  /**
+   * La camioneta de Nube cruza la calle de un borde al otro, en un sentido al azar, cada tanto
+   * (data/nube.ts). Entre pasada y pasada hay siempre una espera mínima, aunque el jugador
+   * cambie de escena.
+   */
+  private programarCamioneta() {
+    const camioneta = new Camioneta(this);
+    // Solo en desarrollo: ?camioneta hace que pase enseguida, para probarla.
+    const apurada = import.meta.env.DEV && new URLSearchParams(location.search).has('camioneta');
+    const programar = (primera = false) => {
+      const ms = apurada && primera ? 1000 : Math.max(entre(NUBE.pasada.msEntre), msHastaPoderPasar());
+      this.time.delayedCall(ms, () => void pasar());
+    };
+    const pasar = async () => {
+      if (msHastaPoderPasar() > 0 && !apurada) return programar();
+      const deIzquierda = Math.random() < 0.5;
+      const desde = Camioneta.afuera(deIzquierda ? 'izquierda' : 'derecha');
+      const hasta = Camioneta.afuera(deIzquierda ? 'derecha' : 'izquierda');
+      registrarPasada();
+      pasaUnAuto({ deIzquierda, duracion: Camioneta.duracion(desde, hasta) / 1000 });
+      await camioneta.andar(desde, hasta);
+      camioneta.esconder();
+      registrarPasada();
+      programar();
+    };
+    programar(true);
+  }
+
+  /**
+   * No hay diálogo, pista, escena automática ni panel en pantalla, y el jugador no va camino a
+   * hacer algo: lo que pasa solo (la visita de Nube) puede seguir.
+   */
+  protected libre() {
+    return !this.ocupado && !this.enDialogo && !this.saliendo && !this.apagada;
+  }
+
+  /**
+   * Se cumple cuando la escena queda libre. Si el jugador se va antes, no se cumple nunca: lo
+   * que esperaba se corta solo, sin errores.
+   */
+  protected cuandoEsteLibre(): Promise<void> {
+    if (this.libre()) return Promise.resolve();
+    return new Promise((resolver) => {
+      const revision = this.time.addEvent({
+        delay: MS_REVISAR_LIBRE,
+        loop: true,
+        callback: () => {
+          if (!this.libre()) return;
+          revision.remove();
+          resolver();
+        },
+      });
+    });
+  }
+
+  /** El jugador tiene elegido a ese personaje o punto. */
+  protected elegido(clave: string) {
+    return this.seleccionado?.clave === clave;
   }
 
   /** La música de fondo de la escena (Avtomata en el backstage), si no suena ya algo en el Phone. */
@@ -490,6 +561,16 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.moverConTeclado(delta);
     this.seguirRuta(delta);
     for (const paseante of this.paseantes) this.pasear(paseante, tiempo, delta);
+    for (const p of this.datos.personajes) if (p.visita) this.seguirVisita(p);
+  }
+
+  /** La zona tocable de un personaje de visita lo acompaña adonde vaya. */
+  private seguirVisita(p: Personaje) {
+    const sprite = this.sprite(p.clave);
+    const zona = this.zonas.get(p.clave);
+    const punto = this.datos.puntos.find((q) => q.clave === p.clave);
+    if (!sprite || !zona || !punto) return;
+    zona.setPosition(sprite.x + (punto.zona.x - p.x) * ESCALA, sprite.y + (punto.zona.y - p.y) * ESCALA);
   }
 
   /**
@@ -538,6 +619,14 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
   /** Adónde camina el jugador para interactuar: si el punto es un paseante, se mueve con él. */
   private acercarseA(punto: PuntoInteres) {
+    const visita = this.datos.personajes.find((p) => p.visita && p.clave === punto.clave);
+    const sprite = visita && this.sprite(visita.clave);
+    if (visita && sprite) {
+      // Del lado de donde viene el jugador, a la misma distancia que en los datos.
+      const dx = Math.abs(punto.acercarse.x - visita.x) * ESCALA;
+      const lado = this.pies.x < sprite.x ? -1 : 1;
+      return { x: sprite.x + lado * dx, y: sprite.y + (punto.acercarse.y - visita.y) * ESCALA };
+    }
     const paseante = this.paseantes.find((p) => p.datos.clave === punto.clave);
     const x = paseante ? paseante.sprite.x / ESCALA + (punto.acercarse.x - paseante.datos.x) : punto.acercarse.x;
     return { x: x * ESCALA, y: punto.acercarse.y * ESCALA };
@@ -743,12 +832,20 @@ export abstract class EscenaJuego extends Phaser.Scene {
     }
   }
 
-  /** Muestra un diálogo; mientras dura, el teclado no mueve al jugador. */
-  protected async dialogo(d: Dialogo) {
+  /**
+   * Muestra un diálogo; mientras dura, el teclado no mueve al jugador. Con `msAuto`, cada línea
+   * pasa sola después de ese tiempo (también con un toque).
+   */
+  protected async dialogo(d: Dialogo, msAuto?: number) {
     const antes = this.enDialogo;
     this.enDialogo = true;
-    await reproducirDialogo(this, d.lineas, (quien) => this.ancla(quien), d.banda, (quien, hablando) =>
-      this.gesto(quien, hablando),
+    await reproducirDialogo(
+      this,
+      d.lineas,
+      (quien) => this.ancla(quien),
+      d.banda,
+      (quien, hablando) => this.gesto(quien, hablando),
+      msAuto,
     );
     this.enDialogo = antes;
   }
@@ -797,6 +894,11 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private puntoActivo(punto: PuntoInteres) {
     if (!cumple(punto.si)) return false;
     const personaje = this.datos.personajes.find((p) => p.clave === punto.clave);
+    if (personaje?.visita) {
+      // Solo mientras está afuera y se lo ve entero (no mientras aparece o se va).
+      const sprite = this.sprite(personaje.clave);
+      return !!sprite?.visible && sprite.alpha === 1;
+    }
     return !personaje || cumple(personaje.si);
   }
 
@@ -878,8 +980,11 @@ export abstract class EscenaJuego extends Phaser.Scene {
       await this.misionCumplida(termina, regla);
       return;
     }
-    if (this.paseantes.some((p) => p.datos.clave === punto.clave) && this.seleccionado === punto) {
-      // Terminó la interacción con el perro: se lo suelta y sigue paseando.
+    const anda =
+      this.paseantes.some((p) => p.datos.clave === punto.clave) ||
+      this.datos.personajes.some((p) => p.visita && p.clave === punto.clave);
+    if (anda && this.seleccionado === punto) {
+      // Terminó la interacción con el perro (o con Nube): se lo suelta y sigue su camino.
       this.soltarSeleccion();
     }
     if (agregados.length) {
@@ -979,7 +1084,8 @@ export abstract class EscenaJuego extends Phaser.Scene {
     for (const p of this.datos.personajes) {
       const sprite = this.sprite(p.clave);
       if (!sprite) continue;
-      sprite.setVisible(cumple(p.si));
+      // A los de visita los muestra y los esconde la escena.
+      if (!p.visita) sprite.setVisible(cumple(p.si));
       if (!sprite.anims.isPlaying) sprite.setTexture(this.texturaPersonaje(p));
     }
     for (const punto of this.datos.puntos) {

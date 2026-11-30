@@ -52,6 +52,7 @@ docs/                diseño y estilo
 - **Pistas:** botón con la lamparita a la izquierda de la pausa (y la tecla H). Cada misión tiene su lista `pistas` en `src/data/misiones/`, con condiciones (`Condicion`) y, si hace falta, `escenas`; gana la primera que se cumple, de la primera misión sin terminar. Primer pedido, la suave; después, la concreta, hasta que cambie el avance. Cada pedido se mide con `medirPista` (`src/systems/medicion.ts`).
 - **Inventario vs. Phone:** los objetos físicos (monedas, galletitas, pasamontañas) van al inventario de abajo; lo digital (música, álbum de figuritas) vive en el Phone.
 - **Combinar objetos:** se toca un objeto del inventario y después otro (o se arrastra uno sobre otro). Las combinaciones válidas, qué se gasta y qué dice el jugador están en `src/data/combinaciones.ts`; una que no sirve no gasta nada.
+- **Nube y su camioneta:** en las escenas con `camioneta: 'pasa'` (`src/data/escenas.ts`) la camioneta cruza la calle cada tanto; en Perrier (`'estaciona'`) Nube llega, entra y se va una vez por visita. Los personajes `visita` arrancan escondidos y la escena los muestra. Lo que pasa solo espera con `cuandoEsteLibre()` a que no haya diálogo, pista ni escena automática. Datos en `src/data/nube.ts`.
 - **Shows:** escenas cortas sin control, con Saltar y Esc. Los de Vorterix se arman con `src/data/shows.ts` (fondo, cantantes con su hoja `-salta`, fragmento del tema, tempo y flash). El flash nunca pasa de tres destellos por segundo, no cubre la pantalla y se apaga con `prefers-reduced-motion`.
 
 ## Reglas
