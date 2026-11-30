@@ -578,6 +578,7 @@ Temas: Kainoas, "Magnética"; Avtomata, "Arruinado". Links de las dos bandas: Sp
 - **En el escenario, los cantantes saltan:** FAT y El S tienen una animación de saltar de 4 cuadros (se agachan, suben, brazos en alto, caen). En el cierre saltan los dos, un poco desfasados.
 - **Flash al ritmo del tema:** mientras suena el tema en el show, las luces destellan dos veces por compás (blanco cálido para Kainoas, rojo para Avtomata). Por fotosensibilidad, **nunca más de tres destellos por segundo**, suaves y sin pantalla blanca entera; si el dispositivo pide reducir movimiento, el flash se apaga.
 - **Sin logos de bandas en los escenarios:** se probó un telón de fondo con el logo y no quedó bien.
+- **El machete pegado se ve:** al usarlo en el escenario, queda el papel pegado en el piso, con la cinta en las puntas. Se ve en el borde del escenario del backstage y en el cierre del show, a los pies de El S.
 
 ### Temas abiertos
 
