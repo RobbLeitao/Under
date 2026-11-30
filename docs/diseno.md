@@ -96,6 +96,15 @@ Para quien nunca jugó una aventura gráfica, hay un **botón de pistas** con un
 
 **Sin misiones pendientes:** "Por ahora no hay más. Puedo escuchar las bandas en el Phone." / "Tocá Phone, abajo a la derecha."
 
+### Firmar con el fibrón
+
+El marcador que presta Nikola en la misión 3 se queda en el inventario y sirve para firmar: paredes, paradas de colectivo, puertas. Se usa el marcador sobre una superficie escribible y aparece el nombre del jugador. Boceto en el tablero "Firmar con el fibrón de Nikola" del canvas.
+
+- **Cómo se ve:** el nombre (`{jugador}`) en mayúsculas de fibrón de 3x5 píxeles, negro, subiendo un píxel cada cuatro letras, como escrito a mano. Hasta 16 caracteres: si no entra en una línea de 8, se corta en dos (en un espacio, si hay). Los acentos se sacan; la Ñ queda.
+- **Dónde:** solo en superficies claras, donde el negro se lea. En la esquina de El Bunker, la persiana del local y el vidrio de la parada. En Perrier, la puerta, la persiana del garaje y la puerta blanca del vecino. En Vorterix, la puerta de ARTISTAS y la persiana del garaje. En el backstage, el espejo del camarín. La chapa negra de Vorterix y las paredes oscuras quedan afuera.
+- **Una firma por superficie,** guardada en el dispositivo: queda para siempre. Si ya firmó ahí: "Ya firmé acá."
+- **La primera vez en cada lugar,** el jugador dice "{jugador} estuvo acá." Algunos personajes reaccionan (borrador): Raulo, en la puerta de Perrier, "Eh, pendejo… Bueno, dejala. Quedó linda."; El S, en la puerta de ARTISTAS si está ahí, "Jaja, ¡quedó buenísima!"; FAT, en el espejo del camarín, "¡Vieja, ahora sos parte de la historia de Vorterix!".
+
 ## Contenido de la demo
 
 La demo tiene **2 venues, 5 bandas y 3 misiones**. Rob habla con las bandas y los venues para que se sumen; el resto se agrega de a poco.

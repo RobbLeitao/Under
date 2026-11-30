@@ -156,6 +156,23 @@ En `public/assets/objetos/`, de 16x16: `marcador.svg`, `credencial-staff.svg`, `
 
 Dibujados a mano a partir de los originales, en blanco sobre negro: `assets/logos/kainoas-8bits.svg` (50x25, el rombo con llamas y la espiral, con KAINOAS abajo) y `assets/logos/avtomata-8bits.svg` (56x7, letras finas, las A sin travesaño y la O cruzada). No van en los escenarios; quedan para detalles futuros. Las figuritas usan los logos originales (`public/assets/logos/kainoas.png` y `avtomata.png`).
 
+## Firmas con el fibrón
+
+La letra está en `public/assets/fuentes/fibron.json`: mayúsculas de 3x5, tinta `#16131C`, avance de 4 unidades por letra, sube 1 unidad cada 4 letras. Si el nombre no entra en 8 letras, se corta en dos líneas (en un espacio si hay): la segunda va 7 unidades más abajo y 2 a la derecha. Sin acentos; la Ñ queda. Boceto en el tablero "Firmar con el fibrón de Nikola" del canvas.
+
+Dónde va cada firma (esquina de arriba a la izquierda, en unidades de escena) y la zona que se toca para usar el marcador:
+
+| Escena | Superficie | Firma en | Zona aproximada |
+| --- | --- | --- | --- |
+| Esquina de El Bunker | Persiana del local | 76, 78 | x 70-116, y 50-92 |
+| Esquina de El Bunker | Vidrio de la parada (va con el decorado, por encima del vidrio) | 13, 80 | x 10-46, y 74-98 |
+| Vereda de Perrier | Puerta de Perrier | 153, 84 | la de la puerta |
+| Vereda de Perrier | Persiana del garaje | 246, 82 | x 232-288, y 40-100 |
+| Vereda de Perrier | Puerta blanca del vecino | 19, 84 | x 18-36, y 64-100 |
+| Vereda de Vorterix | Puerta de ARTISTAS | 225, 84 | x 224-246, y 62-100 |
+| Vereda de Vorterix | Persiana del garaje | 262, 86 | x 260-288, y 62-100 |
+| Backstage de Vorterix | Espejo del camarín | 22, 46 | x 18-78, y 22-56 |
+
 ## Interfaz
 
 - **Botón de pistas:** arriba a la derecha, a la izquierda de la pausa, del mismo tamaño (56x56) y con borde dorado `#E8C46A`. Lleva una lamparita amarilla en pixel art (10x11 unidades, a x4). Si pasa un minuto sin avanzar, titila una vez, suave. Boceto en el tablero "Botón de pistas" del canvas.
