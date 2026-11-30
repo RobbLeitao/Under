@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ANCHO, ALTO, ALTO_ESCENA } from '../config';
+import { ANCHO, ALTO, ALTO_ESCENA, ZONA_BOTONES_ARRIBA } from '../config';
 import { HABLANTES, type ClaveHablante, type Linea } from '../data/dialogos';
 import { completarTexto } from '../systems/textos';
 import { balbucear } from '../systems/voz';
@@ -69,8 +69,12 @@ class Vineta extends Phaser.GameObjects.Container {
     const alto = texto.height + altoEnlace;
 
     // Centrado arriba de la cabeza del que habla, siempre dentro de la escena.
-    const cx = Phaser.Math.Clamp(Math.round(ancla.x), MARGEN_PANTALLA + ancho / 2, ANCHO - MARGEN_PANTALLA - ancho / 2);
+    let cx = Phaser.Math.Clamp(Math.round(ancla.x), MARGEN_PANTALLA + ancho / 2, ANCHO - MARGEN_PANTALLA - ancho / 2);
     const y = Phaser.Math.Clamp(Math.round(ancla.y - SEPARACION - alto), MARGEN_PANTALLA, ALTO_ESCENA - alto - MARGEN_PANTALLA);
+    // Arriba a la derecha están los botones de pistas y pausa: la línea se corre a la izquierda para no quedar debajo.
+    if (y < ZONA_BOTONES_ARRIBA.y + MARGEN_PANTALLA && cx + ancho / 2 > ZONA_BOTONES_ARRIBA.x - MARGEN_PANTALLA) {
+      cx = Math.max(MARGEN_PANTALLA + ancho / 2, ZONA_BOTONES_ARRIBA.x - MARGEN_PANTALLA - ancho / 2);
+    }
     this.setPosition(Math.round(cx), y);
     this.add(texto);
     if (etiquetaEnlace && banda) {

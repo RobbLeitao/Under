@@ -121,4 +121,62 @@ export const MISION_2: Mision = {
   ],
 
   apariencias: [],
+
+  // Botón de pistas (docs/diseno.md, Pistas). Primero lo que tiene en la mano, después las charlas.
+  pistas: [
+    {
+      paso: 'con-las-cuerdas',
+      si: { tiene: ['cuerdas-bajo'] },
+      suave: 'Jota necesita esas cuerdas para tocar.',
+      concreta: 'Dale las cuerdas a Jota.',
+    },
+    {
+      paso: 'con-la-llave',
+      si: { tiene: ['llave-deposito'] },
+      suave: 'Raulo dijo que si le sacaba la llave me dejaba pasar.',
+      concreta: 'Dale la llave a Raulo.',
+    },
+    {
+      paso: 'con-la-cuerda-cortada',
+      si: { tiene: ['cuerda-cortada'] },
+      suave: 'La punta de la cuerda quedó rara. Mirándola bien…',
+      concreta: 'Usá la cuerda en la rejilla: tocá la cuerda y después la rejilla.',
+    },
+    {
+      paso: 'sabe-lo-de-la-llave',
+      si: { con: ['raulo-conto-llave'], sin: ['jota-dio-cuerda'] },
+      suave: 'La llave está abajo de la rejilla. Necesito algo largo y finito.',
+      concreta: 'Pedile algo a Jota: hablá con él.',
+    },
+    {
+      paso: 'despues-de-jota',
+      si: { con: ['jota-conto'], sin: ['raulo-conto-llave'] },
+      suave: 'Raulo dijo que lo dejara pensar. Capaz ya se le ocurrió algo.',
+      concreta: 'Hablá con Raulo otra vez.',
+    },
+    {
+      paso: 'jota-salio',
+      si: { con: ['jota-salio'] },
+      suave: 'El bajista está desesperado. ¿Qué le habrá pasado?',
+      concreta: 'Hablá con Jota.',
+    },
+    {
+      paso: 'hacia-perrier',
+      escenas: ['EsquinaBunker'],
+      suave: 'Esta noche toca Exiliado en Perrier. Queda para la derecha.',
+      concreta: 'Caminá hasta el borde derecho de la pantalla.',
+    },
+    {
+      paso: 'volver-a-perrier',
+      escenas: ['VeredaVorterix'],
+      // Provisoria: el guion no dice qué pasa si sigue de largo hasta Vorterix.
+      suave: 'Esta noche toca Exiliado en Perrier. Queda para la izquierda.',
+      concreta: 'Caminá hasta el borde izquierdo de la pantalla.',
+    },
+    {
+      paso: 'en-perrier',
+      suave: 'El encargado sabe todo lo que pasa en Perrier.',
+      concreta: 'Hablá con Raulo.',
+    },
+  ],
 };

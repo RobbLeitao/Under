@@ -361,10 +361,13 @@ const VORTERIX_CON_MISION: Condicion = { con: ['mision2-completa'], sin: ['vorte
 const VORTERIX_SIN_MISION: Condicion = { sin: ['mision2-completa'] };
 /** Después del show, cuando el jugador se fue de la vereda: todo cerrado otra vez. */
 const VORTERIX_DESPUES: Condicion = { con: ['vorterix-retirado'] };
-/** Nikola y Jota hacen la fila hasta el show; después, la gente sale y ya no están. */
+/**
+ * Después del show, en la despedida de FAT y El S: luces prendidas y la puerta abierta, pero sin
+ * fila, vallas, patovica, Nikola ni Jota. Al irse de la vereda, todo cerrado (VORTERIX_DESPUES).
+ */
+const VORTERIX_DESPEDIDA: Condicion = { con: ['mision3-completa'], sin: ['vorterix-retirado'] };
+/** Nikola, Jota y el patovica están hasta el show; después, la gente sale y ya no están. */
 const EN_LA_FILA: Condicion = { con: ['mision2-completa'], sin: ['mision3-completa'] };
-/** FAT sale a la vereda con El S después del cierre, para despedirse. */
-const FAT_EN_LA_VEREDA: Condicion = { con: ['mision3-completa'], sin: ['vorterix-retirado'] };
 
 /**
  * La vereda de Teatro Vorterix, a la derecha de la de Perrier (misión 3). Sin la misión 2
@@ -377,6 +380,7 @@ export const VEREDA_VORTERIX: DatosEscena = {
   fondoSegun: [
     { textura: 'fondo-vereda-vorterix-sin-mision', si: VORTERIX_SIN_MISION },
     { textura: 'fondo-vereda-vorterix-sin-mision', si: VORTERIX_DESPUES },
+    { textura: 'fondo-vereda-vorterix-despues-del-show', si: VORTERIX_DESPEDIDA },
   ],
   carteles: [],
   // La fachada se apoya en y 100 y el cordón empieza en y 117.
@@ -394,18 +398,19 @@ export const VEREDA_VORTERIX: DatosEscena = {
       si: EN_LA_FILA,
       sinEspejar: true,
     },
-    // El patovica, en la puerta del medio, que es la que está abierta.
+    // El patovica, en la puerta del medio, que es la que está abierta. Después del show ya no está.
     {
       clave: 'patovica',
       textura: 'patovica',
       x: 128,
       y: 108,
       cuerpo: { mitadAncho: 9, mitadFondo: 3 },
-      si: VORTERIX_CON_MISION,
+      si: EN_LA_FILA,
     },
     // El S, al costado de la puerta de ARTISTAS, tomando aire.
     { clave: 'el-s', textura: 'el-s', x: 250, y: 107, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: VORTERIX_CON_MISION },
-    { clave: 'fat', textura: 'fat', x: 272, y: 108, cuerpo: { mitadAncho: 8, mitadFondo: 3 }, si: FAT_EN_LA_VEREDA },
+    // FAT sale a la vereda con El S después del cierre, para despedirse.
+    { clave: 'fat', textura: 'fat', x: 272, y: 108, cuerpo: { mitadAncho: 8, mitadFondo: 3 }, si: VORTERIX_DESPEDIDA },
   ],
   decorados: [
     // La farola al borde de la vereda (el pie, en y 116): tapa al jugador cuando pasa por detrás.
@@ -508,6 +513,7 @@ export const VEREDA_VORTERIX: DatosEscena = {
   reglas: [
     { punto: 'marquesina', accion: 'mirar', si: VORTERIX_SIN_MISION, respuesta: 'Hoy no hay nada. Habrá que volver otra noche.' },
     { punto: 'marquesina', accion: 'mirar', si: VORTERIX_DESPUES, respuesta: 'Hoy no hay nada. Habrá que volver otra noche.' },
+    { punto: 'marquesina', accion: 'mirar', si: VORTERIX_DESPEDIDA, respuesta: 'Ya terminó todo. Qué nochecita.' },
     { punto: 'puerta', accion: 'mirar', si: VORTERIX_SIN_MISION, respuesta: 'Cerrado. Con candado.' },
     { punto: 'puerta', accion: 'mirar', si: VORTERIX_DESPUES, respuesta: 'Cerrado. Con candado.' },
   ],
@@ -526,6 +532,7 @@ export const BACKSTAGE_VORTERIX: DatosEscena = {
   zonaCaminable: { xMin: 8, xMax: 296, yMin: 104, yMax: 117 },
   inicioJugador: { x: 69, y: 112 },
   personajes: [
+    // FAT sale a la vereda con El S después del cierre, para despedirse.
     { clave: 'fat', textura: 'fat', x: 128, y: 108, cuerpo: { mitadAncho: 8, mitadFondo: 3 } },
     // Yakaré, delante de la consola de monitores.
     { clave: 'yakare', textura: 'yakare', x: 230, y: 104, cuerpo: { mitadAncho: 7, mitadFondo: 3 } },

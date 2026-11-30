@@ -38,6 +38,22 @@ export interface Apariencia {
   si: Condicion;
 }
 
+/**
+ * Lo que piensa en voz alta el jugador al pedir una pista (docs/diseno.md, Pistas). Se cumple si
+ * se cumple su condición y, si tiene `escenas`, el jugador está en una de ellas.
+ */
+export interface Pista {
+  /** Nombre corto del paso, para medir en qué parte se traba la gente. */
+  paso: string;
+  si?: Condicion;
+  /** Claves de las escenas donde vale (data/escenas.ts). Sin esto, vale en todas. */
+  escenas?: string[];
+  /** Primer toque: qué hay que hacer, dicho como un pensamiento. */
+  suave: string;
+  /** Segundo toque y los siguientes: cómo hacerlo; puede nombrar los botones. */
+  concreta: string;
+}
+
 export interface Mision {
   clave: string;
   /** Marca que se pone cuando termina la entrada de la misión. */
@@ -47,6 +63,11 @@ export interface Mision {
   /** Se revisan en orden: gana la primera que coincide. */
   reglas: Regla[];
   apariencias: Apariencia[];
+  /**
+   * Pistas mientras la misión no está terminada, de la más avanzada a la primera: gana la
+   * primera que se cumple. La última no tiene condición, así siempre hay una.
+   */
+  pistas: Pista[];
   /** Nombre de la misión, para el panel de "¡Misión cumplida!". */
   titulo: string;
   /** Bandas a las que se invita a escuchar al terminar (un botón de {plataforma} por cada una). */

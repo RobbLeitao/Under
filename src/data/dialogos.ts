@@ -273,9 +273,6 @@ export const DIALOGOS = {
   'yakare-listo': {
     lineas: [{ quien: 'yakare', texto: 'Segundo micrófono, listo. Vos tranquilo.' }],
   },
-  'patovica-adentro': {
-    lineas: [{ quien: 'patovica', texto: 'Circulando, flaco.' }],
-  },
 } satisfies Record<string, Dialogo>;
 
 export type ClaveDialogo = keyof typeof DIALOGOS;
