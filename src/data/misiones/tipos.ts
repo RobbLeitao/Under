@@ -49,8 +49,8 @@ export interface Mision {
   apariencias: Apariencia[];
   /** Nombre de la misión, para el panel de "¡Misión cumplida!". */
   titulo: string;
-  /** Banda a la que se invita a escuchar al terminar. */
-  banda: string;
+  /** Bandas a las que se invita a escuchar al terminar (un botón de {plataforma} por cada una). */
+  bandas: string[];
   /** Lo que viene después, para que el jugador sepa hacia dónde ir. */
   siguiente: string;
   /** Música de fondo de la entrada: un pedazo de un tema de data/temas.ts (en segundos). */

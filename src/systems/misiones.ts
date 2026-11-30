@@ -1,3 +1,4 @@
+import { COMBINACIONES, type Combinacion } from '../data/combinaciones';
 import type { Accion, Efecto, Mision, Regla } from '../data/misiones/tipos';
 import { cumple, darRecompensa, marcar } from './estado';
 import { inventario } from './inventario';
@@ -47,4 +48,9 @@ export function reglaFinal(mision: Mision): Regla | null {
 export function misionQueTermina(misiones: Mision[], regla: Regla | null): Mision | null {
   if (!regla?.efectos) return null;
   return misiones.find((m) => regla.efectos?.some((e) => 'marcar' in e && e.marcar === m.marcaFin)) ?? null;
+}
+
+/** La combinación de estos dos objetos del inventario, en cualquier orden, o null. */
+export function buscarCombinacion(a: string, b: string): Combinacion | null {
+  return COMBINACIONES.find(({ objetos: [x, y] }) => (x === a && y === b) || (x === b && y === a)) ?? null;
 }

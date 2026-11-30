@@ -4,10 +4,12 @@ import type { DatosEscena, Lado, Personaje, PuntoInteres, Respuesta } from '../d
 import { RESPUESTAS_POR_DEFECTO, RESPUESTA_USAR_POR_DEFECTO } from '../data/acciones';
 import { DIALOGOS, type ClaveHablante, type Dialogo } from '../data/dialogos';
 import { OBJETOS } from '../data/objetos';
+import { RESPUESTA_NO_COMBINA } from '../data/combinaciones';
 import type { Accion, Efecto, Mision, Regla } from '../data/misiones/tipos';
 import { cumple, guardarEscena, hayNovedades } from '../systems/estado';
-import { aplicarEfectos, buscarRegla, misionQueTermina, texturaDe } from '../systems/misiones';
-import { cortarFragmento } from '../systems/musica';
+import { aplicarEfectos, buscarCombinacion, buscarRegla, misionQueTermina, texturaDe } from '../systems/misiones';
+import { inventario } from '../systems/inventario';
+import { cortarFragmento, estaSonando, hayFragmento, tocarFragmento } from '../systems/musica';
 import { detenerAmbiente, iniciarAmbiente, pasaUnAuto } from '../systems/ambiente';
 import { BarraAcciones } from '../ui/BarraAcciones';
 import { reproducirDialogo } from '../ui/Vineta';
@@ -207,12 +209,16 @@ export abstract class EscenaJuego extends Phaser.Scene {
       alTocarPhone: () => this.abrirPhone(),
       alSoltarObjeto: (objeto, x, y) => this.soltarObjeto(objeto, x, y),
       alMirarObjeto: (objeto) => void this.mirarObjeto(objeto),
+      alCombinar: (a, b) => void this.combinar(a, b),
     });
 
     this.barra.setNovedad(hayNovedades());
-    // Al volver del Phone, el punto de novedades se apaga. Los eventos de la escena
-    // sobreviven a un reinicio, así que se sueltan al apagarla.
-    const alVolver = () => this.barra.setNovedad(hayNovedades());
+    // Al volver del Phone, el punto de novedades se apaga y vuelve la música de fondo (abrir el
+    // Phone la corta). Los eventos de la escena sobreviven a un reinicio, así que se sueltan al apagarla.
+    const alVolver = () => {
+      this.barra.setNovedad(hayNovedades());
+      this.tocarMusicaFondo();
+    };
     this.events.on(Phaser.Scenes.Events.RESUME, alVolver);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, alVolver));
 
@@ -232,14 +238,17 @@ export abstract class EscenaJuego extends Phaser.Scene {
     }
     this.actualizarApariencias();
 
-    // Ambiente de calle: rumor de fondo y, cada tanto, un auto.
-    iniciarAmbiente(this);
-    const programarAuto = () =>
-      this.time.delayedCall(entre(MS_ENTRE_AUTOS), () => {
-        pasaUnAuto();
-        programarAuto();
-      });
-    programarAuto();
+    // Ambiente de calle: rumor de fondo y, cada tanto, un auto. Adentro (el backstage), no.
+    if (!this.datos.interior) {
+      iniciarAmbiente(this);
+      const programarAuto = () =>
+        this.time.delayedCall(entre(MS_ENTRE_AUTOS), () => {
+          pasaUnAuto();
+          programarAuto();
+        });
+      programarAuto();
+    }
+    this.tocarMusicaFondo();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       detenerAmbiente();
       // Un fragmento de fondo (el riff de la entrada) no sigue sonando en otra escena.
@@ -279,6 +288,23 @@ export abstract class EscenaJuego extends Phaser.Scene {
    */
   protected alEmpezar() {
     if (this.entrada.entrada) void this.automatico(this.entrarCaminando());
+  }
+
+  /** La música de fondo de la escena (Avtomata en el backstage), si no suena ya algo en el Phone. */
+  private tocarMusicaFondo() {
+    const musica = this.datos.musicaFondo;
+    if (musica && !hayFragmento() && !estaSonando()) void tocarFragmento(this, musica.tema, musica);
+  }
+
+  /** Fundido a negro y a otra escena (un show, el backstage). */
+  protected fundirA(clave: string, datos?: object, ms = 600): Promise<void> {
+    return new Promise<void>((resolver) => {
+      this.cameras.main.fadeOut(ms, 0, 0, 0);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        this.scene.start(clave, datos);
+        resolver();
+      });
+    });
   }
 
   /** Posición inicial de los pies: afuera del borde por el que entra, o el punto de inicio de la escena. */
@@ -822,6 +848,29 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /** Una frase suelta la dice el jugador; si no, es un diálogo de data/dialogos.ts. */
   protected comoDialogo(respuesta: Respuesta): Dialogo {
     return typeof respuesta === 'string' ? { lineas: [{ quien: 'jugador', texto: respuesta }] } : DIALOGOS[respuesta.dialogo];
+  }
+
+  /**
+   * Combinar dos objetos del inventario (data/combinaciones.ts): los que se gastan salen y entra
+   * el resultado. Si no se combinan, el jugador lo dice y no se gasta nada.
+   */
+  private async combinar(a: string, b: string) {
+    if (this.ocupado) return;
+    this.ocupado = true;
+    const combinacion = buscarCombinacion(a, b);
+    if (!combinacion) {
+      await this.dialogo(this.comoDialogo(RESPUESTA_NO_COMBINA));
+      this.ocupado = false;
+      return;
+    }
+    for (const objeto of combinacion.gasta) inventario.quitar(objeto);
+    const agregados = this.efectos([{ agregar: combinacion.resultado }]);
+    await this.dialogo(this.comoDialogo(combinacion.respuesta));
+    if (agregados.length) {
+      const nombre = OBJETOS[combinacion.resultado]?.nombre ?? combinacion.resultado;
+      this.barra.mostrarMensaje(`Conseguiste ${nombre}.`, 5000);
+    }
+    this.ocupado = false;
   }
 
   /** Mirar un objeto del inventario: el jugador dice cómo es. */

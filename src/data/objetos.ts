@@ -22,4 +22,17 @@ export const OBJETOS: Record<string, Objeto> = {
   // Provisorio: el guion no dice qué se ve al mirar la llave ni las cuerdas.
   'llave-deposito': { nombre: 'la llave del depósito', mirar: 'Una llave dorada, con su argolla.' },
   'cuerdas-bajo': { nombre: 'un juego de cuerdas de bajo', mirar: 'Cuerdas de bajo nuevas, en su sobre.' },
+  // Misión 3. Algunos se combinan entre sí (data/combinaciones.ts). El marcador no se gasta.
+  // Provisorios: salvo la hoja, el guion no dice qué se ve al mirarlos.
+  marcador: { nombre: 'el marcador de Nikola', mirar: 'Un marcador negro, grueso. Con este firma pasamontañas.' },
+  'credencial-staff': { nombre: 'la credencial de staff', mirar: 'Dice STAFF. Con esto paso.' },
+  'hoja-letra': {
+    nombre: 'la hoja con la letra',
+    mirar: 'Letra chiquita, en lápiz. Desde el escenario no se lee ni a palos.',
+  },
+  'letra-grande': { nombre: 'la letra en grande', mirar: 'La segunda estrofa, bien grande. Esto se lee desde lejos.' },
+  cinta: { nombre: 'la cinta de embalar', mirar: 'Un rollo de cinta de embalar.' },
+  machete: { nombre: 'el machete', mirar: 'La letra en grande, con cinta en las esquinas. Lista para pegar.' },
+  setlist: { nombre: 'el setlist de Kainoas', mirar: 'Los temas de Kainoas, en orden. El último no dice nada de El S.' },
+  'setlist-anotado': { nombre: 'el setlist anotado', mirar: 'Último tema: + EL S.' },
 };

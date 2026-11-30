@@ -33,6 +33,8 @@ export interface OpcionesBarra {
   alSoltarObjeto: (objeto: string, x: number, y: number) => void;
   /** Con un objeto del inventario elegido, se tocó Mirar. */
   alMirarObjeto: (objeto: string) => void;
+  /** Se juntaron dos objetos del inventario (tocando uno y después el otro, o arrastrando uno sobre el otro). */
+  alCombinar: (a: string, b: string) => void;
 }
 
 /** Distancia que hay que mover el dedo para que un toque sea un arrastre. */
@@ -120,7 +122,7 @@ export class BarraAcciones extends Phaser.GameObjects.Container {
       boton.texto.setColor(nombre ? TEXTO.claro : TEXTO.apagado);
     }
     if (this.elegido) {
-      this.escribirLinea(`Usar ${nombreDe(this.elegido)} con… (tocá dónde, o Mirar)`).setColor(TEXTO.acento);
+      this.escribirLinea(`Usar ${nombreDe(this.elegido)} con… (tocá dónde, otro objeto o Mirar)`).setColor(TEXTO.acento);
     } else if (nombre) {
       this.escribirLinea(nombre).setColor(TEXTO.acento);
     } else {
@@ -213,6 +215,15 @@ export class BarraAcciones extends Phaser.GameObjects.Container {
     return g;
   }
 
+  /** El objeto del inventario que está en (x, y), o null. */
+  private objetoEn(x: number, y: number): string | null {
+    const objetos = inventario.lista();
+    const i = this.lugares.findIndex(
+      (lugar) => x >= lugar.x && x < lugar.x + LADO_LUGAR && y >= lugar.y && y < lugar.y + LADO_LUGAR,
+    );
+    return i >= 0 ? (objetos[i] ?? null) : null;
+  }
+
   private dibujarInventario() {
     const objetos = inventario.lista();
     this.lugares.forEach((lugar, i) => {
@@ -242,7 +253,15 @@ export class BarraAcciones extends Phaser.GameObjects.Container {
     let arrastrando = false;
 
     icono.on('pointerup', () => {
-      if (!arrastrando) this.elegirObjeto(this.elegido === clave ? null : clave);
+      if (arrastrando) return;
+      // Con otro objeto elegido, tocar este los combina.
+      const elegido = this.elegido;
+      if (elegido && elegido !== clave) {
+        this.elegirObjeto(null);
+        this.opciones.alCombinar(elegido, clave);
+        return;
+      }
+      this.elegirObjeto(elegido === clave ? null : clave);
     });
     icono.on('dragstart', (puntero: Phaser.Input.Pointer) => {
       arrastrando = true;
@@ -262,7 +281,13 @@ export class BarraAcciones extends Phaser.GameObjects.Container {
       // Se espera al final del toque para que 'pointerup' no lo tome como un toque simple.
       escena.time.delayedCall(0, () => (arrastrando = false));
       this.setObjetivo(this.objetivo);
-      if (puntero.y < ALTO_ESCENA) this.opciones.alSoltarObjeto(clave, puntero.x, puntero.y);
+      if (puntero.y < ALTO_ESCENA) {
+        this.opciones.alSoltarObjeto(clave, puntero.x, puntero.y);
+        return;
+      }
+      // Soltado sobre otro objeto del inventario: se combinan.
+      const otro = this.objetoEn(puntero.x, puntero.y);
+      if (otro && otro !== clave) this.opciones.alCombinar(clave, otro);
     });
     return icono;
   }

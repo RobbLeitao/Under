@@ -35,4 +35,18 @@ export const ANIMACIONES: Animacion[] = [
   // Jota (Exiliado): camina sin balancear los brazos porque sostiene el bajo. Nunca se espeja.
   { clave: 'jota-camina', ancho: 42, alto: 53, cuadros: 4, fps: 7 },
   { clave: 'jota-habla', ancho: 42, alto: 53, cuadros: 3, fps: 4 },
+  // Misión 3. Jota, de público en la fila de Vorterix (sin el bajo): solo habla.
+  { clave: 'jota-publico-habla', ancho: 26, alto: 53, cuadros: 3, fps: 4 },
+  // FAT (Kainoas) y El S (Avtomata). Las hojas -salta tienen 10 filas más arriba para el salto:
+  // los pies quedan en la misma línea que en el sprite base. Se usan en bucle en los shows.
+  { clave: 'fat-camina', ancho: 32, alto: 57, cuadros: 4, fps: 7 },
+  { clave: 'fat-habla', ancho: 32, alto: 57, cuadros: 3, fps: 4 },
+  { clave: 'fat-salta', ancho: 32, alto: 65, cuadros: 4, fps: 6 },
+  { clave: 'el-s-camina', ancho: 26, alto: 57, cuadros: 4, fps: 7 },
+  { clave: 'el-s-habla', ancho: 26, alto: 57, cuadros: 3, fps: 4 },
+  { clave: 'el-s-salta', ancho: 26, alto: 65, cuadros: 4, fps: 6 },
+  // Yakaré (sonidista de Vorterix) y el patovica, que no camina (solo mueve la cabeza al hablar).
+  { clave: 'yakare-camina', ancho: 28, alto: 48, cuadros: 4, fps: 7 },
+  { clave: 'yakare-habla', ancho: 28, alto: 48, cuadros: 3, fps: 4 },
+  { clave: 'patovica-habla', ancho: 32, alto: 52, cuadros: 3, fps: 4 },
 ];

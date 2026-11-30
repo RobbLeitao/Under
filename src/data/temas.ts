@@ -20,4 +20,15 @@ export const TEMAS: Record<string, Tema> = {
     titulo: 'El Hombre en el Cuadro',
     archivo: 'assets/audio/exiliado-el-hombre-en-el-cuadro.mp3',
   },
+  // Misión 3: los mismos temas que suenan en los shows de Vorterix.
+  'kainoas-magnetica': {
+    banda: 'kainoas',
+    titulo: 'Magnética',
+    archivo: 'assets/audio/kainoas-magnetica.mp3',
+  },
+  'avtomata-arruinado': {
+    banda: 'avtomata',
+    titulo: 'Arruinado',
+    archivo: 'assets/audio/avtomata-arruinado.mp3',
+  },
 };

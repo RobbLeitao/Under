@@ -50,6 +50,8 @@ docs/                diseño y estilo
 - **Escenas de juego:** cada lugar es una subclase de `EscenaJuego` (`src/scenes/EscenaJuego.ts`) con sus datos en `src/data/escenas.ts` y las misiones que pasan ahí. Las escenas se conectan caminando por los bordes (`salidas`): se entra por el borde opuesto, a la misma altura de la vereda, y la escena donde quedó el jugador se guarda para seguir ahí.
 - **Pausa:** botón arriba a la derecha de cada escena de juego (y Esc o P). Menú con Seguir, Sonido sí/no (se guarda en el dispositivo), Empezar de nuevo (pide confirmación y borra el avance, no el nombre) e Ir al inicio.
 - **Inventario vs. Phone:** los objetos físicos (monedas, galletitas, pasamontañas) van al inventario de abajo; lo digital (música, álbum de figuritas) vive en el Phone.
+- **Combinar objetos:** se toca un objeto del inventario y después otro (o se arrastra uno sobre otro). Las combinaciones válidas, qué se gasta y qué dice el jugador están en `src/data/combinaciones.ts`; una que no sirve no gasta nada.
+- **Shows:** escenas cortas sin control, con Saltar y Esc. Los de Vorterix se arman con `src/data/shows.ts` (fondo, cantantes con su hoja `-salta`, fragmento del tema, tempo y flash). El flash nunca pasa de tres destellos por segundo, no cubre la pantalla y se apaga con `prefers-reduced-motion`.
 
 ## Reglas
 

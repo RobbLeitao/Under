@@ -10,6 +10,8 @@ import { crearBoton } from './Boton';
 
 const FUENTE = '"Pixelify Sans"';
 const ANCHO_PANEL = 620;
+/** Con más de dos recompensas (la misión 3), el panel es más ancho y las muestra en dos columnas. */
+const ANCHO_PANEL_ANCHO = 900;
 const RELLENO = 28;
 const BORDE = 4;
 const SOMBRA = 6;
@@ -41,17 +43,21 @@ export function mostrarMisionCumplida(
       return o;
     };
     const contenido: Phaser.GameObjects.GameObject[] = [];
-    const interior = ANCHO_PANEL - RELLENO * 2;
+    const dosColumnas = recompensas.length > 2;
+    const anchoPanel = dosColumnas ? ANCHO_PANEL_ANCHO : ANCHO_PANEL;
+    const interior = anchoPanel - RELLENO * 2;
+    const anchoColumna = dosColumnas ? (interior - 16) / 2 : interior;
 
     // Contenido, armado de arriba hacia abajo en coordenadas del panel.
     let y = RELLENO;
-    texto(ANCHO_PANEL / 2, y, '¡Misión cumplida!', 40, '#A7362F').setOrigin(0.5, 0);
+    texto(anchoPanel / 2, y, '¡Misión cumplida!', 40, '#A7362F').setOrigin(0.5, 0);
     y += 52;
-    texto(ANCHO_PANEL / 2, y, mision.titulo, 24, '#15131A').setOrigin(0.5, 0);
+    texto(anchoPanel / 2, y, mision.titulo, 24, '#15131A').setOrigin(0.5, 0);
     y += 44;
     texto(RELLENO, y, 'Ganaste:', 20, '#5A5068');
     y += 32;
 
+    let columna = 0;
     for (const recompensa of recompensas) {
       const [tipo, clave] = recompensa.split(':');
       let titulo = '';
@@ -70,29 +76,41 @@ export function mostrarMisionCumplida(
       } else continue;
 
       // Ícono: el logo de la banda sobre fondo oscuro.
-      contenido.push(escena.add.rectangle(RELLENO, y, LADO_ICONO + 40, LADO_ICONO, 0x15131a).setOrigin(0));
+      const x = RELLENO + columna * (anchoColumna + 16);
+      contenido.push(escena.add.rectangle(x, y, LADO_ICONO + 40, LADO_ICONO, 0x15131a).setOrigin(0));
       const logo = `logo-${banda}`;
       if (escena.textures.exists(logo)) {
-        const img = escena.add.image(RELLENO + (LADO_ICONO + 40) / 2, y + LADO_ICONO / 2, logo).setOrigin(0.5);
+        const img = escena.add.image(x + (LADO_ICONO + 40) / 2, y + LADO_ICONO / 2, logo).setOrigin(0.5);
         img.setScale(Math.min(1, (LADO_ICONO + 32) / img.width, (LADO_ICONO - 8) / img.height));
         contenido.push(img);
       }
-      const xTexto = RELLENO + LADO_ICONO + 56;
-      const t1 = texto(xTexto, y + 2, titulo, 22, '#15131A', interior - (xTexto - RELLENO));
-      texto(xTexto, y + 6 + t1.height, detalle, 16, '#5A5068', interior - (xTexto - RELLENO));
-      y += LADO_ICONO + 16;
+      const xTexto = x + LADO_ICONO + 56;
+      const t1 = texto(xTexto, y + 2, titulo, 22, '#15131A', anchoColumna - (xTexto - x));
+      texto(xTexto, y + 6 + t1.height, detalle, 16, '#5A5068', anchoColumna - (xTexto - x));
+      if (dosColumnas && columna === 0) {
+        columna = 1;
+      } else {
+        columna = 0;
+        y += LADO_ICONO + 16;
+      }
     }
+    if (columna === 1) y += LADO_ICONO + 16;
 
     y += 4;
     const cerrar = (salida: SalidaPanel) => {
       objetos.forEach((o) => o.destroy());
       resolver(salida);
     };
-    const etiquetaEnlace = textoBotonPlataforma(mision.banda);
-    if (etiquetaEnlace) {
-      contenido.push(crearBoton(escena, RELLENO, y, interior, etiquetaEnlace, () => abrirPlataforma(mision.banda)));
-      y += 52 + 16;
-    }
+    // Un botón de {plataforma} por banda; si son dos, uno al lado del otro.
+    const enlaces = mision.bandas.flatMap((banda) => {
+      const etiqueta = textoBotonPlataforma(banda);
+      return etiqueta ? [{ banda, etiqueta }] : [];
+    });
+    const anchoEnlace = enlaces.length > 1 ? (interior - 16) / 2 : interior;
+    enlaces.forEach(({ banda, etiqueta }, i) => {
+      contenido.push(crearBoton(escena, RELLENO + i * (anchoEnlace + 16), y, anchoEnlace, etiqueta, () => abrirPlataforma(banda)));
+    });
+    if (enlaces.length) y += 52 + 16;
     const mitad = (interior - 16) / 2;
     contenido.push(crearBoton(escena, RELLENO, y, mitad, 'Abrir el Phone', () => cerrar('phone'), 'oscuro'));
     contenido.push(crearBoton(escena, RELLENO + mitad + 16, y, mitad, 'Seguir', () => cerrar('seguir'), 'oscuro'));
@@ -103,13 +121,13 @@ export function mostrarMisionCumplida(
 
     // Fondo: oscurece todo y bloquea los toques; después, la caja con sombra dura.
     const altoPanel = y;
-    const x0 = Math.round((ANCHO - ANCHO_PANEL) / 2);
+    const x0 = Math.round((ANCHO - anchoPanel) / 2);
     const y0 = Math.round((ALTO - altoPanel) / 2);
     const velo = escena.add.rectangle(0, 0, ANCHO, ALTO, 0x15131a, 0.75).setOrigin(0).setInteractive();
     const g = escena.add.graphics();
-    g.fillStyle(0x15131a).fillRect(SOMBRA, SOMBRA, ANCHO_PANEL, altoPanel);
-    g.fillRect(0, 0, ANCHO_PANEL, altoPanel);
-    g.fillStyle(0xf4efe6).fillRect(BORDE, BORDE, ANCHO_PANEL - BORDE * 2, altoPanel - BORDE * 2);
+    g.fillStyle(0x15131a).fillRect(SOMBRA, SOMBRA, anchoPanel, altoPanel);
+    g.fillRect(0, 0, anchoPanel, altoPanel);
+    g.fillStyle(0xf4efe6).fillRect(BORDE, BORDE, anchoPanel - BORDE * 2, altoPanel - BORDE * 2);
     const panel = escena.add.container(x0, y0, [g, ...contenido]);
     velo.setDepth(25000);
     panel.setDepth(25001);

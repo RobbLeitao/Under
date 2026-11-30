@@ -63,21 +63,25 @@ const MS_FUNDIDO = 1500;
 
 /**
  * Toca un pedazo de un tema con fundido de entrada y de salida.
- * No suena si el reproductor del Phone ya está sonando.
+ * No suena si el reproductor del Phone ya está sonando. Sin `duracion`, suena en bucle
+ * (la música de fondo de una escena) hasta que se corte.
  */
 export async function tocarFragmento(
   escena: Phaser.Scene,
   tema: string,
-  opciones: { desde: number; duracion: number; volumen: number },
+  opciones: { desde: number; duracion?: number; volumen: number },
 ): Promise<void> {
   if (estaSonando() || !(await cargarTema(escena, tema)) || !escena.scene.isActive()) return;
   cortarFragmento();
 
-  const sonido = escena.sound.add(claveAudio(tema), { volume: 0 }) as Phaser.Sound.WebAudioSound;
+  const duracion = opciones.duracion;
+  const bucle = duracion === undefined;
+  const sonido = escena.sound.add(claveAudio(tema), { volume: 0, loop: bucle }) as Phaser.Sound.WebAudioSound;
   fragmento = { sonido };
-  sonido.play({ seek: opciones.desde, volume: 0 });
+  sonido.play({ seek: opciones.desde, volume: 0, loop: bucle });
   fragmento.fundido = escena.tweens.add({ targets: sonido, volume: opciones.volumen, duration: MS_FUNDIDO });
-  escena.time.delayedCall(Math.max(0, opciones.duracion * 1000 - MS_FUNDIDO), () => {
+  if (duracion === undefined) return;
+  escena.time.delayedCall(Math.max(0, duracion * 1000 - MS_FUNDIDO), () => {
     if (fragmento?.sonido !== sonido) return;
     fragmento.fundido = escena.tweens.add({
       targets: sonido,
@@ -86,6 +90,11 @@ export async function tocarFragmento(
       onComplete: () => cortarFragmento(),
     });
   });
+}
+
+/** Hay un fragmento sonando (la música de fondo, por ejemplo). */
+export function hayFragmento() {
+  return fragmento !== null;
 }
 
 /** Corta el fragmento de fondo, si hay uno sonando. */
