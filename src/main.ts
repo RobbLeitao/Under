@@ -5,6 +5,10 @@ import { Inicio } from './scenes/Inicio';
 import { EsquinaBunker } from './scenes/EsquinaBunker';
 import { VeredaPerrier } from './scenes/VeredaPerrier';
 import { ShowPerrier } from './scenes/ShowPerrier';
+import { VeredaVorterix } from './scenes/VeredaVorterix';
+import { BackstageVorterix } from './scenes/BackstageVorterix';
+import { ShowAvtomata } from './scenes/ShowAvtomata';
+import { ShowKainoas } from './scenes/ShowKainoas';
 import { Phone } from './scenes/Phone';
 import { Pausa } from './scenes/Pausa';
 import { ANCHO, ALTO } from './config';
@@ -23,7 +27,20 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   input: { activePointers: 2 },
   dom: { createContainer: true },
-  scene: [Boot, Preload, Inicio, EsquinaBunker, VeredaPerrier, ShowPerrier, Phone, Pausa],
+  scene: [
+    Boot,
+    Preload,
+    Inicio,
+    EsquinaBunker,
+    VeredaPerrier,
+    ShowPerrier,
+    VeredaVorterix,
+    ShowAvtomata,
+    BackstageVorterix,
+    ShowKainoas,
+    Phone,
+    Pausa,
+  ],
 };
 
 const juego = new Phaser.Game(config);

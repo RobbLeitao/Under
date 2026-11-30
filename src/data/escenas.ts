@@ -112,6 +112,10 @@ export interface DatosEscena {
    * Se revisan después de las reglas de las misiones; gana la primera que coincide.
    */
   reglas?: Regla[];
+  /** Es un lugar cerrado (el backstage): sin el ambiente de calle. */
+  interior?: boolean;
+  /** Un tema que suena de fondo, bajito y en bucle, mientras el jugador está en la escena (en segundos). */
+  musicaFondo?: { tema: string; desde: number; volumen: number };
 }
 
 export const ESQUINA_EL_BUNKER: DatosEscena = {
@@ -342,11 +346,249 @@ export const VEREDA_PERRIER: DatosEscena = {
     },
   ],
   anclas: {},
-  salidas: { izquierda: 'EsquinaBunker' },
+  salidas: { izquierda: 'EsquinaBunker', derecha: 'VeredaVorterix' },
   // Se revisan antes que las reglas de las misiones: sin misión, la misión 2 no arranca.
   reglas: [
     { punto: 'raulo', accion: 'hablar', si: SIN_MISION, respuesta: { dialogo: 'raulo-sin-mision' } },
     { punto: 'ventanal', accion: 'mirar', si: SIN_MISION, respuesta: 'Está oscuro. No hay nadie.' },
     { punto: 'ventanal', accion: 'mirar', si: DESPUES_DEL_SHOW, respuesta: 'Está oscuro. No hay nadie.' },
   ],
+};
+
+
+/** La vereda de Vorterix tiene misión (show esa noche) desde que termina la misión 2 hasta que el jugador se va después del show. */
+const VORTERIX_CON_MISION: Condicion = { con: ['mision2-completa'], sin: ['vorterix-retirado'] };
+const VORTERIX_SIN_MISION: Condicion = { sin: ['mision2-completa'] };
+/** Después del show, cuando el jugador se fue de la vereda: todo cerrado otra vez. */
+const VORTERIX_DESPUES: Condicion = { con: ['vorterix-retirado'] };
+/** Nikola y Jota hacen la fila hasta el show; después, la gente sale y ya no están. */
+const EN_LA_FILA: Condicion = { con: ['mision2-completa'], sin: ['mision3-completa'] };
+/** FAT sale a la vereda con El S después del cierre, para despedirse. */
+const FAT_EN_LA_VEREDA: Condicion = { con: ['mision3-completa'], sin: ['vorterix-retirado'] };
+
+/**
+ * La vereda de Teatro Vorterix, a la derecha de la de Perrier (misión 3). Sin la misión 2
+ * terminada está sin misión: marquesina apagada, boletería y puertas cerradas, sin fila,
+ * sin patovica y sin El S.
+ */
+export const VEREDA_VORTERIX: DatosEscena = {
+  clave: 'VeredaVorterix',
+  fondo: 'fondo-vereda-vorterix',
+  fondoSegun: [
+    { textura: 'fondo-vereda-vorterix-sin-mision', si: VORTERIX_SIN_MISION },
+    { textura: 'fondo-vereda-vorterix-sin-mision', si: VORTERIX_DESPUES },
+  ],
+  carteles: [],
+  // La fachada se apoya en y 100 y el cordón empieza en y 117.
+  zonaCaminable: { xMin: 8, xMax: 312, yMin: 104, yMax: 117 },
+  inicioJugador: { x: 100, y: 114 },
+  personajes: [
+    // En la fila, a la izquierda (docs/estilo-visual.md). Jota, de público y sin el bajo; diestro igual.
+    { clave: 'nikola', textura: 'nikola', x: 30, y: 110, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: EN_LA_FILA },
+    {
+      clave: 'jota',
+      textura: 'jota-publico',
+      x: 54,
+      y: 110,
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+      si: EN_LA_FILA,
+      sinEspejar: true,
+    },
+    // El patovica, en la puerta del medio, que es la que está abierta.
+    {
+      clave: 'patovica',
+      textura: 'patovica',
+      x: 128,
+      y: 108,
+      cuerpo: { mitadAncho: 9, mitadFondo: 3 },
+      si: VORTERIX_CON_MISION,
+    },
+    // El S, al costado de la puerta de ARTISTAS, tomando aire.
+    { clave: 'el-s', textura: 'el-s', x: 250, y: 107, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: VORTERIX_CON_MISION },
+    { clave: 'fat', textura: 'fat', x: 272, y: 108, cuerpo: { mitadAncho: 8, mitadFondo: 3 }, si: FAT_EN_LA_VEREDA },
+  ],
+  decorados: [
+    // La farola al borde de la vereda (el pie, en y 116): tapa al jugador cuando pasa por detrás.
+    { textura: 'farola-vorterix', x: 61, y: 28, base: 116 },
+  ],
+  objetos: [],
+  puntos: [
+    {
+      clave: 'nikola',
+      nombre: 'Nikola',
+      zona: { x: 19, y: 59, ancho: 22, alto: 51 },
+      // A su izquierda: a la derecha está Jota.
+      acercarse: { x: 14, y: 111 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'Nikola, de Orate, haciendo la fila como uno más.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    {
+      clave: 'jota',
+      nombre: 'Jota',
+      zona: { x: 44, y: 59, ancho: 20, alto: 51 },
+      acercarse: { x: 69, y: 112 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'Jota, de Exiliado. Hoy vino de público.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    {
+      clave: 'patovica',
+      nombre: 'el patovica',
+      zona: { x: 115, y: 58, ancho: 26, alto: 50 },
+      acercarse: { x: 111, y: 110 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'Un patovica con auricular y los brazos cruzados. No pasa nadie sin entrada.',
+        agarrar: 'Ni loco.',
+      },
+    },
+    {
+      clave: 'el-s',
+      nombre: 'El S',
+      zona: { x: 240, y: 52, ancho: 20, alto: 55 },
+      acercarse: { x: 237, y: 110 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'El S, el cantante de Avtomata. Tomando aire en la puerta de artistas.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    {
+      clave: 'fat',
+      nombre: 'FAT',
+      zona: { x: 259, y: 53, ancho: 26, alto: 55 },
+      acercarse: { x: 289, y: 111 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'FAT, el cantante de Kainoas. Todavía transpirado del show.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    {
+      clave: 'boleteria',
+      nombre: 'la boletería',
+      zona: { x: 80, y: 64, ancho: 30, alto: 32 },
+      acercarse: { x: 95, y: 106 },
+      respuestas: { mirar: 'AGOTADO. Obvio.' },
+      si: VORTERIX_CON_MISION,
+    },
+    {
+      clave: 'marquesina',
+      nombre: 'la marquesina',
+      zona: { x: 85, y: 48, ancho: 115, alto: 11 },
+      acercarse: { x: 160, y: 108 },
+      // Provisoria: el guion solo dice qué se ve sin misión (en las reglas, abajo).
+      respuestas: { mirar: 'HOY AVTOMATA + KAINOAS. Y yo sin entrada.' },
+    },
+    {
+      clave: 'puerta',
+      nombre: 'la puerta',
+      zona: { x: 117, y: 62, ancho: 48, alto: 38 },
+      acercarse: { x: 150, y: 106 },
+      // Provisoria: el guion solo dice qué se ve sin misión (en las reglas, abajo).
+      respuestas: { mirar: 'Por acá entra la gente con entrada.' },
+    },
+    {
+      clave: 'puerta-artistas',
+      nombre: 'la puerta de artistas',
+      zona: { x: 222, y: 60, ancho: 26, alto: 40 },
+      acercarse: { x: 235, y: 106 },
+      // Provisorias: no están en el guion.
+      respuestas: { mirar: 'Dice ARTISTAS. Por acá entran las bandas.', agarrar: 'Está cerrada.' },
+    },
+  ],
+  anclas: {},
+  salidas: { izquierda: 'VeredaPerrier' },
+  // Se revisan antes que las reglas de la misión: sin misión, la misión 3 no arranca.
+  reglas: [
+    { punto: 'marquesina', accion: 'mirar', si: VORTERIX_SIN_MISION, respuesta: 'Hoy no hay nada. Habrá que volver otra noche.' },
+    { punto: 'marquesina', accion: 'mirar', si: VORTERIX_DESPUES, respuesta: 'Hoy no hay nada. Habrá que volver otra noche.' },
+    { punto: 'puerta', accion: 'mirar', si: VORTERIX_SIN_MISION, respuesta: 'Cerrado. Con candado.' },
+    { punto: 'puerta', accion: 'mirar', si: VORTERIX_DESPUES, respuesta: 'Cerrado. Con candado.' },
+  ],
+};
+
+/**
+ * El backstage de Vorterix (misión 3, segunda parte): a la izquierda el camarín, con FAT y la
+ * mesa; a la derecha el costado del escenario, con Yakaré en la consola de monitores. Se llega
+ * desde el show de Avtomata y se sale al cierre de Kainoas; mientras tanto, Avtomata suena de fondo.
+ */
+export const BACKSTAGE_VORTERIX: DatosEscena = {
+  clave: 'BackstageVorterix',
+  fondo: 'fondo-vorterix-backstage',
+  carteles: [],
+  // El piso va de y 100 al borde de abajo (y 118); a la derecha, el telón del escenario.
+  zonaCaminable: { xMin: 8, xMax: 296, yMin: 104, yMax: 117 },
+  inicioJugador: { x: 69, y: 112 },
+  personajes: [
+    { clave: 'fat', textura: 'fat', x: 128, y: 108, cuerpo: { mitadAncho: 8, mitadFondo: 3 } },
+    // Yakaré, delante de la consola de monitores.
+    { clave: 'yakare', textura: 'yakare', x: 230, y: 104, cuerpo: { mitadAncho: 7, mitadFondo: 3 } },
+  ],
+  decorados: [],
+  objetos: [
+    // El rollo de cinta sobre la mesa del camarín: desaparece al agarrarlo.
+    { textura: 'cinta-mesa', x: 62, y: 66, si: { sin: ['agarro-cinta'] } },
+  ],
+  puntos: [
+    {
+      clave: 'fat',
+      nombre: 'FAT',
+      zona: { x: 115, y: 53, ancho: 26, alto: 55 },
+      acercarse: { x: 112, y: 111 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'FAT, el cantante de Kainoas. Gesticula hasta cuando está callado.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    {
+      clave: 'yakare',
+      nombre: 'Yakaré',
+      zona: { x: 219, y: 58, ancho: 22, alto: 46 },
+      acercarse: { x: 214, y: 109 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'Yakaré, el sonidista de Vorterix. No se le escapa un cable.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    // La cinta va antes que la mesa: donde se superponen, gana la cinta.
+    {
+      clave: 'cinta',
+      nombre: 'la cinta',
+      zona: { x: 59, y: 62, ancho: 13, alto: 13 },
+      acercarse: { x: 66, y: 106 },
+      respuestas: { mirar: 'Un rollo de cinta de embalar.' },
+      si: { sin: ['agarro-cinta'] },
+    },
+    {
+      clave: 'mesa',
+      nombre: 'la mesa',
+      zona: { x: 10, y: 70, ancho: 80, alto: 30 },
+      acercarse: { x: 50, y: 106 },
+      respuestas: {
+        mirar: 'Botellas de agua, púas, toallas y un rollo de cinta de embalar.',
+        // Provisoria: no está en el guion.
+        agarrar: 'La mesa no. Pesa una tonelada.',
+      },
+    },
+    {
+      clave: 'escenario',
+      nombre: 'el borde del escenario',
+      zona: { x: 284, y: 40, ancho: 36, alto: 78 },
+      acercarse: { x: 294, y: 110 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'El costado del escenario. Desde acá se ve a Avtomata tocando.' },
+    },
+  ],
+  anclas: {},
+  interior: true,
+  // "Arruinado", de Avtomata, sigue sonando bajito desde donde terminó el show.
+  musicaFondo: { tema: 'avtomata-arruinado', desde: 12, volumen: 0.12 },
 };

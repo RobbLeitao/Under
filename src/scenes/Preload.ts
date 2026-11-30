@@ -19,6 +19,12 @@ const SPRITES: Record<string, { archivo: string; ancho: number; alto: number }> 
   'monedas-piso': { archivo: 'monedas-piso.svg', ancho: 8, alto: 3 },
   raulo: { archivo: 'raulo.svg', ancho: 26, alto: 59 },
   jota: { archivo: 'jota.svg', ancho: 36, alto: 51 },
+  // Misión 3 (Vorterix).
+  'jota-publico': { archivo: 'jota-publico.svg', ancho: 20, alto: 51 },
+  fat: { archivo: 'fat.svg', ancho: 26, alto: 55 },
+  'el-s': { archivo: 'el-s.svg', ancho: 20, alto: 55 },
+  yakare: { archivo: 'yakare.svg', ancho: 22, alto: 46 },
+  patovica: { archivo: 'patovica.svg', ancho: 26, alto: 50 },
 };
 
 /** Partes de las escenas en SVG que van aparte del fondo (decorados y objetos), con su tamaño en unidades. */
@@ -30,6 +36,9 @@ const PIEZAS: Record<string, { archivo: string; ancho: number; alto: number }> =
   'farola-perrier': { archivo: 'farola-perrier.svg', ancho: 22, alto: 89 },
   // El flyer de la pared de Perrier: solo mientras hay misión.
   'flyer-exiliado': { archivo: 'flyer-exiliado.svg', ancho: 39, alto: 40 },
+  'farola-vorterix': { archivo: 'farola-vorterix.svg', ancho: 17, alto: 89 },
+  // El rollo de cinta sobre la mesa del camarín: desaparece al agarrarlo.
+  'cinta-mesa': { archivo: 'cinta-mesa.svg', ancho: 7, alto: 6 },
 };
 
 /** Fondos de 1280x560 (el SVG ya mide eso). */
@@ -38,6 +47,11 @@ const FONDOS: Record<string, string> = {
   'fondo-vereda-perrier': 'vereda-perrier.svg',
   'fondo-vereda-perrier-sin-mision': 'vereda-perrier-sin-mision.svg',
   'fondo-salon-perrier-show': 'salon-perrier-show.svg',
+  'fondo-vereda-vorterix': 'vereda-vorterix.svg',
+  'fondo-vereda-vorterix-sin-mision': 'vereda-vorterix-sin-mision.svg',
+  'fondo-vorterix-backstage': 'vorterix-backstage.svg',
+  'fondo-vorterix-show-avtomata': 'vorterix-show-avtomata.svg',
+  'fondo-vorterix-show-kainoas': 'vorterix-show-kainoas.svg',
 };
 
 /** Los íconos del inventario miden 16x16 unidades. */

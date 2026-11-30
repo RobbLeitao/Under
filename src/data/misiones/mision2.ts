@@ -14,8 +14,8 @@ export const MISION_2: Mision = {
   marcaInicio: 'jota-salio',
   marcaFin: 'mision2-completa',
   titulo: 'La cuarta cuerda',
-  banda: 'exiliado',
-  siguiente: 'La noche del show en Teatro Vorterix. Muy pronto.',
+  bandas: ['exiliado'],
+  siguiente: 'Esta noche tocan Avtomata y Kainoas en Teatro Vorterix. Seguí caminando hacia la derecha.',
   // En el show suenan 10 segundos del tema desde que entra la banda con todo (0:30; antes hay una intro bajita).
   musicaShow: { tema: 'exiliado-el-hombre-en-el-cuadro', desde: 30, duracion: 10, volumen: 0.6 },
 

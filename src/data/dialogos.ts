@@ -3,7 +3,7 @@
  * {plataforma} es la plataforma de la banda del diálogo (ver bandas.ts).
  */
 
-export type ClaveHablante = 'jugador' | 'nikola' | 'kiosquero' | 'raulo' | 'jota';
+export type ClaveHablante = 'jugador' | 'nikola' | 'kiosquero' | 'raulo' | 'jota' | 'fat' | 'el-s' | 'yakare' | 'patovica';
 
 export interface Hablante {
   nombre: string;
@@ -21,6 +21,11 @@ export const HABLANTES: Record<ClaveHablante, Hablante> = {
   raulo: { nombre: 'Raulo', tono: 110, color: '#FFD45A' },
   // Jota habla rápido y desesperado: tono más agudo.
   jota: { nombre: 'Jota', tono: 260, color: '#C9A0FF' },
+  // Misión 3 (Vorterix). FAT es grandote y excéntrico; El S, flaco y risueño.
+  fat: { nombre: 'FAT', tono: 140, color: '#FF6B6B' },
+  'el-s': { nombre: 'El S', tono: 210, color: '#7FE0B0' },
+  yakare: { nombre: 'Yakaré', tono: 170, color: '#A8B8FF' },
+  patovica: { nombre: 'Patovica', tono: 95, color: '#C8C8C8' },
 };
 
 export interface Linea {
@@ -170,6 +175,106 @@ export const DIALOGOS = {
   },
   'jota-espera': {
     lineas: [{ quien: 'jota', texto: '¿Y? ¿Pudiste? Dale, que se hace tarde.' }],
+  },
+
+  // Vereda de Vorterix (misión 3, docs/diseno.md). Los de FAT, El S y Yakaré se ajustan con ellos.
+  'patovica-sin-entrada': {
+    lineas: [{ quien: 'patovica', texto: '¿Entrada? Sin entrada no pasás, flaco.' }],
+  },
+  'jota-fila': {
+    lineas: [
+      { quien: 'jota', texto: '¡Eh, el de la cuerda! ¿No conseguiste entrada? Se agotó en un día.' },
+      { quien: 'jota', texto: 'Andá a la puerta de artistas y decile a El S que vas de mi parte.' },
+    ],
+  },
+  'jota-fila-recordatorio': {
+    lineas: [{ quien: 'jota', texto: 'Andá a la puerta de artistas y decile a El S que vas de mi parte.' }],
+  },
+  'nikola-fila': {
+    lineas: [
+      { quien: 'nikola', texto: '¡{jugador}! ¿Qué hacés, man?' },
+      // Provisoria: el guion no dice cómo se lo pide.
+      { quien: 'jugador', texto: '¿Me prestás algo para escribir?' },
+      { quien: 'nikola', texto: '¿Un marcador? Tomá, con este firmo pasamontañas.' },
+    ],
+  },
+  'el-s-quien-sos': {
+    lineas: [{ quien: 'el-s', texto: 'Jaja, ¿y vos quién sos?' }],
+  },
+  'el-s-credencial': {
+    lineas: [
+      { quien: 'el-s', texto: 'Jaja, ¿y vos quién sos?' },
+      { quien: 'jugador', texto: 'Vengo de parte de Jota.' },
+      { quien: 'el-s', texto: '¡Ah, sos el de Perrier! Jaja. Bueno, escuchá… te cuento algo, pero no se lo digas a nadie.' },
+      { quien: 'el-s', texto: 'Kainoas me invitó a cantar el último tema. Es sorpresa.' },
+      { quien: 'el-s', texto: 'El problema es que la segunda estrofa no me la sé. Jaja. Bueno, no da risa.' },
+      {
+        quien: 'el-s',
+        texto: 'Yo no puedo andar dando vueltas, me ve todo el mundo. A vos no te conoce nadie. Tomá, con esto pasás.',
+      },
+    ],
+  },
+  'patovica-staff': {
+    lineas: [{ quien: 'patovica', texto: 'Staff. Pasá.' }],
+  },
+
+  // Backstage de Vorterix.
+  'fat-letra': {
+    lineas: [
+      { quien: 'fat', texto: '¿Cómo andás, vieja? ¿Vos sos el cómplice?' },
+      { quien: 'fat', texto: 'Tomá la letra. La escribí en el flete, viniendo para acá, con un lápiz que encontré.' },
+    ],
+  },
+  'yakare-setlist': {
+    lineas: [
+      { quien: 'yakare', texto: "¿Qué hace'?" },
+      { quien: 'yakare', texto: '¿Un micrófono más en el último tema? Si no está en la planilla, no existe.' },
+      { quien: 'yakare', texto: 'Tomá el setlist de Kainoas. Anotalo y traémelo.' },
+    ],
+  },
+  'yakare-recibe-setlist': {
+    lineas: [{ quien: 'yakare', texto: 'Ahora sí. Segundo micrófono, listo.' }],
+  },
+
+  // Los shows y la vuelta a la vereda.
+  'show-kainoas-saludo': {
+    lineas: [{ quien: 'fat', texto: '¡VORTERIX! ¡Para el último tema, suban a El S!' }],
+  },
+  'vorterix-despedida': {
+    banda: 'kainoas',
+    lineas: [
+      { quien: 'fat', texto: '¡Vieja, sos un genio! Tomá, escuchanos en {plataforma}.' },
+      { quien: 'el-s', texto: 'Jaja, me salió la segunda estrofa y todo. Escuchá Avtomata también, eh.' },
+    ],
+  },
+
+  // Si se les habla después de la despedida, cada uno repite su línea.
+  'fat-final': {
+    banda: 'kainoas',
+    lineas: [{ quien: 'fat', texto: '¡Vieja, sos un genio! Tomá, escuchanos en {plataforma}.' }],
+  },
+  'el-s-final': {
+    lineas: [{ quien: 'el-s', texto: 'Jaja, me salió la segunda estrofa y todo. Escuchá Avtomata también, eh.' }],
+  },
+
+  // Provisorios: no están en el guion; revisar con Nikola, El S, FAT y Yakaré.
+  'nikola-fila-despues': {
+    lineas: [{ quien: 'nikola', texto: '¡Dale, man, que ya arranca Avtomata!' }],
+  },
+  'el-s-despues': {
+    lineas: [{ quien: 'el-s', texto: 'Jaja, dale, andá. Y ni una palabra, eh.' }],
+  },
+  'fat-despues': {
+    lineas: [{ quien: 'fat', texto: '¡Dale, vieja! Que El S tenga la letra a la vista.' }],
+  },
+  'yakare-recordatorio': {
+    lineas: [{ quien: 'yakare', texto: 'Anotalo en el setlist y traémelo. Si no está en la planilla, no existe.' }],
+  },
+  'yakare-listo': {
+    lineas: [{ quien: 'yakare', texto: 'Segundo micrófono, listo. Vos tranquilo.' }],
+  },
+  'patovica-adentro': {
+    lineas: [{ quien: 'patovica', texto: 'Circulando, flaco.' }],
   },
 } satisfies Record<string, Dialogo>;
 

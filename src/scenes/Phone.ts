@@ -33,6 +33,8 @@ const MARCO = 16;
 const ALTO_ESTADO = 32;
 const ALTO_CABECERA = 64;
 const MARGEN = 16;
+/** Un toque que se movió más que esto es un arrastre (para desplazar la lista), no un toque. */
+const UMBRAL_TOQUE = 10;
 
 type Pantalla = 'inicio' | 'musica' | 'album';
 
@@ -44,14 +46,16 @@ export class Phone extends Phaser.Scene {
   private volverA = '';
   private contenido!: Phaser.GameObjects.Container;
   private hora!: Phaser.GameObjects.Text;
-  /** Lo que se actualiza solo mientras suena un tema. */
-  private reproductor: {
+  /** Lo que se actualiza solo mientras suena un tema: uno por cada tema de la lista. */
+  private reproductores: {
     tema: string;
     boton: Phaser.GameObjects.Graphics;
     relleno: Phaser.GameObjects.Rectangle;
     tiempo: Phaser.GameObjects.Text;
     sonando: boolean;
-  } | null = null;
+  }[] = [];
+  /** Lo que hay que soltar al cambiar de pantalla: la máscara y el desplazamiento de la lista. */
+  private alCambiarPantalla: (() => void)[] = [];
 
   constructor() {
     super('Phone');
@@ -158,8 +162,10 @@ export class Phone extends Phaser.Scene {
   }
 
   private mostrar(pantalla: Pantalla) {
+    this.alCambiarPantalla.forEach((soltar) => soltar());
+    this.alCambiarPantalla = [];
     this.contenido.removeAll(true);
-    this.reproductor = null;
+    this.reproductores = [];
     if (pantalla === 'inicio') this.pantallaInicio();
     else if (pantalla === 'musica') this.pantallaMusica();
     else this.pantallaAlbum();
@@ -170,17 +176,62 @@ export class Phone extends Phaser.Scene {
 
   private actualizar() {
     this.actualizarHora();
-    const r = this.reproductor;
-    if (!r) return;
-    const esteSuena = temaActual() === r.tema;
-    const sonando = esteSuena && estaSonando();
-    if (sonando !== r.sonando) {
-      r.sonando = sonando;
-      this.dibujarIconoPlay(r.boton, sonando);
+    for (const r of this.reproductores) {
+      const esteSuena = temaActual() === r.tema;
+      const sonando = esteSuena && estaSonando();
+      if (sonando !== r.sonando) {
+        r.sonando = sonando;
+        this.dibujarIconoPlay(r.boton, sonando);
+      }
+      const { segundos, duracion } = esteSuena ? progreso() : { segundos: 0, duracion: 0 };
+      r.relleno.width = duracion ? (W - MARGEN * 2) * Math.min(1, segundos / duracion) : 0;
+      r.tiempo.setText(duracion ? `${formatoTiempo(segundos)} / ${formatoTiempo(duracion)}` : '');
     }
-    const { segundos, duracion } = esteSuena ? progreso() : { segundos: 0, duracion: 0 };
-    r.relleno.width = duracion ? (W - MARGEN * 2) * Math.min(1, segundos / duracion) : 0;
-    r.tiempo.setText(duracion ? `${formatoTiempo(segundos)} / ${formatoTiempo(duracion)}` : '');
+  }
+
+  /**
+   * Hace que una lista más alta que la pantalla se desplace arrastrando o con la rueda del
+   * mouse, recortada entre `arriba` y `abajo`. Devuelve una función que dice si un toque que
+   * terminó en `puntero` cuenta como toque (empezó adentro de la lista y no fue un arrastre).
+   */
+  private desplazable(lista: Phaser.GameObjects.Container, arriba: number, abajo: number, altoContenido: number) {
+    const vista = abajo - arriba;
+    const esToque = (p: Phaser.Input.Pointer) =>
+      p.downY >= arriba && p.downY < abajo && Math.abs(p.upY - p.downY) < UMBRAL_TOQUE;
+    if (altoContenido <= vista) return esToque;
+
+    const mascara = this.make.graphics({}, false).fillStyle(0xffffff).fillRect(X0, arriba, W, vista);
+    lista.setMask(mascara.createGeometryMask());
+    // Barrita a la derecha que muestra cuánto falta.
+    const largoBarra = Math.max(32, (vista * vista) / altoContenido);
+    const barra = this.add.rectangle(X0 + W - 6, arriba, 4, largoBarra, COLOR.bordeBoton).setOrigin(0);
+    this.contenido.add(barra);
+    const minimo = vista - altoContenido;
+    const mover = (y: number) => {
+      lista.y = Math.round(Phaser.Math.Clamp(y, minimo, 0));
+      barra.y = arriba + (lista.y / minimo) * (vista - largoBarra);
+    };
+    let desde: number | null = null;
+    const alBajar = (p: Phaser.Input.Pointer) => {
+      desde = p.y >= arriba && p.y < abajo ? lista.y - p.y : null;
+    };
+    const alMover = (p: Phaser.Input.Pointer) => {
+      if (desde !== null && p.isDown) mover(desde + p.y);
+    };
+    const alSoltar = () => (desde = null);
+    const alRueda = (_p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => mover(lista.y - dy);
+    this.input.on('pointerdown', alBajar);
+    this.input.on('pointermove', alMover);
+    this.input.on('pointerup', alSoltar);
+    this.input.on('wheel', alRueda);
+    this.alCambiarPantalla.push(() => {
+      this.input.off('pointerdown', alBajar);
+      this.input.off('pointermove', alMover);
+      this.input.off('pointerup', alSoltar);
+      this.input.off('wheel', alRueda);
+      mascara.destroy();
+    });
+    return esToque;
   }
 
   // ---------- Inicio ----------
@@ -233,7 +284,8 @@ export class Phone extends Phaser.Scene {
     this.contenido.add(this.add.rectangle(X0, Y0 + ALTO_ESTADO, W, H - ALTO_ESTADO, COLOR.fondo).setOrigin(0));
     this.cabecera('Música');
     const temas = listaRecompensas('tema').filter((t) => TEMAS[t]);
-    let y = Y0 + ALTO_ESTADO + ALTO_CABECERA + MARGEN;
+    const arriba = Y0 + ALTO_ESTADO + ALTO_CABECERA;
+    let y = arriba + MARGEN;
 
     if (temas.length === 0) {
       this.contenido.add(
@@ -241,6 +293,13 @@ export class Phone extends Phaser.Scene {
       );
       return;
     }
+
+    // La lista se desplaza si no entra (con muchos temas): los toques solo cuentan adentro de ella.
+    const lista = this.add.container(0, 0);
+    let esToque = (_p: Phaser.Input.Pointer) => true;
+    const siEsToque = (alTocar: () => void) => (p: Phaser.Input.Pointer) => {
+      if (esToque(p)) alTocar();
+    };
 
     for (const clave of temas) {
       const tema = TEMAS[clave];
@@ -256,30 +315,41 @@ export class Phone extends Phaser.Scene {
       icono.setPosition(X0 + MARGEN, y);
       const sonando = temaActual() === clave && estaSonando();
       this.dibujarIconoPlay(icono, sonando);
-      fondo.on('pointerup', () => void alternar(this, clave).then(() => this.actualizar()));
-      this.contenido.add([fondo, icono]);
+      fondo.on('pointerup', siEsToque(() => void alternar(this, clave).then(() => this.actualizar())));
+      lista.add([fondo, icono]);
 
       const xTexto = X0 + MARGEN + LADO + 12;
       const titulo = this.texto(xTexto, y, tema.titulo, 20, TEXTO.claro, false, W - (xTexto - X0) - MARGEN);
       const nombreBanda = this.texto(xTexto, y + titulo.height + 4, banda?.nombre ?? tema.banda, 18, TEXTO.acento);
-      this.contenido.add([titulo, nombreBanda]);
+      lista.add([titulo, nombreBanda]);
       y += Math.max(LADO, titulo.height + nombreBanda.height + 4) + 12;
 
       // Barra de progreso y tiempo.
       const largo = W - MARGEN * 2;
-      this.contenido.add(this.add.rectangle(X0 + MARGEN, y, largo, 8, COLOR.boton).setOrigin(0));
+      lista.add(this.add.rectangle(X0 + MARGEN, y, largo, 8, COLOR.boton).setOrigin(0));
       const relleno = this.add.rectangle(X0 + MARGEN, y, 0, 8, COLOR.acento).setOrigin(0);
       const tiempo = this.texto(X0 + W - MARGEN, y + 14, '', 16, TEXTO.apagado).setOrigin(1, 0);
-      this.contenido.add([relleno, tiempo]);
-      this.reproductor = { tema: clave, boton: icono, relleno, tiempo, sonando };
+      lista.add([relleno, tiempo]);
+      this.reproductores.push({ tema: clave, boton: icono, relleno, tiempo, sonando });
       y += 44;
 
       const etiqueta = textoBotonPlataforma(tema.banda, false);
       if (etiqueta) {
-        this.contenido.add(this.boton(X0 + MARGEN, y, W - MARGEN * 2, 52, etiqueta, () => abrirPlataforma(tema.banda)));
+        const [fondoEnlace, textoEnlace] = this.boton(X0 + MARGEN, y, W - MARGEN * 2, 52, etiqueta, () => undefined);
+        // El enlace abre en el mismo toque (si no, el navegador lo bloquea), solo si no fue un arrastre.
+        fondoEnlace.removeAllListeners('pointerup');
+        fondoEnlace.on('pointerup', (p: Phaser.Input.Pointer) => {
+          (fondoEnlace as Phaser.GameObjects.Rectangle).setStrokeStyle(4, COLOR.bordeBoton);
+          if (esToque(p)) abrirPlataforma(tema.banda);
+        });
+        lista.add([fondoEnlace, textoEnlace]);
         y += 68;
       }
     }
+    // Debajo de la cabecera, para que lo que se desplaza hacia arriba quede tapado y no le gane el toque a "‹".
+    this.contenido.addAt(lista, 1);
+    // Hasta arriba del botón Cerrar.
+    esToque = this.desplazable(lista, arriba, Y0 + H - 64 - 8, y - arriba);
     this.actualizar();
   }
 

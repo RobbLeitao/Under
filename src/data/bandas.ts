@@ -22,9 +22,21 @@ export const BANDAS: Record<string, Banda> = {
     plataforma: { nombre: 'Spotify', url: 'https://open.spotify.com/artist/6B7WCiPeOEK3zJ1nRoe9St' },
     logo: 'orate.jpg',
   },
-  kainoas: { clave: 'kainoas', nombre: 'Kainoas', estilo: 'Nu metal', plataforma: null, logo: null },
+  kainoas: {
+    clave: 'kainoas',
+    nombre: 'Kainoas',
+    estilo: 'Nu metal',
+    plataforma: { nombre: 'Spotify', url: 'https://open.spotify.com/intl-es/artist/3LdR3Llgi7GeQvQGgK3wTN' },
+    logo: 'kainoas.png',
+  },
   abismal: { clave: 'abismal', nombre: 'Abismal', estilo: 'Groove metal', plataforma: null, logo: null },
-  avtomata: { clave: 'avtomata', nombre: 'Avtomata', estilo: 'Modern death metal', plataforma: null, logo: null },
+  avtomata: {
+    clave: 'avtomata',
+    nombre: 'Avtomata',
+    estilo: 'Modern death metal',
+    plataforma: { nombre: 'Spotify', url: 'https://open.spotify.com/intl-es/artist/7mS0qOvhFcT9f7g715BT1w' },
+    logo: 'avtomata.png',
+  },
   exiliado: {
     clave: 'exiliado',
     nombre: 'Exiliado',
