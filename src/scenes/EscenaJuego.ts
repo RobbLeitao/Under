@@ -1127,7 +1127,8 @@ export abstract class EscenaJuego extends Phaser.Scene {
       }
     }
 
-    if (termina && regla && !regla.secuencia) {
+    // El prólogo termina sin panel: Loquillo solo abre el camino a la esquina.
+    if (termina && regla && !regla.secuencia && !termina.prologo) {
       await this.misionCumplida(termina, regla);
       return;
     }

@@ -1,0 +1,52 @@
+import Phaser from 'phaser';
+import { ESCALA } from '../config';
+import { PLAZA_MITRE } from '../data/escenas';
+import { PROLOGO } from '../data/misiones/prologo';
+import { poseSkater, SKATERS, type Skater } from '../data/plaza';
+import { EscenaJuego } from './EscenaJuego';
+
+/**
+ * Los skaters van detrás del cerco y de los personajes: por encima del fondo y de las firmas,
+ * por debajo de todo lo que se ordena por la línea de los pies.
+ */
+const PROFUNDIDAD_SKATERS = 0.8;
+
+/**
+ * La Plaza Mitre: el arranque del juego (docs/diseno.md). El jugador habla con Loquillo, que lo
+ * manda a la esquina de El Bunker. En el skatepark andan dos skaters de fondo, que no se tocan.
+ */
+export class PlazaMitre extends EscenaJuego {
+  private skaters: { sprite: Phaser.GameObjects.Sprite; datos: Skater }[] = [];
+  /** Con `prefers-reduced-motion`, los skaters se quedan quietos al principio de su vuelta. */
+  private quietos = false;
+
+  constructor() {
+    super(PLAZA_MITRE, [PROLOGO]);
+  }
+
+  create() {
+    super.create();
+    this.quietos = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    this.skaters = SKATERS.map((datos) => ({
+      sprite: this.add.sprite(0, 0, datos.textura, 0).setOrigin(0).setDepth(PROFUNDIDAD_SKATERS),
+      datos,
+    }));
+    this.moverSkaters(0);
+  }
+
+  update(tiempo: number, delta: number) {
+    super.update(tiempo, delta);
+    if (!this.quietos) this.moverSkaters(tiempo);
+  }
+
+  private moverSkaters(tiempo: number) {
+    for (const { sprite, datos } of this.skaters) {
+      const pose = poseSkater(datos, (tiempo % datos.msVuelta) / datos.msVuelta);
+      sprite
+        .setPosition(Math.round(pose.x) * ESCALA, Math.round(pose.y) * ESCALA)
+        .setFrame(pose.cuadro)
+        .setFlipX(pose.izquierda)
+        .setVisible(pose.visible);
+    }
+  }
+}

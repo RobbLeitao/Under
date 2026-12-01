@@ -2,6 +2,7 @@ import type { Verbo } from './acciones';
 import type { ClaveDialogo, ClaveHablante } from './dialogos';
 import type { Condicion, Regla } from './misiones/tipos';
 import { MISION4_EN_CURSO, MISION4_EN_MOLE, MISION4_EN_VORTERIX } from './misiones/mision4';
+import { ESCENA_PROLOGO, MARCA_PROLOGO } from './misiones/prologo';
 
 /**
  * Datos de cada escena. Todas las medidas van en unidades de la grilla de 320x140
@@ -327,7 +328,7 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
   ],
   // Todos los que hablan tienen sprite; la viñeta sale arriba de su cabeza.
   anclas: {},
-  salidas: { derecha: 'VeredaPerrier' },
+  salidas: { izquierda: 'PlazaMitre', derecha: 'VeredaPerrier' },
   camioneta: 'pasa',
   // Cuando Nikola está en la esquina después de la misión 1, dice lo suyo, no lo de la misión 4.
   reglas: [{ punto: 'nikola', accion: 'hablar', si: { con: ['mision1-completa'] }, respuesta: { dialogo: 'nikola-listo' } }],
@@ -999,5 +1000,75 @@ export const VEREDA_MOLE_CLUB: DatosEscena = {
   camioneta: 'pasa',
 };
 
+/**
+ * La Plaza Mitre, al anochecer: la primera escena del juego, con Loquillo (docs/diseno.md,
+ * "Plaza Mitre: el arranque"). Los skaters de fondo están en data/plaza.ts. Por el borde
+ * derecho se va a la esquina de El Bunker, después de hablar con Loquillo. Sin calle: no pasa
+ * la camioneta de Nube.
+ */
+export const PLAZA_MITRE: DatosEscena = {
+  clave: ESCENA_PROLOGO,
+  fondo: 'fondo-plaza-mitre',
+  carteles: [],
+  // El sendero de baldosas va de y 98 a 122; se camina en el medio.
+  zonaCaminable: { xMin: 8, xMax: 312, yMin: 104, yMax: 119 },
+  inicioJugador: { x: 120, y: 114 },
+  personajes: [{ clave: 'loquillo', textura: 'loquillo', x: 196, y: 112, cuerpo: { mitadAncho: 7, mitadFondo: 3 } }],
+  // El cerco de madera del skatepark: tapa a los skaters.
+  decorados: [{ textura: 'cerco-skate', x: 186, y: 88, base: 100 }],
+  objetos: [],
+  // Agarrar y hablar con las cosas usan las respuestas por defecto: el guion no dice otras.
+  puntos: [
+    {
+      clave: 'loquillo',
+      nombre: 'Loquillo',
+      zona: { x: 185, y: 62, ancho: 22, alto: 50 },
+      acercarse: { x: 174, y: 112 },
+      respuestas: {
+        mirar: 'Loquillo. Punk de ley, cresta azul y cero filtro.',
+        hablar: { dialogo: 'loquillo-recordatorio' },
+      },
+    },
+    {
+      clave: 'cartel',
+      nombre: 'el cartel',
+      zona: { x: 13, y: 65, ancho: 49, alto: 33 },
+      acercarse: { x: 38, y: 108 },
+      respuestas: { mirar: 'Plaza Mitre. Acá arranca todo.' },
+    },
+    {
+      clave: 'calesita',
+      nombre: 'la calesita',
+      zona: { x: 62, y: 48, ancho: 43, alto: 42 },
+      acercarse: { x: 84, y: 108 },
+      respuestas: { mirar: 'La calesita. Ya estoy grande para la sortija… ¿o no?' },
+    },
+    {
+      clave: 'monumento',
+      nombre: 'el monumento',
+      zona: { x: 132, y: 17, ancho: 36, alto: 81 },
+      acercarse: { x: 150, y: 108 },
+      respuestas: { mirar: 'Mitre, con sombrero y todo.' },
+    },
+    {
+      clave: 'skatepark',
+      nombre: 'el skatepark',
+      zona: { x: 208, y: 58, ancho: 110, alto: 42 },
+      acercarse: { x: 250, y: 108 },
+      respuestas: { mirar: 'Rampas, grafitis y unos pibes que se la bancan.' },
+    },
+  ],
+  anclas: {},
+  salidas: { derecha: 'EsquinaBunker' },
+  salidasCerradas: { derecha: { si: { sin: [MARCA_PROLOGO] }, respuesta: 'Primero hablo con Loquillo.' } },
+};
+
 /** Todas las escenas de juego (el mapa las usa para saber a qué lugares se llega caminando). */
-export const ESCENAS_DE_JUEGO: DatosEscena[] = [ESQUINA_EL_BUNKER, VEREDA_PERRIER, VEREDA_VORTERIX, BACKSTAGE_VORTERIX, VEREDA_MOLE_CLUB];
+export const ESCENAS_DE_JUEGO: DatosEscena[] = [
+  PLAZA_MITRE,
+  ESQUINA_EL_BUNKER,
+  VEREDA_PERRIER,
+  VEREDA_VORTERIX,
+  BACKSTAGE_VORTERIX,
+  VEREDA_MOLE_CLUB,
+];

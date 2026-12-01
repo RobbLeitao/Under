@@ -52,7 +52,9 @@ export const LUGARES: LugarMapa[] = [
   {
     clave: 'plaza-mitre',
     nombre: 'Plaza Mitre',
-    linea: 'Muy pronto.',
+    escena: 'PlazaMitre',
+    foto: 'fondo-plaza-mitre',
+    linea: 'La plaza del centro, con skatepark y calesita.',
     rect: { x: 3, y: 62, ancho: 42, alto: 32 },
     yEtiqueta: 95,
   },
@@ -118,6 +120,8 @@ export const MS_PAUSA_VEHICULO = [1000, 4000];
  * "Misiones" de docs/diseno.md. El nombre sale del `titulo` de cada misión.
  */
 export const LINEA_MISION: Record<string, string> = {
+  // Provisoria: el prólogo no está en "Misiones" de docs/diseno.md.
+  prologo: 'Loquillo te espera en la Plaza Mitre.',
   mision1: 'En la calle, el jugador se cruza con Nikola, de Orate, que perdió su pasamontañas camino al ensayo.',
   mision2: 'A Jota se le corta la cuarta cuerda del bajo antes del show, y el jugador consigue un repuesto para que Exiliado pueda tocar.',
   mision3: 'Abre Avtomata y cierra Kainoas, que invita a El S a cantar el último tema como sorpresa.',

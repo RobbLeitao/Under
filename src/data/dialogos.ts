@@ -15,7 +15,8 @@ export type ClaveHablante =
   | 'patovica'
   | 'nube'
   | 'peke'
-  | 'encargado';
+  | 'encargado'
+  | 'loquillo';
 
 export interface Hablante {
   nombre: string;
@@ -45,6 +46,8 @@ export const HABLANTES: Record<ClaveHablante, Hablante> = {
   // Misión 4. El Peke (Abismal), tranquilo y piola; el encargado de Mole Club, genérico.
   peke: { nombre: 'El Peke', tono: 190, color: '#FF8FC0' },
   encargado: { nombre: 'Encargado', tono: 125, color: '#C8C8C8' },
+  // Loquillo, el amigo punk de la plaza: joven y acelerado.
+  loquillo: { nombre: 'Loquillo', tono: 200, color: '#6A9CFF' },
 };
 
 export interface Linea {
@@ -60,6 +63,31 @@ export interface Dialogo {
 
 /** Misión 1 (docs/diseno.md). Los de Nikola se ajustan con él. */
 export const DIALOGOS = {
+  // El arranque en la Plaza Mitre (docs/diseno.md, "Plaza Mitre: el arranque").
+  'loquillo-arranque': {
+    lineas: [
+      { quien: 'loquillo', texto: '¡Eh, {jugador}! ¿Qué onda, boludo? ¿Qué andás escuchando?' },
+      { quien: 'jugador', texto: 'Lo de siempre, bandas de afuera. Acá no hay nada.' },
+      { quien: 'loquillo', texto: '¿¡Qué!? ¿Que en Mar del Plata no hay bandas? Ni en pedo, chabón.' },
+      { quien: 'loquillo', texto: 'Hay una banda de bandas. Lo que pasa es que vos no salís de tu cueva.' },
+      { quien: 'jugador', texto: '¿Y dónde están, a ver?' },
+      {
+        quien: 'loquillo',
+        texto: 'Andá a la esquina de El Bunker, por Independencia. Ahí ensayan todo el tiempo. Seguro te cruzás a alguno.',
+      },
+      { quien: 'loquillo', texto: 'Y después me contás, gil.' },
+    ],
+  },
+  // Si se le vuelve a hablar: repite el final de la charla (el guion no tiene otra cosa).
+  'loquillo-recordatorio': {
+    lineas: [
+      {
+        quien: 'loquillo',
+        texto: 'Andá a la esquina de El Bunker, por Independencia. Ahí ensayan todo el tiempo. Seguro te cruzás a alguno.',
+      },
+      { quien: 'loquillo', texto: 'Y después me contás, gil.' },
+    ],
+  },
   'nikola-llegada': {
     lineas: [
       { quien: 'nikola', texto: '¡No, man, no puedo tocar sin mi pasamontañas!' },

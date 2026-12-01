@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { Boot } from './scenes/Boot';
 import { Preload } from './scenes/Preload';
 import { Inicio } from './scenes/Inicio';
+import { PlazaMitre } from './scenes/PlazaMitre';
 import { EsquinaBunker } from './scenes/EsquinaBunker';
 import { VeredaPerrier } from './scenes/VeredaPerrier';
 import { ShowPerrier } from './scenes/ShowPerrier';
@@ -34,6 +35,7 @@ const config: Phaser.Types.Core.GameConfig = {
     Boot,
     Preload,
     Inicio,
+    PlazaMitre,
     EsquinaBunker,
     VeredaPerrier,
     ShowPerrier,

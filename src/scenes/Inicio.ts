@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { ANCHO, ALTO } from '../config';
 import { cargarNombre, guardarNombre, limpiarNombre, LARGO_MAXIMO_NOMBRE } from '../systems/guardado';
 import { escenaGuardada } from '../systems/estado';
+import { ESCENA_PROLOGO } from '../data/misiones/prologo';
 
-/** Escena a la que se pasa después de elegir el nombre, si no hay una guardada. */
-const ESCENA_SIGUIENTE = 'EsquinaBunker';
+/** Escena a la que se pasa después de elegir el nombre, si no hay una guardada: la Plaza Mitre. */
+const ESCENA_SIGUIENTE = ESCENA_PROLOGO;
 
 /** Franjas planas del cielo al atardecer (docs/estilo-visual.md), de arriba hacia abajo. */
 const FRANJAS_CIELO = [0x2b1d3a, 0x4a2a52, 0x7a3b55, 0xc25a4a, 0xe8875a];
