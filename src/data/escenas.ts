@@ -196,7 +196,19 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
       paseo: { xMin: 62, xMax: 150, velocidad: 9 },
       cuerpo: { mitadAncho: 11, mitadFondo: 3 },
     },
-    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 } },
+    // Nikola está en la esquina mientras no participa de ninguna misión: en la 1 y la 2, entre
+    // la despedida de la 3 y el tributo, y después de la 4. En la 3 (la fila de Vorterix) y en la
+    // 4 (Vorterix y Mole Club) no está. Son tres entradas porque las condiciones no tienen "o".
+    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: { sin: ['mision2-completa'] } },
+    {
+      clave: 'nikola',
+      textura: 'nikola',
+      x: 198,
+      y: 116,
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+      si: { con: ['mision3-completa'], sin: ['vorterix-retirado'] },
+    },
+    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: { con: ['mole-retirado'] } },
     // El kiosquero: una silueta detrás del mostrador del kiosco (la tapa está en y 84). No camina
     // ni ocupa lugar en la vereda; al hablar gesticula con kiosquero-habla. Se toca con el kiosco.
     { clave: 'kiosquero', textura: 'kiosquero', x: 177, y: 84 },
@@ -315,8 +327,7 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
   anclas: {},
   salidas: { derecha: 'VeredaPerrier' },
   camioneta: 'pasa',
-  // Nikola sigue en la esquina después de la misión 1 (también mientras está en Vorterix o en
-  // Mole Club): acá dice lo suyo, no lo de la misión 4.
+  // Cuando Nikola está en la esquina después de la misión 1, dice lo suyo, no lo de la misión 4.
   reglas: [{ punto: 'nikola', accion: 'hablar', si: { con: ['mision1-completa'] }, respuesta: { dialogo: 'nikola-listo' } }],
 };
 

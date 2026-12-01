@@ -118,7 +118,7 @@ export const DIALOGOS = {
 
   // Vereda de Perrier (misión 2, docs/diseno.md). Los de Raulo se ajustan con él.
   'raulo-sin-mision': {
-    lineas: [{ quien: 'raulo', texto: 'Todavía no abrimos, pendejo. Pasá más tarde.' }],
+    lineas: [{ quien: 'raulo', texto: 'El finde tenemos show. Te esperamos, pendejo.' }],
   },
   'raulo-llegada': {
     lineas: [
