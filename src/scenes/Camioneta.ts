@@ -20,15 +20,19 @@ export function msHastaPoderPasar() {
 
 /**
  * La camioneta de Nube (data/nube.ts): anda por la calle con las ruedas en y 138, alternando
- * los dos cuadros de ruedas. Va por delante de todo lo de la vereda y no se puede tocar.
+ * los dos cuadros de ruedas. Va por delante de todo lo de la vereda y no se puede tocar. La de
+ * Abismal es la misma silueta, con sus dos cuadros (`texturas`).
  */
 export class Camioneta {
   readonly sprite: Phaser.GameObjects.Image;
   private ruedas?: Phaser.Time.TimerEvent;
 
-  constructor(private readonly escena: Phaser.Scene) {
+  constructor(
+    private readonly escena: Phaser.Scene,
+    private readonly texturas: readonly [string, string] = C.texturas,
+  ) {
     this.sprite = escena.add
-      .image(0, C.yRuedas * ESCALA, C.texturas[0])
+      .image(0, C.yRuedas * ESCALA, texturas[0])
       .setOrigin(0, 1)
       .setDepth(C.yRuedas * ESCALA)
       .setVisible(false);
@@ -58,7 +62,7 @@ export class Camioneta {
       loop: true,
       callback: () => {
         cuadro = 1 - cuadro;
-        s.setTexture(C.texturas[cuadro]);
+        s.setTexture(this.texturas[cuadro]);
       },
     });
     const pos = { x: desde * ESCALA };

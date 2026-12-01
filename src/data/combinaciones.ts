@@ -1,7 +1,7 @@
 import type { Respuesta } from './escenas';
 
 /**
- * Objetos del inventario que se combinan entre sí (misión 3): se toca uno y después el otro,
+ * Objetos del inventario que se combinan entre sí (misiones 3 y 4): se toca uno y después el otro,
  * o se arrastra uno sobre el otro. El orden no importa.
  */
 export interface Combinacion {
@@ -24,6 +24,13 @@ export const COMBINACIONES: Combinacion[] = [
     respuesta: 'Listo, para pegar en el piso. Como los setlists.',
   },
   { objetos: ['setlist', 'marcador'], resultado: 'setlist-anotado', gasta: ['setlist'], respuesta: 'Último tema: + EL S.' },
+  // Misión 4: el cartel para la parada.
+  {
+    objetos: ['caja-galletitas', 'marcador'],
+    resultado: 'cartel-abismal',
+    gasta: ['caja-galletitas'],
+    respuesta: 'HOY ABISMAL · MOLE CLUB. Quedó.',
+  },
 ];
 
 /** Cuando dos objetos no se combinan: no se gasta nada. */

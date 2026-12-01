@@ -3,7 +3,19 @@
  * {plataforma} es la plataforma de la banda del diálogo (ver bandas.ts).
  */
 
-export type ClaveHablante = 'jugador' | 'nikola' | 'kiosquero' | 'raulo' | 'jota' | 'fat' | 'el-s' | 'yakare' | 'patovica' | 'nube';
+export type ClaveHablante =
+  | 'jugador'
+  | 'nikola'
+  | 'kiosquero'
+  | 'raulo'
+  | 'jota'
+  | 'fat'
+  | 'el-s'
+  | 'yakare'
+  | 'patovica'
+  | 'nube'
+  | 'peke'
+  | 'encargado';
 
 export interface Hablante {
   nombre: string;
@@ -30,6 +42,9 @@ export const HABLANTES: Record<ClaveHablante, Hablante> = {
   patovica: { nombre: 'Patovica', tono: 95, color: '#C8C8C8' },
   // Nube, el dueño de Perrier: habla como un viejo, grave y rasposo.
   nube: { nombre: 'Nube', tono: 85, color: '#B8E070', voz: 'rasposa' },
+  // Misión 4. El Peke (Abismal), tranquilo y piola; el encargado de Mole Club, genérico.
+  peke: { nombre: 'El Peke', tono: 190, color: '#FF8FC0' },
+  encargado: { nombre: 'Encargado', tono: 125, color: '#C8C8C8' },
 };
 
 export interface Linea {
@@ -302,6 +317,129 @@ export const DIALOGOS = {
   },
   'firma-fat': {
     lineas: [{ quien: 'fat', texto: '¡Vieja, ahora sos parte de la historia de Vorterix!' }],
+  },
+
+  // Misión 4 (docs/diseno.md, "El show debe continuar"). En Vorterix.
+  'vorterix-sin-lugar': {
+    lineas: [
+      { quien: 'fat', texto: '¿¡Cómo andás, vieja!? Vi la camioneta de Abismal y frené. ¿Qué pasó acá?' },
+      { quien: 'peke', texto: '¡Hola, amigo!' },
+      { quien: 'peke', texto: 'No, amigo, no tenemos dónde tocar. Nos superpusieron la fecha con otro show.' },
+      { quien: 'peke', texto: 'Tenemos todo: banda, equipos, gente. Nos falta el lugar, amigo.' },
+      { quien: 'jugador', texto: 'Voy a preguntar en Perrier.' },
+    ],
+  },
+  'peke-sin-lugar': {
+    lineas: [{ quien: 'peke', texto: 'Tenemos todo: banda, equipos, gente. Nos falta el lugar, amigo.' }],
+  },
+
+  // En Perrier, el Punk Fest.
+  'raulo-punk-fest': {
+    lineas: [{ quien: 'raulo', texto: 'Hoy no se puede, pendejo. Tenemos el Punk Fest.' }],
+  },
+  'nube-punk-fest': {
+    lineas: [
+      { quien: 'nube', texto: '¿Y encima vienen a pedir lugar? ¡Los odio!' },
+      { quien: 'nube', texto: '…Bah. Decile al Peke que otra noche sí.' },
+    ],
+  },
+  'jota-mole': {
+    lineas: [{ quien: 'jota', texto: 'Che, ¿y Mole Club? Fui a ver a un amigo tocar ahí. ¡La pasé bien! Pueden intentar.' }],
+  },
+
+  // De vuelta en Vorterix: Nikola consigue el lugar.
+  'vorterix-mole-ok': {
+    lineas: [
+      { quien: 'jugador', texto: 'En Perrier está el Punk Fest. Jota dice que prueben en Mole Club.' },
+      { quien: 'peke', texto: 'No, amigo… ¿Y ahora?' },
+      { quien: 'nikola', texto: 'Man, yo toqué en Mole Club una vez. Estaba bien y me quedó el contacto.' },
+      { quien: 'fat', texto: '¡Mole Club, vieja! Llamalo, Niko, llamalo ya.' },
+      { quien: 'nikola', texto: '¿Hola? Sí… ¿hoy? … ¡Genial! ¡Gracias, man!' },
+      { quien: 'nikola', texto: '¡Tenemos lugar! ¡Vamos todos para Mole Club!' },
+      { quien: 'peke', texto: '¡Amigo! ¡Vamos!' },
+    ],
+  },
+
+  // En Mole Club.
+  'mole-dos-cosas': {
+    lineas: [
+      {
+        quien: 'peke',
+        texto: 'Amigo, dos cosas: no hay alfombra para la batería, y si no hay alfombra, el bombo se va caminando.',
+      },
+      { quien: 'peke', texto: 'Y la gente fue a Vorterix. Alguien tiene que avisar que tocamos acá.' },
+    ],
+  },
+  'peke-falta-cartel': {
+    lineas: [{ quien: 'peke', texto: 'Y la gente fue a Vorterix. Alguien tiene que avisar que tocamos acá.' }],
+  },
+  'encargado-alfombra': {
+    lineas: [
+      { quien: 'encargado', texto: '¿Alfombra? No, eso no tenemos. Somos nuevos.' },
+      { quien: 'nikola', texto: 'En la puerta de El Bunker dejaron una alfombra vieja de la sala. Fijate.' },
+    ],
+  },
+  'encargado-sin-alfombra': {
+    lineas: [{ quien: 'encargado', texto: '¿Alfombra? No, eso no tenemos. Somos nuevos.' }],
+  },
+  'nikola-alfombra': {
+    lineas: [{ quien: 'nikola', texto: 'En la puerta de El Bunker dejaron una alfombra vieja de la sala. Fijate.' }],
+  },
+  'peke-recibe-alfombra': {
+    lineas: [{ quien: 'peke', texto: '¡Esa, amigo! Ahora el bombo no se mueve.' }],
+  },
+  'peke-recibe-alfombra-vamos': {
+    lineas: [
+      { quien: 'peke', texto: '¡Esa, amigo! Ahora el bombo no se mueve.' },
+      { quien: 'peke', texto: '¡Vamos, amigo!' },
+    ],
+  },
+  'peke-vamos': {
+    lineas: [{ quien: 'peke', texto: '¡Vamos, amigo!' }],
+  },
+
+  // En la esquina: el kiosquero da la caja.
+  'kiosquero-caja': {
+    lineas: [
+      // Provisoria: el guion no dice cómo se la pide.
+      { quien: 'jugador', texto: '¿No tenés un cartón? Es para un cartel.' },
+      { quien: 'kiosquero', texto: '¿Un cartón? Tomá la caja de las galletitas, total ya la vacié.' },
+    ],
+  },
+
+  // El show y la despedida.
+  'show-abismal-saludo': {
+    lineas: [{ quien: 'peke', texto: '¡Gracias por venir, amigos! ¡Somos Abismal!' }],
+  },
+  'peke-despedida': {
+    banda: 'abismal',
+    lineas: [{ quien: 'peke', texto: '{jugador}, amigo, sin vos no tocábamos. Escuchanos en {plataforma}.' }],
+  },
+
+  // Provisorios: no están en el guion; revisar con El Peke, Nikola, FAT y Jota.
+  'nikola-sin-lugar': {
+    lineas: [{ quien: 'nikola', texto: 'Man, le pisaron la fecha al Peke. Qué bajón.' }],
+  },
+  'fat-sin-lugar': {
+    lineas: [{ quien: 'fat', texto: '¡Vieja, hay que conseguirles un lugar ya!' }],
+  },
+  'jota-punk-fest': {
+    lineas: [{ quien: 'jota', texto: '¡Hoy es el Punk Fest! Adentro no entra nadie más.' }],
+  },
+  'peke-falta-alfombra': {
+    lineas: [{ quien: 'peke', texto: 'Amigo, sin alfombra el bombo se va caminando.' }],
+  },
+  'encargado-saludo': {
+    lineas: [{ quien: 'encargado', texto: 'Bienvenidos a Mole. Pasen, que ya estamos abriendo.' }],
+  },
+  'encargado-final': {
+    lineas: [{ quien: 'encargado', texto: '¡Qué noche! Vuelvan cuando quieran.' }],
+  },
+  'nikola-mole': {
+    lineas: [{ quien: 'nikola', texto: 'Man, qué lindo lugar. Hay que darle una mano al Peke.' }],
+  },
+  'nikola-mole-final': {
+    lineas: [{ quien: 'nikola', texto: '¡Qué show, man! Abismal la rompió toda.' }],
   },
 } satisfies Record<string, Dialogo>;
 

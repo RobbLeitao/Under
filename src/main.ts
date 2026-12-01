@@ -9,6 +9,8 @@ import { VeredaVorterix } from './scenes/VeredaVorterix';
 import { BackstageVorterix } from './scenes/BackstageVorterix';
 import { ShowAvtomata } from './scenes/ShowAvtomata';
 import { ShowKainoas } from './scenes/ShowKainoas';
+import { VeredaMoleClub } from './scenes/VeredaMoleClub';
+import { ShowMoleClub } from './scenes/ShowMoleClub';
 import { Phone } from './scenes/Phone';
 import { Pausa } from './scenes/Pausa';
 import { ANCHO, ALTO } from './config';
@@ -38,6 +40,8 @@ const config: Phaser.Types.Core.GameConfig = {
     ShowAvtomata,
     BackstageVorterix,
     ShowKainoas,
+    VeredaMoleClub,
+    ShowMoleClub,
     Phone,
     Pausa,
   ],

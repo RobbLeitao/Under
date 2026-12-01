@@ -27,6 +27,9 @@ const SPRITES: Record<string, { archivo: string; ancho: number; alto: number }> 
   patovica: { archivo: 'patovica.svg', ancho: 26, alto: 50 },
   // Nube, el dueño de Perrier.
   nube: { archivo: 'nube.svg', ancho: 20, alto: 51 },
+  // Misión 4: El Peke (Abismal) y el encargado de Mole Club.
+  peke: { archivo: 'peke.svg', ancho: 20, alto: 43 },
+  'encargado-mole': { archivo: 'encargado-mole.svg', ancho: 22, alto: 44 },
 };
 
 /** Partes de las escenas en SVG que van aparte del fondo (decorados y objetos), con su tamaño en unidades. */
@@ -44,6 +47,15 @@ const PIEZAS: Record<string, { archivo: string; ancho: number; alto: number }> =
   // La camioneta de Nube: dos cuadros de ruedas que se alternan mientras anda.
   'camioneta-nube-1': { archivo: 'camioneta-nube-1.svg', ancho: 87, alto: 51 },
   'camioneta-nube-2': { archivo: 'camioneta-nube-2.svg', ancho: 87, alto: 51 },
+  // Misión 4: la camioneta y los equipos de Abismal, el flyer del Punk Fest, la alfombra y el
+  // cartel de la esquina, y la farola de Mole Club.
+  'camioneta-abismal-1': { archivo: 'camioneta-abismal-1.svg', ancho: 87, alto: 51 },
+  'camioneta-abismal-2': { archivo: 'camioneta-abismal-2.svg', ancho: 87, alto: 51 },
+  'equipos-abismal': { archivo: 'equipos-abismal.svg', ancho: 58, alto: 26 },
+  'flyer-punk-fest': { archivo: 'flyer-punk-fest.svg', ancho: 37, alto: 38 },
+  'alfombra-enrollada': { archivo: 'alfombra-enrollada.svg', ancho: 28, alto: 9 },
+  'cartel-parada': { archivo: 'cartel-parada.svg', ancho: 31, alto: 26 },
+  'farola-mole': { archivo: 'farola-mole.svg', ancho: 17, alto: 89 },
 };
 
 /** Fondos de 1280x560 (el SVG ya mide eso). */
@@ -58,6 +70,10 @@ const FONDOS: Record<string, string> = {
   'fondo-vorterix-backstage': 'vorterix-backstage.svg',
   'fondo-vorterix-show-avtomata': 'vorterix-show-avtomata.svg',
   'fondo-vorterix-show-kainoas': 'vorterix-show-kainoas.svg',
+  // Misión 4.
+  'fondo-vereda-vorterix-mision-4': 'vereda-vorterix-mision-4.svg',
+  'fondo-vereda-mole-club': 'vereda-mole-club.svg',
+  'fondo-mole-club-show': 'mole-club-show.svg',
 };
 
 /** Íconos de la interfaz en pixel art, con su tamaño en unidades (se rasterizan a x4). */
