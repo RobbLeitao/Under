@@ -19,6 +19,13 @@ const SEPARACION = 12;
 const MS_POR_LETRA = 28;
 /** Milisegundos en que se ignoran los toques después de que aparece una línea. */
 const ESPERA_MINIMA = 250;
+/**
+ * Sin `msAuto`, cada línea se va sola este tiempo después de terminar de decirse (o antes, con
+ * un toque): así el diálogo no queda trabado en pantalla y se puede volver a caminar con las flechas.
+ */
+const MS_DESPUES_DE_LA_LINEA = 3500;
+/** La línea con el botón de la plataforma se queda más, para que dé tiempo a tocarlo. */
+const MS_DESPUES_CON_BOTON = 7000;
 
 /** Devuelve el punto arriba de la cabeza de cada hablante. */
 export type Anclas = (quien: ClaveHablante) => { x: number; y: number };
@@ -113,7 +120,8 @@ class Vineta extends Phaser.GameObjects.Container {
 }
 
 /**
- * Reproduce un diálogo línea por línea. Cada toque pasa a la línea siguiente.
+ * Reproduce un diálogo línea por línea. Cada toque pasa a la línea siguiente y, si no, cada
+ * línea se va sola unos segundos después de terminar de decirse (MS_DESPUES_DE_LA_LINEA).
  * Mientras dura, bloquea los toques en la escena y en la barra.
  *
  * Con `msAuto`, cada línea pasa sola después de ese tiempo (en escenas sin control, como el
@@ -144,7 +152,12 @@ export function reproducirDialogo(
       desde = escena.time.now;
       automatico?.remove();
       const conBoton = Boolean(banda && linea.texto.includes('{plataforma}'));
-      if (msAuto && !conBoton) automatico = escena.time.delayedCall(msAuto, pasar);
+      if (msAuto) {
+        if (!conBoton) automatico = escena.time.delayedCall(msAuto, pasar);
+      } else {
+        const dicho = completarTexto(linea.texto, banda).length * MS_POR_LETRA;
+        automatico = escena.time.delayedCall(dicho + (conBoton ? MS_DESPUES_CON_BOTON : MS_DESPUES_DE_LA_LINEA), pasar);
+      }
     };
     const pasar = () => {
       automatico?.remove();

@@ -2,14 +2,13 @@ import Phaser from 'phaser';
 import { ESCALA } from '../config';
 import { VEREDA_PERRIER, type Lado } from '../data/escenas';
 import { MISION_2 } from '../data/misiones/mision2';
+import { MISION_4 } from '../data/misiones/mision4';
 import { marcar, tieneMarca } from '../systems/estado';
 import { reglaFinal } from '../systems/misiones';
 import { NUBE } from '../data/nube';
 import { Camioneta, registrarPasada } from './Camioneta';
 import { EscenaJuego, entre, type EntradaEscena } from './EscenaJuego';
 
-/** Velocidad de Jota y de Raulo en las escenas automáticas, en unidades por segundo. */
-const VELOCIDAD_PERSONAJE = 28;
 /** Altura de los pies en el umbral de la puerta de Perrier (unidades). */
 const Y_PUERTA = 101;
 const X_PUERTA = 164;
@@ -29,7 +28,8 @@ export class VeredaPerrier extends EscenaJuego {
   private caminataNube: Phaser.Tweens.Tween | null = null;
 
   constructor() {
-    super(VEREDA_PERRIER, [MISION_2]);
+    // La misión 4 va primero: en el Punk Fest, Raulo y Jota dicen lo suyo.
+    super(VEREDA_PERRIER, [MISION_4, MISION_2]);
   }
 
   init(entrada?: EntradaEscena) {
@@ -210,7 +210,7 @@ export class VeredaPerrier extends EscenaJuego {
   /** Paso 3: Jota sale por la puerta y camina, por detrás de Raulo, hasta delante del ventanal. */
   private async jotaSale() {
     const jota = this.sprite('jota');
-    const datos = this.datos.personajes.find((p) => p.clave === 'jota');
+    const datos = this.personajes.find((p) => p.clave === 'jota');
     if (!jota || !datos) return;
     jota.setTexture('jota').setPosition(X_PUERTA * ESCALA, Y_PUERTA * ESCALA).setDepth(Y_PUERTA * ESCALA);
     jota.setAlpha(0).setVisible(true);
@@ -229,7 +229,7 @@ export class VeredaPerrier extends EscenaJuego {
   /** Paso 9: Raulo entra al depósito por la puerta y vuelve. */
   private async rauloVaAlDeposito() {
     const raulo = this.sprite('raulo');
-    const datos = this.datos.personajes.find((p) => p.clave === 'raulo');
+    const datos = this.personajes.find((p) => p.clave === 'raulo');
     if (!raulo || !datos) return;
     await this.caminarPersonaje(raulo, 'raulo', X_PUERTA, Y_PUERTA);
     await this.tween({ targets: raulo, alpha: 0, duration: MS_PUERTA });
@@ -246,46 +246,6 @@ export class VeredaPerrier extends EscenaJuego {
         this.scene.start('ShowPerrier');
         resolver();
       });
-    });
-  }
-
-  /**
-   * Un personaje camina en línea recta hasta (x, y) en unidades, con su hoja de caminar.
-   * Hacia la izquierda se espeja, salvo los que nunca se espejan (Jota).
-   */
-  private caminarPersonaje(
-    sprite: Phaser.GameObjects.Sprite,
-    base: string,
-    x: number,
-    y: number,
-    velocidad = VELOCIDAD_PERSONAJE,
-    alCrear?: (tween: Phaser.Tweens.Tween) => void,
-  ): Promise<void> {
-    const desde = { x: sprite.x, y: sprite.y };
-    const hasta = { x: x * ESCALA, y: y * ESCALA };
-    const distancia = Phaser.Math.Distance.Between(desde.x, desde.y, hasta.x, hasta.y) / ESCALA;
-    if (distancia < 1) return Promise.resolve();
-    sprite.setFlipX(hasta.x < desde.x).play(`${base}-camina`);
-    const pos = { ...desde };
-    return this.tween({
-      targets: pos,
-      x: hasta.x,
-      y: hasta.y,
-      duration: (distancia / velocidad) * 1000,
-      onUpdate: () => {
-        const py = Math.round(pos.y / ESCALA) * ESCALA;
-        sprite.setPosition(Math.round(pos.x / ESCALA) * ESCALA, py).setDepth(py);
-      },
-    }, alCrear).then(() => {
-      sprite.stop();
-      sprite.setTexture(base).setFlipX(false);
-    });
-  }
-
-  private tween(config: Phaser.Types.Tweens.TweenBuilderConfig, alCrear?: (tween: Phaser.Tweens.Tween) => void): Promise<void> {
-    return new Promise((resolver) => {
-      const tween = this.tweens.add({ ...config, onComplete: () => resolver() });
-      alCrear?.(tween);
     });
   }
 }

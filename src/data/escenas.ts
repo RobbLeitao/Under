@@ -1,12 +1,20 @@
 import type { Verbo } from './acciones';
 import type { ClaveDialogo, ClaveHablante } from './dialogos';
 import type { Condicion, Regla } from './misiones/tipos';
+import { MISION4_EN_CURSO, MISION4_EN_MOLE, MISION4_EN_VORTERIX } from './misiones/mision4';
 
 /**
  * Datos de cada escena. Todas las medidas van en unidades de la grilla de 320x140
  * (las mismas del boceto SVG); la escena las multiplica por ESCALA.
  */
 
+/**
+ * Un personaje de la escena. Puede haber más de uno con la misma clave (Nikola en la fila de
+ * Vorterix y, en la misión 4, junto a El Peke): al entrar a la escena se usa el primero cuyo `si`
+ * se cumple (o el primero, si ninguno: por eso va primero el que puede aparecer a mitad de la
+ * escena, como Jota cuando sale de Perrier). Si a mitad de la escena deja de cumplirse el elegido
+ * y empieza a cumplirse otro, se pasa a ese. Lo mismo con los puntos.
+ */
 export interface Personaje {
   clave: string;
   textura: string;
@@ -46,6 +54,8 @@ export interface Decorado {
   y: number;
   /** Línea del piso donde se apoya (en unidades). */
   base: number;
+  /** Si está, solo se ve mientras se cumpla (los equipos de Abismal). */
+  si?: Condicion;
 }
 
 export interface Cartel {
@@ -86,6 +96,11 @@ export interface ObjetoEnEscena {
   si: Condicion;
   /** Un destello de vez en cuando, para que se note. */
   brilla?: boolean;
+  /**
+   * Si está, se dibuja con ese decorado, por encima, y tapa al jugador igual que él (el cartel
+   * pegado en la parada).
+   */
+  decorado?: string;
 }
 
 /**
@@ -138,6 +153,11 @@ export interface DatosEscena {
    */
   salidas?: Partial<Record<Lado, string>>;
   /**
+   * Salidas que todavía no se pueden usar: mientras se cumpla `si`, al llegar a ese borde el
+   * jugador se frena y dice `respuesta` (Mole Club, antes de que Nikola consiga el OK).
+   */
+  salidasCerradas?: Partial<Record<Lado, { si: Condicion; respuesta: Respuesta }>>;
+  /**
    * Respuestas que dependen del avance pero no son de una misión (la vereda sin misión).
    * Se revisan después de las reglas de las misiones; gana la primera que coincide.
    */
@@ -152,6 +172,9 @@ export interface DatosEscena {
   /** Un tema que suena de fondo, bajito y en bucle, mientras el jugador está en la escena (en segundos). */
   musicaFondo?: { tema: string; desde: number; volumen: number };
 }
+
+/** La alfombra de El Bunker está en la esquina desde que Nikola avisa hasta que el jugador la agarra. */
+const ALFOMBRA_EN_LA_ESQUINA: Condicion = { con: ['nikola-aviso-alfombra'], sin: ['agarro-alfombra'] };
 
 export const ESQUINA_EL_BUNKER: DatosEscena = {
   clave: 'EsquinaBunker',
@@ -175,7 +198,19 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
       paseo: { xMin: 62, xMax: 150, velocidad: 9 },
       cuerpo: { mitadAncho: 11, mitadFondo: 3 },
     },
-    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 } },
+    // Nikola está en la esquina mientras no participa de ninguna misión: en la 1 y la 2, entre
+    // la despedida de la 3 y el tributo, y después de la 4. En la 3 (la fila de Vorterix) y en la
+    // 4 (Vorterix y Mole Club) no está. Son tres entradas porque las condiciones no tienen "o".
+    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: { sin: ['mision2-completa'] } },
+    {
+      clave: 'nikola',
+      textura: 'nikola',
+      x: 198,
+      y: 116,
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+      si: { con: ['mision3-completa'], sin: ['vorterix-retirado'] },
+    },
+    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: { con: ['mole-retirado'] } },
     // El kiosquero: una silueta detrás del mostrador del kiosco (la tapa está en y 84). No camina
     // ni ocupa lugar en la vereda; al hablar gesticula con kiosquero-habla. Se toca con el kiosco.
     { clave: 'kiosquero', textura: 'kiosquero', x: 177, y: 84 },
@@ -190,6 +225,10 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
   objetos: [
     // Paso 5: las monedas, en el piso abajo del banco de la parada.
     { textura: 'monedas-piso', x: 22, y: 107, si: { sin: ['agarro-monedas'] }, brilla: true },
+    // Misión 4: la alfombra vieja de El Bunker, junto a la puerta, desde que Nikola avisa.
+    { textura: 'alfombra-enrollada', x: 228, y: 101, si: ALFOMBRA_EN_LA_ESQUINA },
+    // Misión 4: el cartel pegado en la parada. Queda para siempre; tapa al jugador igual que la parada.
+    { textura: 'cartel-parada', x: 44, y: 72, si: { con: ['cartel-pegado'] }, decorado: 'parada-colectivo' },
   ],
   // Respuestas fijas. Las que dependen del avance están en data/misiones/.
   puntos: [
@@ -236,6 +275,14 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
       },
     },
     {
+      clave: 'alfombra',
+      nombre: 'la alfombra',
+      zona: { x: 228, y: 98, ancho: 28, alto: 12 },
+      acercarse: { x: 244, y: 110 },
+      respuestas: { mirar: 'Vieja, gastada y con olor a ensayo. Perfecta.' },
+      si: ALFOMBRA_EN_LA_ESQUINA,
+    },
+    {
       clave: 'puerta-bunker',
       nombre: 'la puerta de El Bunker',
       zona: { x: 204, y: 28, ancho: 22, alto: 72 },
@@ -244,6 +291,15 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
         mirar: 'El Bunker, Estudio y Salas de Ensayo. Se escucha un bombo del otro lado.',
         agarrar: 'Está cerrada.',
       },
+    },
+    // El costado de la parada, donde se pega el cartel de la misión 4.
+    {
+      clave: 'parada',
+      nombre: 'la parada',
+      zona: { x: 44, y: 62, ancho: 20, alto: 36 },
+      acercarse: { x: 56, y: 113 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'La parada del colectivo. Acá para todo el mundo.', agarrar: 'Está amurada.' },
     },
     // Superficies para firmar con el fibrón (abajo, en `superficies`). Van al final: donde se
     // superponen con alguien, gana el otro.
@@ -273,6 +329,8 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
   anclas: {},
   salidas: { derecha: 'VeredaPerrier' },
   camioneta: 'pasa',
+  // Cuando Nikola está en la esquina después de la misión 1, dice lo suyo, no lo de la misión 4.
+  reglas: [{ punto: 'nikola', accion: 'hablar', si: { con: ['mision1-completa'] }, respuesta: { dialogo: 'nikola-listo' } }],
 };
 
 /** Marca de avance con la que la vereda de Perrier pasa a tener misión (flyer y ventanal encendido). */
@@ -294,6 +352,8 @@ export const VEREDA_PERRIER: DatosEscena = {
   clave: 'VeredaPerrier',
   fondo: 'fondo-vereda-perrier',
   fondoSegun: [
+    // Misión 4: el Punk Fest, con el ventanal encendido.
+    { textura: 'fondo-vereda-perrier', si: MISION4_EN_CURSO },
     { textura: 'fondo-vereda-perrier-sin-mision', si: SIN_MISION },
     { textura: 'fondo-vereda-perrier-sin-mision', si: DESPUES_DEL_SHOW },
   ],
@@ -316,6 +376,18 @@ export const VEREDA_PERRIER: DatosEscena = {
       si: JOTA_EN_LA_VEREDA,
       sinEspejar: true,
     },
+    // Misión 4: Jota vino al Punk Fest, de público y sin el bajo. Va después del Jota de la
+    // misión 2: ese aparece a mitad de la escena (sale por la puerta) y tiene que ser el elegido
+    // cuando todavía no se cumple ninguno. Diestro: nunca se espeja.
+    {
+      clave: 'jota',
+      textura: 'jota-publico',
+      x: 96,
+      y: 112,
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+      si: MISION4_EN_CURSO,
+      sinEspejar: true,
+    },
     // Nube, el dueño, de visita: llega en la camioneta, entra y se va (data/nube.ts). La
     // posición es solo la referencia de su zona tocable y de su punto "acercarse".
     { clave: 'nube', textura: 'nube', x: 100, y: 116, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, visita: true },
@@ -327,6 +399,8 @@ export const VEREDA_PERRIER: DatosEscena = {
   objetos: [
     // El flyer del show de esa noche, pegado en la pared de ladrillo. Solo con misión.
     { textura: 'flyer-exiliado', x: 186, y: 55, si: CON_MISION },
+    // Misión 4: en su lugar, el del Punk Fest.
+    { textura: 'flyer-punk-fest', x: 186, y: 55, si: MISION4_EN_CURSO },
   ],
   puntos: [
     // El bajo va antes que Jota: donde se superponen, gana el bajo.
@@ -341,6 +415,18 @@ export const VEREDA_PERRIER: DatosEscena = {
         agarrar: 'Ni se me ocurre. Es su bajo.',
       },
       si: JOTA_EN_LA_VEREDA,
+    },
+    {
+      clave: 'jota',
+      nombre: 'Jota',
+      zona: { x: 86, y: 61, ancho: 20, alto: 51 },
+      acercarse: { x: 80, y: 113 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'Jota, de Exiliado. Hoy vino al Punk Fest.',
+        agarrar: 'Mejor no.',
+      },
+      si: MISION4_EN_CURSO,
     },
     {
       clave: 'jota',
@@ -390,6 +476,17 @@ export const VEREDA_PERRIER: DatosEscena = {
       zona: { x: 151, y: 58, ancho: 26, alto: 42 },
       acercarse: { x: 166, y: 110 },
       respuestas: { mirar: 'Una puerta de madera de las de antes.' },
+    },
+    {
+      clave: 'flyer',
+      nombre: 'el flyer',
+      zona: { x: 186, y: 55, ancho: 37, alto: 38 },
+      acercarse: { x: 205, y: 110 },
+      respuestas: {
+        mirar: 'PUNK FEST. Hoy no hay lugar ni para un alfiler.',
+        agarrar: 'Mejor lo dejo. Si no, ¿cómo se enteran?',
+      },
+      si: MISION4_EN_CURSO,
     },
     {
       clave: 'flyer',
@@ -452,6 +549,8 @@ export const VEREDA_PERRIER: DatosEscena = {
   camioneta: 'estaciona',
   // Se revisan antes que las reglas de las misiones: sin misión, la misión 2 no arranca.
   reglas: [
+    // Provisoria: no está en el guion. En la misión 4 el ventanal está encendido (el Punk Fest).
+    { punto: 'ventanal', accion: 'mirar', si: MISION4_EN_CURSO, respuesta: 'Adentro no entra un alfiler. Puro punk.' },
     { punto: 'raulo', accion: 'hablar', si: SIN_MISION, respuesta: { dialogo: 'raulo-sin-mision' } },
     { punto: 'ventanal', accion: 'mirar', si: SIN_MISION, respuesta: 'Está oscuro. No hay nadie.' },
     { punto: 'ventanal', accion: 'mirar', si: DESPUES_DEL_SHOW, respuesta: 'Está oscuro. No hay nadie.' },
@@ -462,8 +561,11 @@ export const VEREDA_PERRIER: DatosEscena = {
 /** La vereda de Vorterix tiene misión (show esa noche) desde que termina la misión 2 hasta que el jugador se va después del show. */
 const VORTERIX_CON_MISION: Condicion = { con: ['mision2-completa'], sin: ['vorterix-retirado'] };
 const VORTERIX_SIN_MISION: Condicion = { sin: ['mision2-completa'] };
-/** Después del show, cuando el jugador se fue de la vereda: todo cerrado otra vez. */
-const VORTERIX_DESPUES: Condicion = { con: ['vorterix-retirado'] };
+/**
+ * Después de la misión 4: todo cerrado otra vez. (Entre el show de Kainoas y la misión 4 no hay
+ * hueco: la misión 4 arranca cuando el jugador se va de la vereda después de la despedida.)
+ */
+const VORTERIX_DESPUES: Condicion = { con: ['mision4-completa'] };
 /**
  * Después del show, en la despedida de FAT y El S: luces prendidas y la puerta abierta, pero sin
  * fila, vallas, patovica, Nikola ni Jota. Al irse de la vereda, todo cerrado (VORTERIX_DESPUES).
@@ -484,12 +586,20 @@ export const VEREDA_VORTERIX: DatosEscena = {
     { textura: 'fondo-vereda-vorterix-sin-mision', si: VORTERIX_SIN_MISION },
     { textura: 'fondo-vereda-vorterix-sin-mision', si: VORTERIX_DESPUES },
     { textura: 'fondo-vereda-vorterix-despues-del-show', si: VORTERIX_DESPEDIDA },
+    // Misión 4: HOY TRIBUTO, la fila del tributo y AGOTADO.
+    { textura: 'fondo-vereda-vorterix-mision-4', si: MISION4_EN_CURSO },
   ],
   carteles: [],
   // La fachada se apoya en y 100 y el cordón empieza en y 117.
   zonaCaminable: { xMin: 8, xMax: 312, yMin: 104, yMax: 117 },
   inicioJugador: { x: 100, y: 114 },
   personajes: [
+    // Misión 4, primera parte: El Peke, Nikola y FAT junto a ARTISTAS (docs/estilo-visual.md).
+    { clave: 'peke', textura: 'peke', x: 214, y: 112, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: MISION4_EN_VORTERIX },
+    { clave: 'nikola', textura: 'nikola', x: 236, y: 111, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: MISION4_EN_VORTERIX },
+    { clave: 'fat', textura: 'fat', x: 256, y: 111, cuerpo: { mitadAncho: 8, mitadFondo: 3 }, si: MISION4_EN_VORTERIX },
+    // Misión 4: el patovica sigue en la puerta (hay un tributo).
+    { clave: 'patovica', textura: 'patovica', x: 128, y: 108, cuerpo: { mitadAncho: 9, mitadFondo: 3 }, si: MISION4_EN_CURSO },
     // En la fila, a la izquierda (docs/estilo-visual.md). Jota, de público y sin el bajo; diestro igual.
     { clave: 'nikola', textura: 'nikola', x: 30, y: 110, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: EN_LA_FILA },
     {
@@ -518,9 +628,60 @@ export const VEREDA_VORTERIX: DatosEscena = {
   decorados: [
     // La farola al borde de la vereda (el pie, en y 116): tapa al jugador cuando pasa por detrás.
     { textura: 'farola-vorterix', x: 61, y: 28, base: 116 },
+    // Misión 4, primera parte: los equipos de Abismal en la vereda (El Peke, adelante) y la
+    // camioneta estacionada a la izquierda de la calle, quieta, con las ruedas en y 138.
+    { textura: 'equipos-abismal', x: 176, y: 86, base: 111, si: MISION4_EN_VORTERIX },
+    { textura: 'camioneta-abismal-1', x: 4, y: 87, base: 138, si: MISION4_EN_VORTERIX },
   ],
   objetos: [],
   puntos: [
+    // Misión 4, primera parte.
+    {
+      clave: 'peke',
+      nombre: 'El Peke',
+      zona: { x: 204, y: 69, ancho: 20, alto: 43 },
+      acercarse: { x: 200, y: 113 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'El Peke, de Abismal. Tranquilo, pero se le nota la preocupación.',
+        agarrar: 'Mejor no.',
+      },
+      si: MISION4_EN_VORTERIX,
+    },
+    {
+      clave: 'nikola',
+      nombre: 'Nikola',
+      zona: { x: 225, y: 60, ancho: 22, alto: 51 },
+      // Adelante: a los costados están El Peke y FAT.
+      acercarse: { x: 238, y: 116 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'Nikola, de Orate. Vino a darle una mano a Abismal.',
+        agarrar: 'Mejor no.',
+      },
+      si: MISION4_EN_VORTERIX,
+    },
+    {
+      clave: 'fat',
+      nombre: 'FAT',
+      zona: { x: 243, y: 56, ancho: 26, alto: 55 },
+      acercarse: { x: 276, y: 112 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'FAT, de Kainoas. Frenó al ver la camioneta de Abismal.',
+        agarrar: 'Mejor no.',
+      },
+      si: MISION4_EN_VORTERIX,
+    },
+    {
+      clave: 'equipos',
+      nombre: 'los equipos',
+      zona: { x: 176, y: 86, ancho: 28, alto: 26 },
+      acercarse: { x: 190, y: 114 },
+      // Provisorias: no están en el guion.
+      respuestas: { mirar: 'Amplis, un bombo y un estuche. Todo Abismal en la vereda.', agarrar: 'Pesa una tonelada.' },
+      si: MISION4_EN_VORTERIX,
+    },
     {
       clave: 'nikola',
       nombre: 'Nikola',
@@ -586,6 +747,15 @@ export const VEREDA_VORTERIX: DatosEscena = {
       si: VORTERIX_CON_MISION,
     },
     {
+      clave: 'boleteria',
+      nombre: 'la boletería',
+      zona: { x: 80, y: 64, ancho: 30, alto: 32 },
+      acercarse: { x: 95, y: 106 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'AGOTADO. Hasta el tributo se agotó.' },
+      si: MISION4_EN_CURSO,
+    },
+    {
       clave: 'marquesina',
       nombre: 'la marquesina',
       zona: { x: 85, y: 48, ancho: 115, alto: 11 },
@@ -630,7 +800,9 @@ export const VEREDA_VORTERIX: DatosEscena = {
     { punto: 'persiana-garaje', firma: { x: 262, y: 86 }, acercarse: { x: 302, y: 106 } },
   ],
   anclas: {},
-  salidas: { izquierda: 'VeredaPerrier' },
+  // Mole Club, a la derecha: recién cuando Nikola consigue el OK (misión 4, paso 4).
+  salidas: { izquierda: 'VeredaPerrier', derecha: 'VeredaMoleClub' },
+  salidasCerradas: { derecha: { si: { sin: ['mole-ok'] }, respuesta: 'No tengo nada que hacer por ahí todavía.' } },
   camioneta: 'pasa',
   // Se revisan antes que las reglas de la misión: sin misión, la misión 3 no arranca.
   reglas: [
@@ -733,4 +905,86 @@ export const BACKSTAGE_VORTERIX: DatosEscena = {
   interior: true,
   // "Arruinado", de Avtomata, sigue sonando bajito desde donde terminó el show.
   musicaFondo: { tema: 'avtomata-arruinado', desde: 12, volumen: 0.12 },
+};
+
+/**
+ * La vereda de Mole Club, a la derecha de Vorterix (misión 4, segunda parte). Se llega cuando
+ * Nikola consigue el OK; El Peke, Nikola y la camioneta de Abismal están hasta que el jugador se
+ * va después del show. El encargado, siempre en la puerta.
+ */
+export const VEREDA_MOLE_CLUB: DatosEscena = {
+  clave: 'VeredaMoleClub',
+  fondo: 'fondo-vereda-mole-club',
+  carteles: [],
+  // La fachada se apoya en y 100 y el cordón empieza en y 117, como en las otras veredas.
+  zonaCaminable: { xMin: 8, xMax: 312, yMin: 104, yMax: 117 },
+  inicioJugador: { x: 140, y: 114 },
+  personajes: [
+    // El encargado (genérico), en la puerta: no camina, solo gesticula al hablar.
+    { clave: 'encargado', textura: 'encargado-mole', x: 164, y: 108, cuerpo: { mitadAncho: 7, mitadFondo: 3 } },
+    { clave: 'peke', textura: 'peke', x: 186, y: 110, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: MISION4_EN_MOLE },
+    // Nikola, delante del primer portón, lejos de la puerta.
+    { clave: 'nikola', textura: 'nikola', x: 104, y: 111, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: MISION4_EN_MOLE },
+  ],
+  decorados: [
+    // La farola al borde de la vereda (el pie, en y 116): tapa al jugador cuando pasa por detrás.
+    { textura: 'farola-mole', x: 218, y: 28, base: 116 },
+    // La camioneta de Abismal, estacionada a la izquierda de la calle.
+    { textura: 'camioneta-abismal-1', x: 4, y: 87, base: 138, si: MISION4_EN_MOLE },
+  ],
+  objetos: [],
+  puntos: [
+    {
+      clave: 'peke',
+      nombre: 'El Peke',
+      zona: { x: 176, y: 67, ancho: 20, alto: 43 },
+      acercarse: { x: 202, y: 112 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'El Peke, de Abismal. Ya tiene lugar; ahora falta armar.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    {
+      clave: 'encargado',
+      nombre: 'el encargado',
+      zona: { x: 153, y: 64, ancho: 22, alto: 44 },
+      acercarse: { x: 148, y: 112 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'El encargado de Mole Club. Gorra, barba y cara de no haber dormido.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    {
+      clave: 'nikola',
+      nombre: 'Nikola',
+      zona: { x: 93, y: 60, ancho: 22, alto: 51 },
+      acercarse: { x: 120, y: 112 },
+      respuestas: {
+        // Provisoria: no está en el guion.
+        mirar: 'Nikola, de Orate. El del contacto.',
+        agarrar: 'Mejor no.',
+      },
+    },
+    {
+      clave: 'puerta',
+      nombre: 'la puerta',
+      zona: { x: 146, y: 60, ancho: 20, alto: 40 },
+      acercarse: { x: 140, y: 108 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'Sale luz de adentro. Ya están armando.' },
+    },
+    {
+      clave: 'fachada',
+      nombre: 'Mole Club',
+      zona: { x: 74, y: 22, ancho: 164, alto: 38 },
+      acercarse: { x: 170, y: 114 },
+      respuestas: { mirar: 'Mole Club. Chiquito, pero hoy es el lugar.' },
+    },
+  ],
+  anclas: {},
+  salidas: { izquierda: 'VeredaVorterix' },
+  // Pasa recién cuando la de Abismal ya no está estacionada (la calle tiene que estar libre).
+  camioneta: 'pasa',
 };

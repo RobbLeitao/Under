@@ -52,4 +52,10 @@ export const ANIMACIONES: Animacion[] = [
   // Nube, el dueño de Perrier: al hablar mueve la cabeza y señala (hacia la derecha; espejado, a la izquierda).
   { clave: 'nube-camina', ancho: 26, alto: 53, cuadros: 4, fps: 7 },
   { clave: 'nube-habla', ancho: 26, alto: 53, cuadros: 3, fps: 4 },
+  // Misión 4. El Peke (Abismal): al hablar cabecea y levanta la mano; salta en el show de Mole Club.
+  { clave: 'peke-camina', ancho: 26, alto: 45, cuadros: 4, fps: 7 },
+  { clave: 'peke-habla', ancho: 26, alto: 45, cuadros: 3, fps: 4 },
+  { clave: 'peke-salta', ancho: 26, alto: 53, cuadros: 4, fps: 6 },
+  // El encargado de Mole Club no camina: al hablar asiente y abre las manos.
+  { clave: 'encargado-mole-habla', ancho: 28, alto: 46, cuadros: 3, fps: 4 },
 ];

@@ -72,7 +72,7 @@ export const MISION_3: Mision = {
   marcaFin: 'mision3-completa',
   titulo: 'El invitado',
   bandas: ['kainoas', 'avtomata'],
-  siguiente: 'Por ahora, esta fue la última misión de la demo. Lo que sigue es ir a ver a las bandas en vivo.',
+  siguiente: 'La próxima vez que pases por Vorterix, fijate: algo le pasa a Abismal.',
 
   reglas: [
     // ---------- Primera parte: entrar (vereda) ----------

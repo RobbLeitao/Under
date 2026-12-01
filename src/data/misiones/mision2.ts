@@ -82,7 +82,8 @@ export const MISION_2: Mision = {
       },
     },
     // Paso 11: de vuelta en la vereda, después del show.
-    { punto: 'raulo', accion: 'hablar', si: { con: ['mision2-completa'] }, respuesta: { dialogo: 'raulo-buena-banda' } },
+    // Después del cierre ("Buena banda, ¿no?"), Raulo ya no está en ninguna misión: dice lo de siempre.
+    { punto: 'raulo', accion: 'hablar', si: { con: ['mision2-completa'] }, respuesta: { dialogo: 'raulo-sin-mision' } },
     { punto: 'raulo', accion: 'hablar', si: { con: ['raulo-abrio'] }, respuesta: { dialogo: 'raulo-pasa' } },
     // Pasos 2 y 3: la primera charla con Raulo y, al terminar, Jota sale a la vereda.
     {

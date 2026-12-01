@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { ANCHO, ALTO_ESCENA, BOTONES_ARRIBA, ESCALA } from '../config';
-import type { DatosEscena, Lado, Personaje, PuntoInteres, Respuesta, Superficie } from '../data/escenas';
+import type { DatosEscena, Decorado, Lado, Personaje, PuntoInteres, Respuesta, Superficie } from '../data/escenas';
 import { RESPUESTAS_POR_DEFECTO, RESPUESTA_USAR_POR_DEFECTO } from '../data/acciones';
 import { DIALOGOS, type ClaveHablante, type Dialogo, type Linea } from '../data/dialogos';
 import { OBJETOS } from '../data/objetos';
 import { RESPUESTA_NO_COMBINA } from '../data/combinaciones';
-import type { Accion, Efecto, Mision, Regla } from '../data/misiones/tipos';
+import type { Accion, Condicion, Efecto, Mision, Regla } from '../data/misiones/tipos';
 import { cumple, firmaEn, guardarEscena, guardarFirma, hayNovedades } from '../systems/estado';
 import { pixelesFirma, type FuenteFibron } from '../systems/firmas';
 import { cargarNombre } from '../systems/guardado';
@@ -50,6 +50,20 @@ const MS_FUNDIDO = 280;
 const MS_REVISAR_LIBRE = 200;
 /** Las firmas que van sobre el fondo: por encima de él y de los carteles, detrás de todo lo demás. */
 const PROFUNDIDAD_FIRMA = 0.5;
+/** Velocidad de los personajes en las escenas automáticas (Jota, Raulo, El Peke), en unidades por segundo. */
+const VELOCIDAD_PERSONAJE = 28;
+
+/**
+ * De los que comparten clave (el mismo personaje o punto en otro lugar según el avance), el
+ * primero cuya condición se cumple; si ninguna se cumple, el primero. Se elige al entrar.
+ */
+function elegirVariantes<T extends { clave: string }>(lista: T[], condicion: (item: T) => boolean): T[] {
+  const elegido = (clave: string) => {
+    const variantes = lista.filter((i) => i.clave === clave);
+    return variantes.find(condicion) ?? variantes[0];
+  };
+  return lista.filter((item) => elegido(item.clave) === item);
+}
 
 type Direccion = 'izquierda' | 'derecha' | 'arriba' | 'abajo';
 
@@ -131,6 +145,15 @@ export abstract class EscenaJuego extends Phaser.Scene {
   protected entrada: EntradaEscena = {};
   /** La escena se apagó (el jugador se fue): lo que estaba esperando se corta. */
   protected apagada = false;
+  /**
+   * Los personajes y los puntos de esta visita: de los que comparten clave, el que corresponde
+   * al avance al entrar (Nikola en la fila de Vorterix o junto a El Peke).
+   */
+  protected personajes: Personaje[] = [];
+  protected puntos: PuntoInteres[] = [];
+  private decorados: { imagen: Phaser.GameObjects.Image; datos: Decorado }[] = [];
+  /** El jugador ya dijo que no tiene nada que hacer por ese borde (hasta que se aleje o toque de nuevo). */
+  private avisoBorde: Lado | null = null;
 
   protected constructor(
     protected readonly datos: DatosEscena,
@@ -159,10 +182,14 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.salidaPendiente = null;
     this.saliendo = false;
     this.apagada = false;
+    this.decorados = [];
+    this.avisoBorde = null;
   }
 
   create() {
     guardarEscena(this.datos.clave);
+    this.personajes = elegirVariantes(this.datos.personajes, (p) => cumple(p.si));
+    this.puntos = elegirVariantes(this.datos.puntos, (p) => cumple(p.si));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.apagada = true));
     this.fondo = this.add.image(0, 0, this.texturaFondo()).setOrigin(0);
 
@@ -176,7 +203,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
         .setOrigin(0.5);
     }
 
-    for (const p of this.datos.personajes) {
+    for (const p of this.personajes) {
       const sprite = this.add
         .sprite(p.x * ESCALA, p.y * ESCALA, this.texturaPersonaje(p))
         .setOrigin(0.5, 1)
@@ -205,14 +232,17 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
     // Decorados que se ordenan por profundidad con el jugador (la parada de colectivo, las farolas).
     for (const d of this.datos.decorados) {
-      this.add.image(d.x * ESCALA, d.y * ESCALA, d.textura).setOrigin(0).setDepth(d.base * ESCALA);
+      const imagen = this.add.image(d.x * ESCALA, d.y * ESCALA, d.textura).setOrigin(0).setDepth(d.base * ESCALA);
+      this.decorados.push({ imagen, datos: d });
     }
 
     for (const datos of this.datos.objetos) {
+      // Los que van con un decorado (el cartel en la parada) se ordenan con él, por encima.
+      const decorado = this.datos.decorados.find((d) => d.textura === datos.decorado);
       const sprite = this.add
         .image(datos.x * ESCALA, datos.y * ESCALA, datos.textura)
         .setOrigin(0)
-        .setDepth(datos.y * ESCALA + 1);
+        .setDepth(decorado ? decorado.base * ESCALA + 0.2 : datos.y * ESCALA + 1);
       this.objetosEnEscena.push({ sprite, datos });
       if (datos.brilla) this.destello(sprite);
     }
@@ -251,7 +281,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
     // Se crean al revés: en Phaser la última zona queda arriba, y así gana la primera de la
     // lista (los personajes) cuando se superpone con un objeto del fondo, igual que al soltar.
-    for (const punto of [...this.datos.puntos].reverse()) {
+    for (const punto of [...this.puntos].reverse()) {
       const z = punto.zona;
       const zona = this.add
         .zone(z.x * ESCALA, z.y * ESCALA, z.ancho * ESCALA, z.alto * ESCALA)
@@ -282,6 +312,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
     this.input.on('pointerdown', (puntero: Phaser.Input.Pointer, tocados: Phaser.GameObjects.GameObject[]) => {
       if (puntero.y >= ALTO_ESCENA || tocados.length > 0 || this.ocupado) return;
+      this.avisoBorde = null;
       this.seleccionado = null;
       this.barra.elegirObjeto(null);
       this.barra.setObjetivo(null);
@@ -330,6 +361,8 @@ export abstract class EscenaJuego extends Phaser.Scene {
     };
     const pasar = async () => {
       if (msHastaPoderPasar() > 0 && !apurada) return programar();
+      // Con algo estacionado en la calle (la camioneta de Abismal), no pasa: se la llevaría puesta.
+      if (this.decorados.some((d) => d.imagen.visible && d.datos.base >= NUBE.camioneta.yRuedas)) return programar();
       const deIzquierda = Math.random() < 0.5;
       const desde = Camioneta.afuera(deIzquierda ? 'izquierda' : 'derecha');
       const hasta = Camioneta.afuera(deIzquierda ? 'derecha' : 'izquierda');
@@ -452,6 +485,11 @@ export abstract class EscenaJuego extends Phaser.Scene {
   protected salir(lado: Lado) {
     const destino = this.datos.salidas?.[lado];
     if (!destino || this.saliendo) return;
+    const cerrada = this.datos.salidasCerradas?.[lado];
+    if (cerrada && cumple(cerrada.si)) {
+      void this.avisarCerrada(lado, cerrada.respuesta);
+      return;
+    }
     this.saliendo = true;
     this.ocupado = true;
     this.enDialogo = true;
@@ -474,6 +512,23 @@ export abstract class EscenaJuego extends Phaser.Scene {
       const entrada: EntradaEscena = { entrada: lado === 'izquierda' ? 'derecha' : 'izquierda', y };
       this.scene.start(destino, entrada);
     });
+  }
+
+  /**
+   * Por ese borde todavía no se pasa (Mole Club, antes del OK): el jugador se frena y lo dice
+   * una vez. Con el teclado no lo repite mientras siga contra el borde; con otro toque, sí.
+   */
+  private async avisarCerrada(lado: Lado, respuesta: Respuesta) {
+    this.salidaPendiente = null;
+    if (this.avisoBorde === lado || this.ocupado) return;
+    this.avisoBorde = lado;
+    this.ruta = [];
+    this.destino = null;
+    this.moviendoConTeclado = false;
+    this.detener();
+    this.ocupado = true;
+    await this.dialogo(this.comoDialogo(respuesta));
+    this.ocupado = false;
   }
 
   /** Botón de pausa arriba a la derecha; queda por encima de las viñetas. */
@@ -570,15 +625,21 @@ export abstract class EscenaJuego extends Phaser.Scene {
   update(tiempo: number, delta: number) {
     this.moverConTeclado(delta);
     this.seguirRuta(delta);
+    // Lejos del borde cerrado, el aviso se puede volver a decir.
+    if (this.avisoBorde) {
+      const z = this.datos.zonaCaminable;
+      const borde = (this.avisoBorde === 'izquierda' ? z.xMin : z.xMax) * ESCALA;
+      if (Math.abs(this.pies.x - borde) > MARGEN_SALIDA * ESCALA) this.avisoBorde = null;
+    }
     for (const paseante of this.paseantes) this.pasear(paseante, tiempo, delta);
-    for (const p of this.datos.personajes) if (p.visita) this.seguirVisita(p);
+    for (const p of this.personajes) if (p.visita) this.seguirVisita(p);
   }
 
   /** La zona tocable de un personaje de visita lo acompaña adonde vaya. */
   private seguirVisita(p: Personaje) {
     const sprite = this.sprite(p.clave);
     const zona = this.zonas.get(p.clave);
-    const punto = this.datos.puntos.find((q) => q.clave === p.clave);
+    const punto = this.puntos.find((q) => q.clave === p.clave);
     if (!sprite || !zona || !punto) return;
     zona.setPosition(sprite.x + (punto.zona.x - p.x) * ESCALA, sprite.y + (punto.zona.y - p.y) * ESCALA);
   }
@@ -623,13 +684,13 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
     // La zona tocable acompaña al paseante siempre, quieto o caminando.
     const zona = this.zonas.get(p.datos.clave);
-    const punto = this.datos.puntos.find((q) => q.clave === p.datos.clave);
+    const punto = this.puntos.find((q) => q.clave === p.datos.clave);
     if (zona && punto) zona.x = p.sprite.x + (punto.zona.x - p.datos.x) * ESCALA;
   }
 
   /** Adónde camina el jugador para interactuar: si el punto es un paseante, se mueve con él. */
   private acercarseA(punto: PuntoInteres) {
-    const visita = this.datos.personajes.find((p) => p.visita && p.clave === punto.clave);
+    const visita = this.personajes.find((p) => p.visita && p.clave === punto.clave);
     const sprite = visita && this.sprite(visita.clave);
     if (visita && sprite) {
       // Del lado de donde viene el jugador, a la misma distancia que en los datos.
@@ -696,7 +757,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /** Lo que ocupan en el piso los personajes con cuerpo que están en la escena, donde están ahora. */
   private obstaculos(): Obstaculo[] {
     const lista: Obstaculo[] = [];
-    for (const p of this.datos.personajes) {
+    for (const p of this.personajes) {
       if (!p.cuerpo) continue;
       const sprite = this.children.getByName(p.clave) as Phaser.GameObjects.Sprite | null;
       if (!sprite?.visible) continue;
@@ -865,6 +926,54 @@ export abstract class EscenaJuego extends Phaser.Scene {
     return texturaDe(this.misiones, p.clave, p.textura);
   }
 
+  /** Imagen de un decorado de la escena por su textura (la camioneta de Abismal, para que se vaya). */
+  protected decorado(textura: string) {
+    return this.decorados.find((d) => d.datos.textura === textura)?.imagen ?? null;
+  }
+
+  /**
+   * Un personaje camina en línea recta hasta (x, y) en unidades, con su hoja de caminar.
+   * Hacia la izquierda se espeja, salvo los que nunca se espejan (Jota).
+   */
+  protected caminarPersonaje(
+    sprite: Phaser.GameObjects.Sprite,
+    base: string,
+    x: number,
+    y: number,
+    velocidad = VELOCIDAD_PERSONAJE,
+    alCrear?: (tween: Phaser.Tweens.Tween) => void,
+  ): Promise<void> {
+    const desde = { x: sprite.x, y: sprite.y };
+    const hasta = { x: x * ESCALA, y: y * ESCALA };
+    const distancia = Phaser.Math.Distance.Between(desde.x, desde.y, hasta.x, hasta.y) / ESCALA;
+    if (distancia < 1) return Promise.resolve();
+    sprite.setFlipX(hasta.x < desde.x).play(`${base}-camina`);
+    const pos = { ...desde };
+    return this.tween(
+      {
+        targets: pos,
+        x: hasta.x,
+        y: hasta.y,
+        duration: (distancia / velocidad) * 1000,
+        onUpdate: () => {
+          const py = Math.round(pos.y / ESCALA) * ESCALA;
+          sprite.setPosition(Math.round(pos.x / ESCALA) * ESCALA, py).setDepth(py);
+        },
+      },
+      alCrear,
+    ).then(() => {
+      sprite.stop();
+      sprite.setTexture(base).setFlipX(false);
+    });
+  }
+
+  protected tween(config: Phaser.Types.Tweens.TweenBuilderConfig, alCrear?: (tween: Phaser.Tweens.Tween) => void): Promise<void> {
+    return new Promise((resolver) => {
+      const tween = this.tweens.add({ ...config, onComplete: () => resolver() });
+      alCrear?.(tween);
+    });
+  }
+
   /** Sprite de un personaje de la escena por su clave. */
   protected sprite(clave: string) {
     return this.children.getByName(clave) as Phaser.GameObjects.Sprite | null;
@@ -873,7 +982,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /** Sprite y textura base de quien habla (si no tiene sprite en la escena, null). */
   private hablante(quien: ClaveHablante): { sprite: Phaser.GameObjects.Sprite; base: string } | null {
     if (quien === 'jugador') return { sprite: this.jugador, base: 'jugador' };
-    const datos = this.datos.personajes.find((p) => p.clave === quien);
+    const datos = this.personajes.find((p) => p.clave === quien);
     const sprite = this.sprite(quien);
     if (!datos || !sprite) return null;
     return { sprite, base: this.texturaPersonaje(datos) };
@@ -903,7 +1012,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /** El punto se puede tocar: se cumple su condición y, si es un personaje, está en la escena. */
   private puntoActivo(punto: PuntoInteres) {
     if (!cumple(punto.si)) return false;
-    const personaje = this.datos.personajes.find((p) => p.clave === punto.clave);
+    const personaje = this.personajes.find((p) => p.clave === punto.clave);
     if (personaje?.visita) {
       // Solo mientras está afuera y se lo ve entero (no mientras aparece o se va).
       const sprite = this.sprite(personaje.clave);
@@ -915,7 +1024,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /** Soltar un objeto del inventario: si cayó sobre algo, el jugador va y lo usa ahí. */
   private soltarObjeto(objeto: string, x: number, y: number) {
     if (this.ocupado) return;
-    const punto = this.datos.puntos.find((q) => this.puntoActivo(q) && this.zonas.get(q.clave)?.getBounds().contains(x, y));
+    const punto = this.puntos.find((q) => this.puntoActivo(q) && this.zonas.get(q.clave)?.getBounds().contains(x, y));
     if (!punto) return;
     this.seleccionar(punto, objeto);
     void this.actuar({ usar: objeto });
@@ -1005,7 +1114,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
     }
     const anda =
       this.paseantes.some((p) => p.datos.clave === punto.clave) ||
-      this.datos.personajes.some((p) => p.visita && p.clave === punto.clave);
+      this.personajes.some((p) => p.visita && p.clave === punto.clave);
     if (anda && this.seleccionado === punto) {
       // Terminó la interacción con el perro (o con Nube): se lo suelta y sigue su camino.
       this.soltarSeleccion();
@@ -1044,7 +1153,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
   /** El personaje está en la escena y se lo ve (El S solo está la noche del show). */
   private estaEnEscena(clave: string) {
-    const personaje = this.datos.personajes.find((p) => p.clave === clave);
+    const personaje = this.personajes.find((p) => p.clave === clave);
     const sprite = this.sprite(clave);
     return !!personaje && cumple(personaje.si) && !!sprite?.visible && sprite.alpha === 1;
   }
@@ -1151,19 +1260,45 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
   /** Pone fondo, objetos, personajes y zonas tocables de acuerdo con el avance. */
   protected actualizarApariencias() {
+    this.cambiarVariantes();
     this.fondo.setTexture(this.texturaFondo());
+    for (const { imagen, datos } of this.decorados) imagen.setVisible(cumple(datos.si));
     for (const { sprite, datos } of this.objetosEnEscena) sprite.setVisible(cumple(datos.si));
-    for (const p of this.datos.personajes) {
+    for (const p of this.personajes) {
       const sprite = this.sprite(p.clave);
       if (!sprite) continue;
       // A los de visita los muestra y los esconde la escena.
       if (!p.visita) sprite.setVisible(cumple(p.si));
       if (!sprite.anims.isPlaying) sprite.setTexture(this.texturaPersonaje(p));
     }
-    for (const punto of this.datos.puntos) {
+    for (const punto of this.puntos) {
       const zona = this.zonas.get(punto.clave);
       if (zona?.input) zona.input.enabled = this.puntoActivo(punto);
     }
+  }
+
+  /**
+   * Si el personaje o el punto elegido al entrar ya no corresponde y otro con la misma clave sí
+   * (cambió el avance a mitad de la escena), se pasa a ese: el sprite va a su lugar y la zona
+   * tocable, a la suya.
+   */
+  private cambiarVariantes() {
+    const cambiar = <T extends { clave: string; si?: Condicion }>(actuales: T[], todos: T[], alCambiar: (nuevo: T) => void) =>
+      actuales.map((actual) => {
+        if (cumple(actual.si)) return actual;
+        const nuevo = todos.find((t) => t.clave === actual.clave && t !== actual && cumple(t.si));
+        if (!nuevo) return actual;
+        alCambiar(nuevo);
+        return nuevo;
+      });
+    this.personajes = cambiar(this.personajes, this.datos.personajes, (p) => {
+      const sprite = this.sprite(p.clave);
+      if (sprite && !sprite.anims.isPlaying) sprite.setPosition(p.x * ESCALA, p.y * ESCALA).setDepth(p.y * ESCALA);
+    });
+    this.puntos = cambiar(this.puntos, this.datos.puntos, (p) => {
+      const z = p.zona;
+      this.zonas.get(p.clave)?.setPosition(z.x * ESCALA, z.y * ESCALA).setSize(z.ancho * ESCALA, z.alto * ESCALA);
+    });
   }
 
   /** Punto arriba de la cabeza de quien habla, en píxeles. */

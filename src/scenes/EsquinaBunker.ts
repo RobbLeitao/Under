@@ -1,6 +1,7 @@
 import { ANCHO, ESCALA } from '../config';
 import { ESQUINA_EL_BUNKER } from '../data/escenas';
 import { MISION_1 } from '../data/misiones/mision1';
+import { MISION_4 } from '../data/misiones/mision4';
 import { marcar, tieneMarca } from '../systems/estado';
 import { tocarFragmento } from '../systems/musica';
 import { EscenaJuego } from './EscenaJuego';
@@ -9,12 +10,14 @@ import { EscenaJuego } from './EscenaJuego';
 const MS_ENTRADA_NIKOLA = 2600;
 
 /**
- * La esquina de El Bunker, con el kiosco al lado: la misión 1. Por el borde derecho se pasa
- * caminando a la vereda de Perrier.
+ * La esquina de El Bunker, con el kiosco al lado: la misión 1 y, en la misión 4, la alfombra,
+ * la caja del kiosco y el cartel en la parada. Por el borde derecho se pasa caminando a la
+ * vereda de Perrier.
  */
 export class EsquinaBunker extends EscenaJuego {
   constructor() {
-    super(ESQUINA_EL_BUNKER, [MISION_1]);
+    // La misión 4 va primero: el kiosquero da la caja, la alfombra y el cartel en la parada.
+    super(ESQUINA_EL_BUNKER, [MISION_4, MISION_1]);
   }
 
   /**
@@ -40,7 +43,7 @@ export class EsquinaBunker extends EscenaJuego {
   /** Nikola camina desde fuera de la pantalla, por la derecha, hasta su lugar. */
   private entradaNikola(): Promise<void> {
     const nikola = this.sprite('nikola');
-    const datos = this.datos.personajes.find((p) => p.clave === 'nikola');
+    const datos = this.personajes.find((p) => p.clave === 'nikola');
     if (!nikola || !datos) return Promise.resolve();
     const base = this.texturaPersonaje(datos);
     const destino = nikola.x;

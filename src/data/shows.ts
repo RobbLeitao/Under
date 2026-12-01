@@ -1,8 +1,9 @@
 import type { ClaveDialogo } from './dialogos';
 
 /**
- * Los shows de Vorterix (misión 3): escenas cortas y sin control, con Saltar. Medidas en
- * unidades de la grilla de 320x140 (docs/estilo-visual.md, "Los shows en Vorterix").
+ * Los shows de Vorterix (misión 3) y de Mole Club (misión 4): escenas cortas y sin control, con
+ * Saltar. Medidas en unidades de la grilla de 320x140 (docs/estilo-visual.md, "Los shows en
+ * Vorterix" y "Misión 4: los lugares que cambian").
  */
 export interface Show {
   /** Clave de la escena de Phaser. */
@@ -57,4 +58,23 @@ export const SHOW_KAINOAS: Show = {
   siguiente: 'VeredaVorterix',
   // En la vereda, a la izquierda de El S y FAT, que salen a despedirse.
   entrada: { x: 220, y: 111 },
+};
+
+/** El escenario de Mole Club: la tarima y los tachos de luz, entre los bafles (nunca el público). */
+const ESCENARIO_MOLE = { x: 56, y: 20, ancho: 208, alto: 58 };
+
+/** Misión 4: Abismal en Mole Club, con luz rosa. Después, la vereda y la despedida de El Peke. */
+export const SHOW_MOLE_CLUB: Show = {
+  clave: 'ShowMoleClub',
+  fondo: 'fondo-mole-club-show',
+  cantantes: [{ clave: 'peke', x: 162, y: 77, cuadro: 0 }],
+  musica: { tema: 'abismal-la-ceguera-del-engano', desde: 32, duracion: 10, volumen: 0.6 },
+  // PENDIENTE: el tempo no salió claro del análisis del MP3 (daba 78, 105 o 160 según el tramo).
+  // Va 120 hasta que alguien lo saque a oído o lo pase la banda.
+  bpm: 120,
+  flash: { color: 0xff8fc0, zona: ESCENARIO_MOLE },
+  saludo: { dialogo: 'show-abismal-saludo', quien: 'peke' },
+  siguiente: 'VeredaMoleClub',
+  // En la vereda, a la izquierda del encargado, frente a la puerta.
+  entrada: { x: 140, y: 113 },
 };

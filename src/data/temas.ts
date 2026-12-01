@@ -31,4 +31,10 @@ export const TEMAS: Record<string, Tema> = {
     titulo: 'Arruinado',
     archivo: 'assets/audio/avtomata-arruinado.mp3',
   },
+  // Misión 4: el mismo tema que suena en el show de Mole Club.
+  'abismal-la-ceguera-del-engano': {
+    banda: 'abismal',
+    titulo: 'La ceguera del engaño',
+    archivo: 'assets/audio/abismal-la-ceguera-del-engano.mp3',
+  },
 };

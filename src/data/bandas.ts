@@ -29,7 +29,13 @@ export const BANDAS: Record<string, Banda> = {
     plataforma: { nombre: 'Spotify', url: 'https://open.spotify.com/intl-es/artist/3LdR3Llgi7GeQvQGgK3wTN' },
     logo: 'kainoas.png',
   },
-  abismal: { clave: 'abismal', nombre: 'Abismal', estilo: 'Groove metal', plataforma: null, logo: null },
+  abismal: {
+    clave: 'abismal',
+    nombre: 'Abismal',
+    estilo: 'Groove metal',
+    plataforma: { nombre: 'Spotify', url: 'https://open.spotify.com/intl-es/artist/1y654n5vuFcT7opYcTEVNX' },
+    logo: 'abismal.png',
+  },
   avtomata: {
     clave: 'avtomata',
     nombre: 'Avtomata',

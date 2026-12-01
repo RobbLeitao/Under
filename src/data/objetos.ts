@@ -40,4 +40,13 @@ export const OBJETOS: Record<string, Objeto> = {
   machete: { nombre: 'el machete', mirar: 'La letra en grande, con cinta en las esquinas. Lista para pegar.' },
   setlist: { nombre: 'el setlist de Kainoas', mirar: 'Los temas de Kainoas, en orden. El último no dice nada de El S.' },
   'setlist-anotado': { nombre: 'el setlist anotado', mirar: 'Último tema: + EL S.' },
+  // Misión 4. La caja se combina con el marcador (data/combinaciones.ts).
+  // Provisorios: el guion no dice qué se ve al mirarlos.
+  alfombra: {
+    nombre: 'la alfombra',
+    mirar: 'Vieja, gastada y con olor a ensayo. Perfecta.',
+    usarEnOtraCosa: 'Esto es para la batería de Abismal.',
+  },
+  'caja-galletitas': { nombre: 'la caja de galletitas', mirar: 'Vacía. El cartón de atrás está liso: sirve para escribir.' },
+  'cartel-abismal': { nombre: 'el cartel', mirar: 'HOY ABISMAL · MOLE CLUB. Se lee de lejos.' },
 };
