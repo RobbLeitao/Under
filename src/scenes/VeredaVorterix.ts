@@ -62,7 +62,7 @@ export class VeredaVorterix extends EscenaJuego {
    * Después del show, al irse de la vereda, la próxima vez ya no está la despedida: arranca la
    * misión 4 (o, si ya terminó, todo cerrado).
    */
-  protected alSalir(_lado: Lado) {
+  protected alSalir(_lado?: Lado) {
     if (tieneMarca(MISION_3.marcaFin)) marcar('vorterix-retirado');
   }
 

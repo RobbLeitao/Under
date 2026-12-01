@@ -38,7 +38,7 @@ export class VeredaMoleClub extends EscenaJuego {
   }
 
   /** Después del show, al irse, El Peke, Nikola y la camioneta ya no están la próxima vez. */
-  protected alSalir(_lado: Lado) {
+  protected alSalir(_lado?: Lado) {
     if (tieneMarca(MISION_4.marcaFin)) marcar('mole-retirado');
   }
 

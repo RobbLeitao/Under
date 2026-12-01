@@ -988,3 +988,6 @@ export const VEREDA_MOLE_CLUB: DatosEscena = {
   // Pasa recién cuando la de Abismal ya no está estacionada (la calle tiene que estar libre).
   camioneta: 'pasa',
 };
+
+/** Todas las escenas de juego (el mapa las usa para saber a qué lugares se llega caminando). */
+export const ESCENAS_DE_JUEGO: DatosEscena[] = [ESQUINA_EL_BUNKER, VEREDA_PERRIER, VEREDA_VORTERIX, BACKSTAGE_VORTERIX, VEREDA_MOLE_CLUB];
