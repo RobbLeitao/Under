@@ -11,7 +11,9 @@ import { MISION4_EN_CURSO, MISION4_EN_MOLE, MISION4_EN_VORTERIX } from './mision
 /**
  * Un personaje de la escena. Puede haber más de uno con la misma clave (Nikola en la fila de
  * Vorterix y, en la misión 4, junto a El Peke): al entrar a la escena se usa el primero cuyo `si`
- * se cumple (o el primero, si ninguno). Lo mismo con los puntos.
+ * se cumple (o el primero, si ninguno: por eso va primero el que puede aparecer a mitad de la
+ * escena, como Jota cuando sale de Perrier). Si a mitad de la escena deja de cumplirse el elegido
+ * y empieza a cumplirse otro, se pasa a ese. Lo mismo con los puntos.
  */
 export interface Personaje {
   clave: string;
@@ -363,16 +365,6 @@ export const VEREDA_PERRIER: DatosEscena = {
   personajes: [
     // Raulo, en la pared entre el ventanal y la puerta: deja la puerta y la chapa a la vista.
     { clave: 'raulo', textura: 'raulo', x: 145, y: 108, cuerpo: { mitadAncho: 9, mitadFondo: 3 } },
-    // Misión 4: Jota vino al Punk Fest, de público y sin el bajo. Diestro: nunca se espeja.
-    {
-      clave: 'jota',
-      textura: 'jota-publico',
-      x: 96,
-      y: 112,
-      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
-      si: MISION4_EN_CURSO,
-      sinEspejar: true,
-    },
     // Jota, delante de la parte izquierda del ventanal, lejos de la rejilla y de Raulo, desde que
     // sale a la vereda hasta que vuelve a entrar para el show. Diestro: nunca se espeja.
     {
@@ -382,6 +374,18 @@ export const VEREDA_PERRIER: DatosEscena = {
       y: 113,
       cuerpo: { mitadAncho: 9, mitadFondo: 3 },
       si: JOTA_EN_LA_VEREDA,
+      sinEspejar: true,
+    },
+    // Misión 4: Jota vino al Punk Fest, de público y sin el bajo. Va después del Jota de la
+    // misión 2: ese aparece a mitad de la escena (sale por la puerta) y tiene que ser el elegido
+    // cuando todavía no se cumple ninguno. Diestro: nunca se espeja.
+    {
+      clave: 'jota',
+      textura: 'jota-publico',
+      x: 96,
+      y: 112,
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+      si: MISION4_EN_CURSO,
       sinEspejar: true,
     },
     // Nube, el dueño, de visita: llega en la camioneta, entra y se va (data/nube.ts). La

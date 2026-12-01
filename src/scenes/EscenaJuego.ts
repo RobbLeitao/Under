@@ -5,7 +5,7 @@ import { RESPUESTAS_POR_DEFECTO, RESPUESTA_USAR_POR_DEFECTO } from '../data/acci
 import { DIALOGOS, type ClaveHablante, type Dialogo, type Linea } from '../data/dialogos';
 import { OBJETOS } from '../data/objetos';
 import { RESPUESTA_NO_COMBINA } from '../data/combinaciones';
-import type { Accion, Efecto, Mision, Regla } from '../data/misiones/tipos';
+import type { Accion, Condicion, Efecto, Mision, Regla } from '../data/misiones/tipos';
 import { cumple, firmaEn, guardarEscena, guardarFirma, hayNovedades } from '../systems/estado';
 import { pixelesFirma, type FuenteFibron } from '../systems/firmas';
 import { cargarNombre } from '../systems/guardado';
@@ -1260,6 +1260,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
   /** Pone fondo, objetos, personajes y zonas tocables de acuerdo con el avance. */
   protected actualizarApariencias() {
+    this.cambiarVariantes();
     this.fondo.setTexture(this.texturaFondo());
     for (const { imagen, datos } of this.decorados) imagen.setVisible(cumple(datos.si));
     for (const { sprite, datos } of this.objetosEnEscena) sprite.setVisible(cumple(datos.si));
@@ -1274,6 +1275,30 @@ export abstract class EscenaJuego extends Phaser.Scene {
       const zona = this.zonas.get(punto.clave);
       if (zona?.input) zona.input.enabled = this.puntoActivo(punto);
     }
+  }
+
+  /**
+   * Si el personaje o el punto elegido al entrar ya no corresponde y otro con la misma clave sí
+   * (cambió el avance a mitad de la escena), se pasa a ese: el sprite va a su lugar y la zona
+   * tocable, a la suya.
+   */
+  private cambiarVariantes() {
+    const cambiar = <T extends { clave: string; si?: Condicion }>(actuales: T[], todos: T[], alCambiar: (nuevo: T) => void) =>
+      actuales.map((actual) => {
+        if (cumple(actual.si)) return actual;
+        const nuevo = todos.find((t) => t.clave === actual.clave && t !== actual && cumple(t.si));
+        if (!nuevo) return actual;
+        alCambiar(nuevo);
+        return nuevo;
+      });
+    this.personajes = cambiar(this.personajes, this.datos.personajes, (p) => {
+      const sprite = this.sprite(p.clave);
+      if (sprite && !sprite.anims.isPlaying) sprite.setPosition(p.x * ESCALA, p.y * ESCALA).setDepth(p.y * ESCALA);
+    });
+    this.puntos = cambiar(this.puntos, this.datos.puntos, (p) => {
+      const z = p.zona;
+      this.zonas.get(p.clave)?.setPosition(z.x * ESCALA, z.y * ESCALA).setSize(z.ancho * ESCALA, z.alto * ESCALA);
+    });
   }
 
   /** Punto arriba de la cabeza de quien habla, en píxeles. */
