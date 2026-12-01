@@ -66,7 +66,7 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 | `encargado-mole.svg` | 22x44 |
 | `loquillo.svg` | 20x49 |
 
-- **Jugador, skin metalero:** pelo largo castaño con raya al medio que cae sobre los hombros, chaleco de jean con parches, remera negra con estampa, jean negro, zapatillas blancas.
+- **Jugador, skin metalero:** pelo largo castaño con raya al medio que cae sobre los hombros, chaleco de jean con parches, remera negra con estampa, jean negro, zapatillas blancas. Para el final de la Plaza Mitre, `jugador-festeja` (4 cuadros, 26x59, con 10 filas libres arriba como las hojas `-salta`): brazos arriba, salta, cae con los brazos arriba y queda con un puño en alto.
 - **Nikola (Orate):** pelo oscuro peinado para atrás, con entradas y canas a los costados; lentes de aviador negros que ocupan casi todo el ancho de la cara; bigote negro espeso, la zona de la boca oscura y la barba entrecana a los costados; remera negra y reloj negro. Mira hacia la izquierda.
 - **Nikola con pasamontañas:** pasamontañas negro con la forma de su cabeza, **sin lentes**: por la abertura se ven la piel y los ojos, y abajo el hueco de la boca.
 - **Perro:** marrón claro, con el pasamontañas negro en la boca (y la versión sin él).
