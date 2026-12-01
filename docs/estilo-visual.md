@@ -193,6 +193,40 @@ En la misión 4 cambian casi todos los lugares del mapa. Bocetos con los persona
 
 En `public/assets/objetos/`, de 16x16: `alfombra.svg` (la alfombra enrollada), `caja-galletitas.svg` (la caja azul del kiosco, vacía y abierta) y `cartel-abismal.svg` (caja + fibrón: el cartón escrito).
 
+## El mapa
+
+Una app del Phone que se abre a pantalla completa. Diseño en el canvas, en los tableros "El mapa": sin lugar elegido, Perrier elegido y Mole Club cerrado. Boceto en `assets/mapa/mapa-boceto.svg`.
+
+- **Fondo:** `public/assets/mapa/mapa.svg`, de 220x180 unidades. Se dibuja a x4 (880x720) entre x 200 y x 1080. Es Mar del Plata de noche: manzanas oscuras, la calle de arriba (y 38 a 44), dos calles verticales (x 47 y x 170), la costanera (y 146 a 152), la playa y el mar. El fondo trae los cinco lugares sin estado: ni candados ni resaltado.
+- **Lugares** (rectángulos en unidades del mapa):
+
+  | Lugar | Rectángulo | Etiqueta arriba en y |
+  | --- | --- | --- |
+  | El Bunker | x 3, y 4, 43x28 | 33 |
+  | Vinoteca Perrier | x 175, y 4, 42x28 | 33 |
+  | Plaza Mitre | x 3, y 62, 42x32 | 95 |
+  | Vorterix | x 3, y 108, 42x28 | 137 |
+  | Mole Club | x 175, y 108, 42x28 | 137 |
+
+- **Etiquetas:** placa clara `#F4EFE6` con borde de 3 px `#15131A`, sombra dura de 6 px, Pixelify Sans bold de 15 px y el ancho del lugar más 8 px.
+  - **Elegido:** placa dorada `#E8C46A`.
+  - **Donde estás:** placa roja `#C8382E` con letras claras y una segunda línea, "▲ ESTÁS ACÁ".
+  - **Cerrado:** placa `#3A3348` con letras `#6F6880`.
+- **Lugar elegido:** borde dorado `#E8C46A` de 1 unidad, a 2 unidades del rectángulo, más un halo dorado al 12 %.
+- **Lugar cerrado:** el rectángulo con `#0E0C14` al 60 % y `public/assets/mapa/candado.svg` (8x7) en el centro.
+- **Recuadro central:** en unidades del mapa, x 48, y 44, de 124x88 (en pantalla, x 392, y 176, de 496x352). Fondo `#1C1924`, borde de 6 px `#E8C46A` y sombra dura.
+  - **Sin lugar elegido:** fondo `#2B1D3A`, "UNDER" en dorado (112 px, con la sombra dura de la pantalla de inicio), "Mar del Plata" y "Tocá un lugar del mapa".
+  - **Con un lugar elegido:** barra con el nombre y una ✕. Debajo, la foto del lugar: la vereda vacía, sin personajes ni estado de misión, recortada al centro a 484x176. Después, una línea que dice qué es y el botón IR (dorado, con borde claro). Si el lugar está cerrado, en lugar de IR va "🔒 Cerrado", apagado.
+- **Columnas:** de 200 px cada una, fondo `#15131A`, con tarjetas `#1C1924` de borde `#2B2638`.
+  - **Izquierda, VOS:** {jugador} y barras de misiones, figuritas, temas y lugares.
+  - **Derecha:** misión en curso (nombre y una línea), el botón Pista (`#2B1D3A` con borde dorado) y Cerrar mapa, abajo.
+- **Tránsito:** vehículos vistos desde arriba, mirando a la derecha; hacia la izquierda se espejan.
+  - **Los vehículos:** `colectivo.svg` (20x4, blanco y azul), `camioneta-nube.svg` (11x4, amarilla y verde) y `auto-rojo.svg` (7x3).
+  - **Por dónde andan:** van por la derecha, en la calle de arriba (hacia la derecha en y 41,5; hacia la izquierda en y 39) y en la costanera (hacia la izquierda en y 147,5; hacia la derecha en y 150,5).
+  - **Cómo se mueven:** entran y salen por los bordes del mapa, por detrás de las columnas, y pasan por detrás del recuadro y de las etiquetas.
+  - **En el diseño:** el colectivo va por arriba hacia la derecha (unas 18 unidades por segundo), el auto por arriba hacia la izquierda (36 por segundo) y la camioneta de Nube por la costanera hacia la izquierda (23 por segundo).
+  - **Sin movimiento:** se quedan quietos con `prefers-reduced-motion`.
+
 ## Interfaz
 
 - **Botón de pistas:** arriba a la derecha, a la izquierda de la pausa, del mismo tamaño (56x56) y con borde dorado `#E8C46A`. Lleva una lamparita amarilla en pixel art (10x11 unidades, a x4). Si pasa un minuto sin avanzar, titila una vez, suave. Boceto en el tablero "Botón de pistas" del canvas.
