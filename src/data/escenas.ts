@@ -982,9 +982,22 @@ export const VEREDA_MOLE_CLUB: DatosEscena = {
       acercarse: { x: 170, y: 114 },
       respuestas: { mirar: 'Mole Club. Chiquito, pero hoy es el lugar.' },
     },
+    // Superficie para firmar con el fibrón (abajo, en `superficies`).
+    {
+      clave: 'local-azul',
+      nombre: 'el local azul',
+      zona: { x: 242, y: 60, ancho: 30, alto: 40 },
+      acercarse: { x: 257, y: 108 },
+      // Provisoria: no está en el guion.
+      respuestas: { mirar: 'Un local cerrado, todo pintado de celeste.', agarrar: 'Está cerrado.' },
+    },
   ],
+  superficies: [{ punto: 'local-azul', firma: { x: 242, y: 80 }, acercarse: { x: 286, y: 108 } }],
   anclas: {},
   salidas: { izquierda: 'VeredaVorterix' },
   // Pasa recién cuando la de Abismal ya no está estacionada (la calle tiene que estar libre).
   camioneta: 'pasa',
 };
+
+/** Todas las escenas de juego (el mapa las usa para saber a qué lugares se llega caminando). */
+export const ESCENAS_DE_JUEGO: DatosEscena[] = [ESQUINA_EL_BUNKER, VEREDA_PERRIER, VEREDA_VORTERIX, BACKSTAGE_VORTERIX, VEREDA_MOLE_CLUB];

@@ -6,7 +6,7 @@ import { DIALOGOS, type ClaveHablante, type Dialogo, type Linea } from '../data/
 import { OBJETOS } from '../data/objetos';
 import { RESPUESTA_NO_COMBINA } from '../data/combinaciones';
 import type { Accion, Condicion, Efecto, Mision, Regla } from '../data/misiones/tipos';
-import { cumple, firmaEn, guardarEscena, guardarFirma, hayNovedades } from '../systems/estado';
+import { cumple, firmaEn, guardarEscena, guardarFirma, hayNovedades, marcarVisita } from '../systems/estado';
 import { pixelesFirma, type FuenteFibron } from '../systems/firmas';
 import { cargarNombre } from '../systems/guardado';
 import { contarSinAvance, pedirPista } from '../systems/pistas';
@@ -73,6 +73,8 @@ export interface EntradaEscena {
   y?: number;
   /** Sin borde: dónde aparece el jugador (unidades), en lugar del inicio de la escena. */
   x?: number;
+  /** Llegó con el mapa: aparece en el inicio de la escena, con un fundido desde negro. */
+  viaje?: boolean;
 }
 
 /** Un personaje que pasea solo por la vereda (el perro). */
@@ -188,6 +190,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
 
   create() {
     guardarEscena(this.datos.clave);
+    marcarVisita(this.datos.clave);
     this.personajes = elegirVariantes(this.datos.personajes, (p) => cumple(p.si));
     this.puntos = elegirVariantes(this.datos.puntos, (p) => cumple(p.si));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.apagada = true));
@@ -324,7 +327,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
       }
     });
 
-    if (this.entrada.entrada) this.cameras.main.fadeIn(MS_FUNDIDO, 0, 0, 0);
+    if (this.entrada.entrada || this.entrada.viaje) this.cameras.main.fadeIn(MS_FUNDIDO, 0, 0, 0);
 
     // Solo en desarrollo: ?dialogo=clave muestra ese diálogo al entrar y ?phone abre el Phone.
     const parametros = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
@@ -478,8 +481,24 @@ export abstract class EscenaJuego extends Phaser.Scene {
     return null;
   }
 
-  /** Lo que hay que hacer antes de irse de la escena (por ejemplo, marcar algo). */
-  protected alSalir(_lado: Lado) {}
+  /**
+   * Lo que hay que hacer antes de irse de la escena (por ejemplo, marcar algo): por un borde
+   * (`lado`) o con el mapa (sin lado).
+   */
+  protected alSalir(_lado?: Lado) {}
+
+  /**
+   * Se puede abrir el mapa: no hay diálogo, pista ni escena automática, el jugador no se está
+   * yendo y no es un interior (del backstage no se sale caminando).
+   */
+  puedeAbrirMapa() {
+    return !this.ocupado && !this.enDialogo && !this.saliendo && !this.apagada && !this.datos.interior;
+  }
+
+  /** El jugador se va con el mapa: lo mismo que antes de salir caminando por un borde. */
+  antesDeViajar() {
+    this.alSalir();
+  }
 
   /** El jugador sale caminando por un borde y aparece en la escena de al lado, entrando por el borde opuesto. */
   protected salir(lado: Lado) {

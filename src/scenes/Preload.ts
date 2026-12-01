@@ -82,6 +82,15 @@ const INTERFAZ: Record<string, { archivo: string; ancho: number; alto: number }>
   lamparita: { archivo: 'lamparita.svg', ancho: 10, alto: 11 },
 };
 
+/** El mapa (docs/estilo-visual.md, "El mapa"): fondo, candado y vehículos, en unidades (se rasterizan a x4). */
+const MAPA: Record<string, { archivo: string; ancho: number; alto: number }> = {
+  mapa: { archivo: 'mapa.svg', ancho: 220, alto: 180 },
+  'mapa-candado': { archivo: 'candado.svg', ancho: 8, alto: 7 },
+  'mapa-colectivo': { archivo: 'colectivo.svg', ancho: 20, alto: 4 },
+  'mapa-camioneta-nube': { archivo: 'camioneta-nube.svg', ancho: 11, alto: 4 },
+  'mapa-auto-rojo': { archivo: 'auto-rojo.svg', ancho: 7, alto: 3 },
+};
+
 /** Los íconos del inventario miden 16x16 unidades. */
 const LADO_ICONO = 16;
 
@@ -100,6 +109,9 @@ export class Preload extends Phaser.Scene {
     }
     for (const [clave, i] of Object.entries(INTERFAZ)) {
       this.load.svg(clave, `assets/ui/${i.archivo}`, { width: i.ancho * ESCALA, height: i.alto * ESCALA });
+    }
+    for (const [clave, m] of Object.entries(MAPA)) {
+      this.load.svg(clave, `assets/mapa/${m.archivo}`, { width: m.ancho * ESCALA, height: m.alto * ESCALA });
     }
     for (const [clave, s] of Object.entries(SPRITES)) {
       this.load.svg(clave, `assets/sprites/${s.archivo}`, {

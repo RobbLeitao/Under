@@ -13,3 +13,8 @@ export function registrarEvento(nombre: string, propiedades: Record<string, stri
 export function medirPista(mision: string, paso: string, nivel: 'suave' | 'concreta') {
   registrarEvento('pista_pedida', { mision, paso, nivel });
 }
+
+/** Un viaje con el mapa: de qué escena a qué escena. */
+export function medirViaje(desde: string, hasta: string) {
+  registrarEvento('viaje', { desde, hasta });
+}

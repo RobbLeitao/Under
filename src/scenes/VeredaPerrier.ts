@@ -196,7 +196,7 @@ export class VeredaPerrier extends EscenaJuego {
   }
 
   /** El flyer sigue en la pared hasta que el jugador se va después del show; la próxima vez ya no está. */
-  protected alSalir(_lado: Lado) {
+  protected alSalir(_lado?: Lado) {
     if (tieneMarca(MISION_2.marcaFin)) marcar('flyer-exiliado-retirado');
   }
 

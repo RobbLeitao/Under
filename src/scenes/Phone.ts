@@ -18,6 +18,7 @@ const COLOR = {
   acento: 0xe8c46a,
   rojo: 0xa7362f,
   naranja: 0xd98a4e,
+  azul: 0x1f3a7a,
   papel: 0xf4efe6,
   apagado: 0x3a3348,
 };
@@ -39,8 +40,9 @@ const UMBRAL_TOQUE = 10;
 type Pantalla = 'inicio' | 'musica' | 'album';
 
 /**
- * El Phone del jugador, abierto encima de la escena. Apps Música y Álbum;
- * Mapa y Chats se ven deshabilitadas en la demo. La hora es la del dispositivo.
+ * El Phone del jugador, abierto encima de la escena. Apps Música, Álbum y Mapa (que abre la
+ * escena Mapa a pantalla completa); Chats se ve deshabilitada en la demo. La hora es la del
+ * dispositivo.
  */
 export class Phone extends Phaser.Scene {
   private volverA = '';
@@ -95,6 +97,12 @@ export class Phone extends Phaser.Scene {
 
   private cerrar() {
     this.scene.resume(this.volverA);
+    this.scene.stop();
+  }
+
+  /** El mapa reemplaza al Phone; la escena de juego sigue en pausa hasta que se cierre. */
+  private abrirMapa() {
+    this.scene.launch('Mapa', { volverA: this.volverA });
     this.scene.stop();
   }
 
@@ -244,10 +252,21 @@ export class Phone extends Phaser.Scene {
     });
     this.contenido.add(this.texto(X0 + W / 2, arriba + 40, 'UNDER', 40, TEXTO.acento, true).setOrigin(0.5));
 
-    const apps: { nombre: string; color: number; dibujar: (g: Phaser.GameObjects.Graphics, x: number, y: number) => void; abrir?: Pantalla }[] = [
-      { nombre: 'Música', color: COLOR.rojo, dibujar: (g, x, y) => this.iconoNota(g, x, y), abrir: 'musica' },
-      { nombre: 'Álbum', color: COLOR.naranja, dibujar: (g, x, y) => this.iconoFigurita(g, x, y), abrir: 'album' },
-      { nombre: 'Mapa', color: COLOR.apagado, dibujar: (g, x, y) => this.iconoMapa(g, x, y) },
+    // El mapa no se abre durante un diálogo, una pista o una escena automática (ni en el backstage).
+    const juego = this.scene.get(this.volverA) as Partial<{ puedeAbrirMapa: () => boolean }> | null;
+    const mapaLibre = juego?.puedeAbrirMapa?.() ?? false;
+    const apps: {
+      nombre: string;
+      color: number;
+      dibujar: (g: Phaser.GameObjects.Graphics, x: number, y: number) => void;
+      abrir?: () => void;
+      aviso?: string;
+    }[] = [
+      { nombre: 'Música', color: COLOR.rojo, dibujar: (g, x, y) => this.iconoNota(g, x, y), abrir: () => this.mostrar('musica') },
+      { nombre: 'Álbum', color: COLOR.naranja, dibujar: (g, x, y) => this.iconoFigurita(g, x, y), abrir: () => this.mostrar('album') },
+      mapaLibre
+        ? { nombre: 'Mapa', color: COLOR.azul, dibujar: (g, x, y) => this.iconoMapa(g, x, y, true), abrir: () => this.abrirMapa() }
+        : { nombre: 'Mapa', color: COLOR.apagado, dibujar: (g, x, y) => this.iconoMapa(g, x, y, false), aviso: 'Ahora no' },
       { nombre: 'Chats', color: COLOR.apagado, dibujar: (g, x, y) => this.iconoChat(g, x, y) },
     ];
     const LADO = 96;
@@ -263,15 +282,15 @@ export class Phone extends Phaser.Scene {
         this.texto(x + LADO / 2, y + LADO + 10, app.nombre, 20, app.abrir ? TEXTO.claro : TEXTO.apagado).setOrigin(0.5, 0),
       );
       if (app.abrir) {
-        const destino = app.abrir;
+        const abrir = app.abrir;
         const zona = this.add
           .zone(x, y, LADO, LADO + 40)
           .setOrigin(0)
           .setInteractive({ useHandCursor: true })
-          .on('pointerup', () => this.mostrar(destino));
+          .on('pointerup', abrir);
         this.contenido.add(zona);
       } else {
-        this.contenido.add(this.texto(x + LADO / 2, y + LADO + 36, 'Pronto', 16, TEXTO.apagado).setOrigin(0.5, 0));
+        this.contenido.add(this.texto(x + LADO / 2, y + LADO + 36, app.aviso ?? 'Pronto', 16, TEXTO.apagado).setOrigin(0.5, 0));
       }
     });
 
@@ -431,10 +450,11 @@ export class Phone extends Phaser.Scene {
     g.fillStyle(COLOR.marco).fillRect(x + 32, y + 68, 32, 4);
   }
 
-  private iconoMapa(g: Phaser.GameObjects.Graphics, x: number, y: number) {
-    g.fillStyle(0x9a8fb0);
+  /** Un pin. Habilitado: claro con el centro rojo, sobre el azul de la app. */
+  private iconoMapa(g: Phaser.GameObjects.Graphics, x: number, y: number, habilitado: boolean) {
+    g.fillStyle(habilitado ? COLOR.papel : 0x9a8fb0);
     g.fillRect(x + 36, y + 20, 24, 32).fillRect(x + 32, y + 24, 32, 24).fillRect(x + 40, y + 52, 16, 12).fillRect(x + 44, y + 64, 8, 8);
-    g.fillStyle(COLOR.apagado).fillRect(x + 44, y + 32, 8, 8);
+    g.fillStyle(habilitado ? COLOR.rojo : COLOR.apagado).fillRect(x + 44, y + 32, 8, 8);
   }
 
   private iconoChat(g: Phaser.GameObjects.Graphics, x: number, y: number) {

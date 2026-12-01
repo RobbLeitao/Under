@@ -14,6 +14,8 @@ interface Guardado {
   escena?: string;
   /** Firmas con el fibrón: "<escena>:<punto>" → el nombre que se escribió ahí. */
   firmas?: Record<string, string>;
+  /** Escenas de lugares donde estuvo el jugador (para el mapa). No es avance de misión. */
+  visitados?: string[];
 }
 
 const CLAVE = 'partida';
@@ -22,6 +24,7 @@ const marcas = new Set<string>();
 const recompensas = new Set<string>();
 let escena: string | null = null;
 const firmas = new Map<string, string>();
+const visitados = new Set<string>();
 
 function guardar() {
   const datos: Guardado = {
@@ -31,6 +34,7 @@ function guardar() {
     recompensas: [...recompensas],
     escena: escena ?? undefined,
     firmas: Object.fromEntries(firmas),
+    visitados: [...visitados],
   };
   escribirJSON(CLAVE, datos);
 }
@@ -44,14 +48,16 @@ export function iniciarEstado() {
     inventario.cargar(datos.inventario);
     escena = datos.escena ?? null;
     for (const [clave, nombre] of Object.entries(datos.firmas ?? {})) firmas.set(clave, nombre);
+    (datos.visitados ?? []).forEach((v) => visitados.add(v));
   }
   inventario.on('cambio', guardar);
 }
 
-/** Borra el progreso y las firmas (no el nombre del jugador). */
+/** Borra el progreso, las firmas y los lugares visitados (no el nombre del jugador). */
 export function reiniciarPartida() {
   marcas.clear();
   firmas.clear();
+  visitados.clear();
   recompensas.clear();
   escena = null;
   inventario.cargar([]);
@@ -67,6 +73,17 @@ export function guardarEscena(clave: string) {
   if (escena === clave) return;
   escena = clave;
   guardar();
+}
+
+/** Anota que el jugador estuvo en esa escena (para los lugares del mapa). */
+export function marcarVisita(clave: string) {
+  if (visitados.has(clave)) return;
+  visitados.add(clave);
+  guardar();
+}
+
+export function visitado(clave: string) {
+  return visitados.has(clave);
 }
 
 /** El nombre que se firmó en esa superficie ("<escena>:<punto>"), o null si todavía no se firmó. */

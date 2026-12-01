@@ -13,6 +13,7 @@ import { VeredaMoleClub } from './scenes/VeredaMoleClub';
 import { ShowMoleClub } from './scenes/ShowMoleClub';
 import { Phone } from './scenes/Phone';
 import { Pausa } from './scenes/Pausa';
+import { Mapa } from './scenes/Mapa';
 import { ANCHO, ALTO } from './config';
 
 const config: Phaser.Types.Core.GameConfig = {
@@ -43,6 +44,7 @@ const config: Phaser.Types.Core.GameConfig = {
     VeredaMoleClub,
     ShowMoleClub,
     Phone,
+    Mapa,
     Pausa,
   ],
 };
