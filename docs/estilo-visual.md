@@ -35,7 +35,7 @@ Hecho en Claude Design. Los bocetos están en `assets/` y la versión que carga 
 | Interfaz, acento | `#E8C46A` |
 | Interfaz, fondo de botones | `#241F2E` con borde `#3A3348` |
 | Texto secundario | `#9A8FB0` |
-| Texto de diálogo | color de cada personaje (jugador `#F4EFE6`, Nikola `#FF9A4A`, kiosquero `#8FD9FF`, Raulo `#FFD45A`, Jota `#C9A0FF`, FAT `#FF6B6B`, El S `#7FE0B0`, Yakaré `#A8B8FF`, patovica `#C8C8C8`, El Peke `#FF8FC0`, encargado de Mole Club `#C8C8C8`) con contorno `#0B0810` |
+| Texto de diálogo | color de cada personaje (jugador `#F4EFE6`, Nikola `#FF9A4A`, kiosquero `#8FD9FF`, Raulo `#FFD45A`, Jota `#C9A0FF`, FAT `#FF6B6B`, El S `#7FE0B0`, Yakaré `#A8B8FF`, patovica `#C8C8C8`, El Peke `#FF8FC0`, encargado de Mole Club `#C8C8C8`, Loquillo `#6A9CFF`) con contorno `#0B0810` |
 | Fondo general | `#15131A` |
 
 El cielo se pinta en franjas de 4 unidades, con el borde entre franjas tramado, para que el degradé no se vea escalonado.
@@ -64,6 +64,7 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 | `nube.svg` | 20x51 |
 | `peke.svg` | 20x43 |
 | `encargado-mole.svg` | 22x44 |
+| `loquillo.svg` | 20x49 |
 
 - **Jugador, skin metalero:** pelo largo castaño con raya al medio que cae sobre los hombros, chaleco de jean con parches, remera negra con estampa, jean negro, zapatillas blancas.
 - **Nikola (Orate):** pelo oscuro peinado para atrás, con entradas y canas a los costados; lentes de aviador negros que ocupan casi todo el ancho de la cara; bigote negro espeso, la zona de la boca oscura y la barba entrecana a los costados; remera negra y reloj negro. Mira hacia la izquierda.
@@ -81,6 +82,7 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 - **El Peke (Abismal):** estatura media a baja (43 con contorno). Rastas largas castañas con puntas claras, chiva y sin bigote, ojos de 2x2 como los del jugador, aros, remera negra con estampa, cadena, tatuajes en brazos y piernas, pantalón corto negro y zapatillas negras. Dice mucho "amigo". Hojas `peke-camina` (4 cuadros, 26x45), `peke-habla` (3 cuadros, 26x45: cabecea y levanta la mano abierta) y `peke-salta` (4 cuadros, 26x53).
 - **Encargado de Mole Club (genérico):** gorra negra, barba corta, remera gris con un parche rojo, jean y zapatillas. No camina: `encargado-mole-habla` (3 cuadros, 28x46: asiente y abre las manos).
 - **La camioneta de Abismal:** `public/assets/escenas/camioneta-abismal-1.svg` y `-2.svg` (87x51), la misma silueta que la de Nube pero negra y con ABISMAL pintado. Estacionada, a la izquierda de la calle (x 4, con las ruedas en y 138), en Vorterix y en Mole Club.
+- **Loquillo (el amigo de la plaza, inventado):** punk de unos 20 años, de la altura del jugador. Cresta azul eléctrico, costados rapados, aros, campera de cuero con tachas y un parche, remera clara rota, jean negro roto en las rodillas y borcegos. Hojas `loquillo-camina` (4 cuadros, 26x51) y `loquillo-habla` (3 cuadros, 26x51: cabecea y levanta el puño).
 - **Saltar (`-salta`):** se agacha, sube, arriba con los brazos en alto y las piernas encogidas, y cae. Las hojas tienen 10 filas más arriba para el salto: los pies del cuadro quieto quedan en la misma línea que en el sprite base.
 
 ## Escena: esquina de El Bunker
@@ -192,6 +194,29 @@ En la misión 4 cambian casi todos los lugares del mapa. Bocetos con los persona
 ## Objetos de la misión 4
 
 En `public/assets/objetos/`, de 16x16: `alfombra.svg` (la alfombra enrollada), `caja-galletitas.svg` (la caja azul del kiosco, vacía y abierta) y `cartel-abismal.svg` (caja + fibrón: el cartón escrito).
+
+## Escena: Plaza Mitre
+
+Basada en fotos de la plaza, al anochecer. De izquierda a derecha:
+- El cartel verde PLAZA MITRE, en dos postes.
+- La calesita entre los árboles, con el techo de lona a rayas y el friso con lamparitas.
+- El monumento a Mitre: bronce verdoso con sombrero, sobre la base blanca escalonada con la placa.
+- Faroles de globo blancos y un banco.
+- El skatepark: rampa curva, cajón con baranda, rampa chica, muro y grafitis en tags de colores con borde negro.
+
+Atrás hay edificios blancos altos con ventanas encendidas. Un sendero de baldosas (y 98 a 122) cruza toda la escena y es donde se camina.
+
+- **Fondo del juego:** `public/assets/escenas/plaza-mitre.svg`, sin personajes ni cerco.
+- **Cerco del skate:** `public/assets/escenas/cerco-skate.svg` (132x12, en x 186, y 88). Va como decorado con la base en y 100 y tapa a los skaters.
+- **Dónde va cada uno:** Loquillo en x 196 (pies en y 112), mirando al jugador; el jugador arranca en x 120 (pies en y 114). La zona para caminar va de y 104 a 119. La salida por la derecha lleva a la esquina de El Bunker.
+- **Skaters de fondo:** `skater-a-anda` y `skater-b-anda`, en `public/assets/sprites/anim/`. Son 4 cuadros de 12x21 cada uno: anda, empuja, en el aire y cae, con 4 filas libres arriba para el salto. Miran a la derecha y hacia la izquierda se espejan. Van detrás del cerco y de los personajes. Las posiciones son de la esquina de arriba a la izquierda del cuadro, en unidades de la escena:
+  - **A, buzo rojo (vuelta de 8 s):**
+    - Recorrido: arranca en x 196, y 73. Llega a x 276 al 60 % de la vuelta, sube la rampa hasta x 294, y 58 al 77 %, gira y vuelve a x 196.
+    - Cuadros: empuja al 10 % y al 28 %; ollie del 34 % al 48 %; en la rampa, en el aire del 74 % al 86 %.
+  - **B, remera amarilla (vuelta de 6 s):**
+    - Recorrido: aparece en x 218, y 73. Salta a la baranda (x 236, y 59) al 28 %, hace grind hasta x 266 al 68 %, baja en x 278, y 73, y se va en x 292, y 73, donde desaparece.
+  - **Sin movimiento:** se quedan quietos con `prefers-reduced-motion`.
+- **Boceto con personajes:** `assets/escenas/plaza-mitre-boceto.svg`. Los skaters se ven en el tablero "Plaza Mitre" del canvas.
 
 ## El mapa
 
