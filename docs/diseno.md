@@ -41,7 +41,6 @@ El celular del jugador funciona como un **inventario virtual**: guarda todo lo q
 
 **Ideas para después:**
 
-- **Mapa:** los venues de Mar del Plata y la sala de ensayo, para moverse entre escenas.
 - **Chats con los músicos:** pistas de las misiones como mensajes, por ejemplo Nikola escribiendo dónde pasó antes de perder el pasamontañas.
 - **Notas:** el objetivo de la misión actual, para quien retoma el juego después de un rato.
 - **Agenda:** las fechas de las bandas, cuando se sume el aviso de shows.
@@ -105,13 +104,25 @@ El marcador que presta Nikola en la misión 3 se queda en el inventario y sirve 
 - **Una firma por superficie,** guardada en el dispositivo: queda para siempre. Si ya firmó ahí: "Ya firmé acá."
 - **La primera vez en cada lugar,** el jugador dice "{jugador} estuvo acá." Algunos personajes reaccionan (borrador): Raulo, en la puerta de Perrier, "Eh, pendejo… Bueno, dejala. Quedó linda."; El S, en la puerta de ARTISTAS si está ahí, "Jaja, ¡quedó buenísima!"; FAT, en el espejo del camarín, "¡Vieja, ahora sos parte de la historia de Vorterix!".
 
+### El mapa
+
+Una app del Phone para viajar rápido entre los lugares. Surgió porque ir caminando de Mole Club a Perrier se hace eterno. La referencia es el mapa de Coronados de Gloria. Diseño en el canvas, en los tableros "El mapa".
+
+- **Cómo se ve:** se abre a pantalla completa. En el medio, Mar del Plata de noche en pixel art, con los lugares en los bordes y su nombre en una etiqueta: El Bunker, Vinoteca Perrier, Vorterix, Mole Club y la Plaza Mitre. Hay calles, árboles, la costanera, la playa y el mar abajo. En el centro hay un recuadro: sin lugar elegido, muestra el logo de UNDER y "Tocá un lugar del mapa".
+- **La ficha de un lugar:** al tocar un lugar, se marca en dorado y el recuadro muestra su ficha: el nombre, la foto del lugar (la vereda vacía, sin personajes ni cosas de la misión), una línea que dice qué es y el botón IR. Muestra el lugar, no una escena: no dice quién está ni qué pasa hoy.
+- **Adónde se puede ir:** a los mismos lugares a los que se llega caminando. Lo que está cerrado caminando, como Mole Club antes del OK de Nikola, se ve oscuro y con candado, y en vez de IR dice "Cerrado". La Plaza Mitre tiene candado hasta que exista. El lugar donde estás tiene la etiqueta en rojo, con "ESTÁS ACÁ".
+- **A los costados:** a la izquierda, VOS: el nombre del jugador y cuántas misiones, figuritas, temas y lugares tiene. A la derecha, la misión en curso, el botón de Pista y Cerrar mapa.
+- **Tránsito:** el colectivo, la camioneta de Nube y un auto rojo se mueven por la calle de arriba y por la costanera. Más adelante se suman otros. Si el dispositivo pide reducir el movimiento, se quedan quietos.
+- **Cuándo no se abre:** durante un show, un diálogo o una escena automática.
+- **Medición:** cada viaje se mide de forma anónima, de dónde a dónde.
+
 ## Contenido de la demo
 
 La demo tiene **2 venues, 5 bandas y 4 misiones**. Rob habla con las bandas y los venues para que se sumen; el resto se agrega de a poco.
 
 **Alcance de la demo (decidido el 30/11):** un MVP ambicioso. Además de las tres misiones hechas, suma la **misión de Abismal y Peke** y una **pantalla final con créditos**, con todos los personajes posando juntos para una foto.
 
-**Plan hacia la demo (decidido el 1/12):** primero todas las features y después una tanda de arreglos con todos los bugs juntos, antes de probar con gente. Los bugs que aparezcan se anotan en Trello y esperan a esa tanda, salvo que traben el desarrollo de una feature. Orden de las features: 1) misión 4, Abismal y Peke; 2) el arranque del juego (pantalla de inicio con menú y la Plaza Mitre con un amigo); 3) los personajes como NPC después de su misión; 4) la pantalla final con créditos y la foto de todos.
+**Plan hacia la demo (decidido el 1/12):** primero todas las features y después una tanda de arreglos con todos los bugs juntos, antes de probar con gente. Los bugs que aparezcan se anotan en Trello y esperan a esa tanda, salvo que traben el desarrollo de una feature. Orden de las features: 1) misión 4, Abismal y Peke; 2) el arranque del juego (pantalla de inicio con menú y la Plaza Mitre con un amigo); 3) los personajes como NPC después de su misión; 4) la pantalla final con créditos y la foto de todos. Se suma el mapa para viajar rápido entre los lugares (pedido el 1/12), que va primero, antes del arranque del juego.
 
 | Banda | Estilo | Músico en el juego | Rol |
 | --- | --- | --- | --- |
