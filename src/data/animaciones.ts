@@ -20,6 +20,9 @@ export interface Animacion {
 export const ANIMACIONES: Animacion[] = [
   { clave: 'jugador-camina', ancho: 26, alto: 51, cuadros: 4, fps: 7 },
   { clave: 'jugador-habla', ancho: 26, alto: 51, cuadros: 3, fps: 4 },
+  // El festejo del final de la plaza: salta con los brazos arriba. Como las hojas -salta, tiene
+  // 10 filas libres arriba (y ninguna abajo), así que los pies quedan donde los del cuadro quieto.
+  { clave: 'jugador-festeja', ancho: 26, alto: 59, cuadros: 4, fps: 6 },
   // nikola-camina y nikola-pasamontanas-camina salen de scripts/generar-caminar.py, con el
   // mismo movimiento que jugador-camina.
   { clave: 'nikola-camina', ancho: 28, alto: 53, cuadros: 4, fps: 7 },

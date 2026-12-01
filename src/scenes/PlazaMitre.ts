@@ -11,12 +11,8 @@ import { EscenaJuego } from './EscenaJuego';
  */
 const PROFUNDIDAD_SKATERS = 0.8;
 
-/**
- * El festejo del jugador cuando Loquillo ve que cumplió todas las misiones. Usa la hoja
- * `jugador-festeja` cuando exista; mientras tanto, `jugador-habla` (placeholder: falta el arte).
- */
+/** El festejo del jugador cuando Loquillo ve que cumplió todas las misiones: salta con los brazos arriba. */
 const ANIM_FESTEJO = 'jugador-festeja';
-const ANIM_FESTEJO_PROVISORIA = 'jugador-habla';
 const MS_FESTEJO = 2000;
 
 /**
@@ -53,8 +49,7 @@ export class PlazaMitre extends EscenaJuego {
 
   /** El jugador festeja un rato y vuelve a quedarse quieto. */
   private festejar(): Promise<void> {
-    const animacion = this.anims.exists(ANIM_FESTEJO) ? ANIM_FESTEJO : ANIM_FESTEJO_PROVISORIA;
-    this.jugador.play(animacion);
+    this.jugador.play(ANIM_FESTEJO);
     return new Promise((resolver) =>
       this.time.delayedCall(MS_FESTEJO, () => {
         this.jugador.stop();
