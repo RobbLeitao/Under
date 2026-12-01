@@ -107,7 +107,11 @@ El marcador que presta Nikola en la misión 3 se queda en el inventario y sirve 
 
 ## Contenido de la demo
 
-La demo tiene **2 venues, 5 bandas y 3 misiones**. Rob habla con las bandas y los venues para que se sumen; el resto se agrega de a poco.
+La demo tiene **2 venues, 5 bandas y 4 misiones**. Rob habla con las bandas y los venues para que se sumen; el resto se agrega de a poco.
+
+**Alcance de la demo (decidido el 30/11):** un MVP ambicioso. Además de las tres misiones hechas, suma la **misión de Abismal y Peke** y una **pantalla final con créditos**, con todos los personajes posando juntos para una foto.
+
+**Plan hacia la demo (decidido el 1/12):** primero todas las features y después una tanda de arreglos con todos los bugs juntos, antes de probar con gente. Los bugs que aparezcan se anotan en Trello y esperan a esa tanda, salvo que traben el desarrollo de una feature. Orden de las features: 1) misión 4, Abismal y Peke; 2) el arranque del juego (pantalla de inicio con menú y la Plaza Mitre con un amigo); 3) los personajes como NPC después de su misión; 4) la pantalla final con créditos y la foto de todos.
 
 | Banda | Estilo | Músico en el juego | Rol |
 | --- | --- | --- | --- |
@@ -128,6 +132,7 @@ Las misiones son de público: el jugador no toca, sino que ayuda y descubre. Los
 1. **El encuentro (fácil).** En la calle, el jugador se cruza con Nikola, de Orate, que perdió su pasamontañas camino al ensayo. Lo perdió en la misma cuadra de El Bunker, cerca del kiosco. Recompensa: un tema de Orate en el Phone del jugador y la invitación a escucharlos en {plataforma}.
 2. **La cuarta cuerda: el show de Exiliado en Vinoteca Perrier (media).** A Jota se le corta la cuarta cuerda del bajo antes del show, y el jugador consigue un repuesto para que Exiliado pueda tocar. Recompensa: la figurita de Jota y un tema de Exiliado en el Phone. Guion completo más abajo. Abismal y Peke pasan a otra misión, a definir.
 3. **La noche del show en Teatro Vorterix (difícil).** Abre Avtomata y cierra Kainoas, que invita a El S a cantar el último tema como sorpresa. El jugador no tiene entrada (está agotado), entra como staff y arma la sorpresa combinando objetos, con ayuda de personajes de las misiones anteriores. Recompensa: las figuritas de FAT y El S y un tema de cada banda. Guion completo más abajo.
+4. **El show debe continuar: Abismal en Mole Club (media).** A Abismal le superpusieron la fecha en Vorterix y Perrier tiene el Punk Fest. Con el contacto de Nikola, el show se muda a Mole Club, un lugar nuevo, y el jugador ayuda a armar la fecha. Es la última misión de la demo: el show junta a todos. Recompensa: la figurita de El Peke y un tema de Abismal. Guion completo más abajo.
 
 ## Música y puente con el mundo real
 
@@ -586,6 +591,117 @@ Temas: Kainoas, "Magnética"; Avtomata, "Arruinado". Links de las dos bandas: Sp
 - La puerta de artistas y el camarín se dibujan genéricos. FAT, El S y Yakaré ya dieron su OK.
 - El segundo exacto donde empieza cada fragmento de 10 segundos del show.
 - **El marcador de Nikola se queda en el inventario** al terminar la misión (decidido): no se devuelve ni desaparece. Queda para usarlo más adelante, por ejemplo para escribir en paredes o en más combinaciones.
+
+## Misión 4: "El show debe continuar" (guion, borrador)
+
+Una misión media, de 12 a 15 minutos, y la última de la demo. A **Abismal** le superpusieron la fecha en Vorterix y se quedó sin dónde tocar. El jugador ayuda a armar el show en un lugar nuevo, **Mole Club**, recorriendo todo el mapa con la ayuda de todos. El show final junta a todos los personajes. Sin decirlo, la misión habla de lo que le falta a la escena: lugares para tocar.
+
+**Personajes:** **El Peke** (Abismal, persona real), con su banda en siluetas; Nikola, FAT, Jota, Raulo, Nube y el kiosquero; un encargado genérico de Mole Club.
+
+**Mole Club** (lugar real, nuevo en el juego): relativamente nuevo y poco equipado. Se muestra chico y sencillo, sin hacerlo quedar mal: es una opción nueva para la escena.
+
+### Cómo se llega
+
+A Vorterix y a Perrier, como siempre. **Mole Club** queda a la derecha de Vorterix: se llega caminando por su borde derecho.
+
+### Escenas
+
+1. **La vereda de Vorterix, misión 4.** La marquesina dice HOY TRIBUTO, hay fila de tributo en siluetas y, al costado, la camioneta de Abismal con "ABISMAL" pintado y los equipos afuera (amplificadores y batería). Es el punto de encuentro: El Peke, Nikola y FAT.
+2. **La vereda de Perrier, con el Punk Fest.** Un flyer nuevo en la pared, "PUNK FEST", y Raulo, Nube y Jota afuera.
+3. **La vereda de Mole Club.** La fachada de la foto, sin la marca de cerveza. La camioneta de Abismal estacionada.
+4. **Adentro de Mole Club, el show.** Escena corta, sin control y con Saltar, con todos en el público.
+
+### Paso a paso
+
+**Primera parte: sin lugar**
+
+1. **Llegar a Vorterix.** HOY TRIBUTO en la marquesina y los equipos de Abismal en la vereda.
+2. **Hablar con El Peke.** Le superpusieron la fecha: tiene banda y equipos, pero no dónde tocar.
+3. **Ir a Perrier.** Raulo y Nube explican que hoy tienen el Punk Fest. Jota, que está con ellos, se acuerda de Mole Club.
+4. **Volver con El Peke.** Al contarle lo de Perrier y lo que dijo Jota, Nikola se suma: tiene el contacto de Mole Club. FAT lo apura. Nikola llama y consigue el OK: "¡Vamos todos para allá!"
+
+**Segunda parte: armar la fecha**
+
+5. **Ir a Mole Club,** caminando por el borde derecho de Vorterix. La camioneta ya está ahí.
+6. **Hablar con El Peke en la puerta.** Faltan dos cosas: una alfombra para la batería y que la gente se entere del cambio de lugar.
+7. **La alfombra.** El encargado de Mole no tiene. Nikola avisa que en El Bunker dejaron una alfombra vieja de la sala de ensayo. En la esquina, junto a la puerta de El Bunker, hay una **alfombra enrollada**: el jugador la agarra y se la da a El Peke.
+8. **El cartel.** El kiosquero le da la **caja vacía de galletitas**. Combinada con el fibrón: el **cartel** "HOY ABISMAL · MOLE CLUB".
+9. **Pegar el cartel en la parada de colectivo,** donde lo ve todo el mundo.
+10. **Volver a Mole Club.** Con la alfombra y el cartel, El Peke dice "¡Vamos, amigo!" y arranca el show.
+
+**El final**
+
+11. **El show de Abismal en Mole Club:** unos 10 segundos de "La ceguera del engaño" (desde el 0:32), con Saltar. En el público están todos: Nikola, Jota, Raulo, Nube, FAT, El S, Yakaré y el kiosquero.
+12. **Cierre y recompensas:** al terminar el show, fundido y panel de ¡Misión cumplida! La foto de todos es parte de la pantalla de créditos, que es una feature aparte.
+
+### Diálogos (borrador)
+
+**Cómo habla El Peke.** Dice mucho "amigo", tranquilo y piola. Color de texto: rosa `#FF8FC0`.
+
+**En Vorterix**
+
+- **Mirar la marquesina:** "HOY TRIBUTO. Uh, y Abismal acá afuera."
+- **FAT:** "¿¡Cómo andás, vieja!? Vi la camioneta de Abismal y frené. ¿Qué pasó acá?"
+- **El Peke:** "¡Hola, amigo!"
+- **El Peke:** "No, amigo, no tenemos dónde tocar. Nos superpusieron la fecha con otro show."
+- **El Peke:** "Tenemos todo: banda, equipos, gente. Nos falta el lugar, amigo."
+- **Jugador:** "Voy a preguntar en Perrier."
+
+**En Perrier**
+
+- **Raulo:** "Hoy no se puede, pendejo. Tenemos el Punk Fest."
+- **Nube:** "¿Y encima vienen a pedir lugar? ¡Los odio!"
+- **Nube:** "…Bah. Decile al Peke que otra noche sí."
+- **Jota:** "Che, ¿y Mole Club? Fui a ver a un amigo tocar ahí. ¡La pasé bien! Pueden intentar."
+- **Mirar el flyer:** "PUNK FEST. Hoy no hay lugar ni para un alfiler."
+
+**De vuelta en Vorterix**
+
+- **Jugador:** "En Perrier está el Punk Fest. Jota dice que prueben en Mole Club."
+- **El Peke:** "No, amigo… ¿Y ahora?"
+- **Nikola:** "Man, yo toqué en Mole Club una vez. Estaba bien y me quedó el contacto."
+- **FAT:** "¡Mole Club, vieja! Llamalo, Niko, llamalo ya."
+- **Nikola** (con el celular): "¿Hola? Sí… ¿hoy? … ¡Genial! ¡Gracias, man!"
+- **Nikola:** "¡Tenemos lugar! ¡Vamos todos para Mole Club!"
+- **El Peke:** "¡Amigo! ¡Vamos!"
+
+**En Mole Club**
+
+- **El Peke:** "Amigo, dos cosas: no hay alfombra para la batería, y si no hay alfombra, el bombo se va caminando."
+- **El Peke:** "Y la gente fue a Vorterix. Alguien tiene que avisar que tocamos acá."
+- **Encargado de Mole:** "¿Alfombra? No, eso no tenemos. Somos nuevos."
+- **Mirar la fachada:** "Mole Club. Chiquito, pero hoy es el lugar."
+
+**La alfombra**
+
+- **Nikola:** "En la puerta de El Bunker dejaron una alfombra vieja de la sala. Fijate."
+- **Mirar la alfombra:** "Vieja, gastada y con olor a ensayo. Perfecta."
+- **Dar la alfombra a El Peke:** "¡Esa, amigo! Ahora el bombo no se mueve."
+
+**El cartel**
+
+- **Kiosquero:** "¿Un cartón? Tomá la caja de las galletitas, total ya la vacié."
+- **Combinar la caja con el fibrón:** "HOY ABISMAL · MOLE CLUB. Quedó."
+- **Usar el cartel en la parada:** "Acá lo va a ver todo el que pase."
+
+**El show**
+
+- **El Peke, desde el escenario:** "¡Gracias por venir, amigos! ¡Somos Abismal!"
+- (Suenan unos 10 segundos de "La ceguera del engaño".)
+- **El Peke, al final:** "{jugador}, amigo, sin vos no tocábamos. Escuchanos en {plataforma}."
+
+### Recompensas
+
+- La **figurita de El Peke** en el álbum.
+- "**La ceguera del engaño**", de Abismal, en el Phone.
+- El **enlace de Abismal** en {plataforma} (Spotify).
+
+### Notas para el arte y el desarrollo
+
+- **El Peke:** estatura media a baja, rastas largas, todo de negro con pantalón corto, tatuajes en brazos y piernas.
+- **La banda de Abismal,** por ahora, en siluetas. **El encargado de Mole Club** es genérico.
+- **Fachada de Mole Club:** sin la marca de cerveza que aparece en la foto.
+- **Estados nuevos:** Vorterix con HOY TRIBUTO, la camioneta y los equipos; Perrier con el flyer PUNK FEST; la alfombra junto a la puerta de El Bunker; el cartel pegado en la parada.
 
 ## Historial de cambios
 

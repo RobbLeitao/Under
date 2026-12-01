@@ -35,7 +35,7 @@ Hecho en Claude Design. Los bocetos están en `assets/` y la versión que carga 
 | Interfaz, acento | `#E8C46A` |
 | Interfaz, fondo de botones | `#241F2E` con borde `#3A3348` |
 | Texto secundario | `#9A8FB0` |
-| Texto de diálogo | color de cada personaje (jugador `#F4EFE6`, Nikola `#FF9A4A`, kiosquero `#8FD9FF`, Raulo `#FFD45A`, Jota `#C9A0FF`, FAT `#FF6B6B`, El S `#7FE0B0`, Yakaré `#A8B8FF`, patovica `#C8C8C8`) con contorno `#0B0810` |
+| Texto de diálogo | color de cada personaje (jugador `#F4EFE6`, Nikola `#FF9A4A`, kiosquero `#8FD9FF`, Raulo `#FFD45A`, Jota `#C9A0FF`, FAT `#FF6B6B`, El S `#7FE0B0`, Yakaré `#A8B8FF`, patovica `#C8C8C8`, El Peke `#FF8FC0`, encargado de Mole Club `#C8C8C8`) con contorno `#0B0810` |
 | Fondo general | `#15131A` |
 
 El cielo se pinta en franjas de 4 unidades, con el borde entre franjas tramado, para que el degradé no se vea escalonado.
@@ -62,6 +62,8 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 | `yakare.svg` | 22x46 |
 | `patovica.svg` | 26x50 |
 | `nube.svg` | 20x51 |
+| `peke.svg` | 20x43 |
+| `encargado-mole.svg` | 22x44 |
 
 - **Jugador, skin metalero:** pelo largo castaño con raya al medio que cae sobre los hombros, chaleco de jean con parches, remera negra con estampa, jean negro, zapatillas blancas.
 - **Nikola (Orate):** pelo oscuro peinado para atrás, con entradas y canas a los costados; lentes de aviador negros que ocupan casi todo el ancho de la cara; bigote negro espeso, la zona de la boca oscura y la barba entrecana a los costados; remera negra y reloj negro. Mira hacia la izquierda.
@@ -76,6 +78,9 @@ Archivos en `assets/sprites/` y `public/assets/sprites/` (con su tamaño en `src
 - **Patovica (genérico):** grandote, pelado, perilla, auricular, remera negra, brazos cruzados. No camina: `patovica-habla` (3 cuadros, 32x52, solo la cabeza).
 - **Nube (dueño de Perrier):** estatura media/alta y esbelto. Sombrero de paja con cinta negra, pelo largo oscuro atado (la colita cae sobre un hombro), anteojos de marco grueso con cristales claros, boca seria, saco claro de lino abierto, remera negra con estampa de colores, pantalón oscuro. Texto `#B8E070`. Hojas `nube-camina` (4 cuadros, 26x53) y `nube-habla` (3 cuadros, 26x53: mueve la cabeza y señala).
 - **La camioneta de Nube:** `public/assets/escenas/camioneta-nube-1.svg` y `-2.svg` (87x51, dos cuadros de ruedas que se alternan cada 130 ms mientras anda). De costado, mirando a la izquierda (hacia la derecha va espejada). Anda por la calle, con las ruedas apoyadas en y 138, y tapa lo que esté en la vereda detrás de ella. En Perrier estaciona a la izquierda (x 4), frente al edificio vecino, para no tapar la puerta ni la rejilla: compacta y alta, techo un poco redondeado, amarilla con la franja verde abajo, portaequipajes, barro y raspones. Sin marca ni logos.
+- **El Peke (Abismal):** estatura media a baja (43 con contorno). Rastas largas castañas con puntas claras, chiva y sin bigote, ojos de 2x2 como los del jugador, aros, remera negra con estampa, cadena, tatuajes en brazos y piernas, pantalón corto negro y zapatillas negras. Dice mucho "amigo". Hojas `peke-camina` (4 cuadros, 26x45), `peke-habla` (3 cuadros, 26x45: cabecea y levanta la mano abierta) y `peke-salta` (4 cuadros, 26x53).
+- **Encargado de Mole Club (genérico):** gorra negra, barba corta, remera gris con un parche rojo, jean y zapatillas. No camina: `encargado-mole-habla` (3 cuadros, 28x46: asiente y abre las manos).
+- **La camioneta de Abismal:** `public/assets/escenas/camioneta-abismal-1.svg` y `-2.svg` (87x51), la misma silueta que la de Nube pero negra y con ABISMAL pintado. Estacionada, a la izquierda de la calle (x 4, con las ruedas en y 138), en Vorterix y en Mole Club.
 - **Saltar (`-salta`):** se agacha, sube, arriba con los brazos en alto y las piernas encogidas, y cae. Las hojas tienen 10 filas más arriba para el salto: los pies del cuadro quieto quedan en la misma línea que en el sprite base.
 
 ## Escena: esquina de El Bunker
@@ -155,7 +160,7 @@ En `public/assets/objetos/`, de 16x16: `marcador.svg`, `credencial-staff.svg`, `
 
 ## Logos de Kainoas y Avtomata en 8 bits
 
-Dibujados a mano a partir de los originales, en blanco sobre negro: `assets/logos/kainoas-8bits.svg` (50x25, el rombo con llamas y la espiral, con KAINOAS abajo) y `assets/logos/avtomata-8bits.svg` (56x7, letras finas, las A sin travesaño y la O cruzada). No van en los escenarios; quedan para detalles futuros. Las figuritas usan los logos originales (`public/assets/logos/kainoas.png` y `avtomata.png`).
+Dibujados a mano a partir de los originales, en blanco sobre negro: `assets/logos/kainoas-8bits.svg` (50x25, el rombo con llamas y la espiral, con KAINOAS abajo) y `assets/logos/avtomata-8bits.svg` (56x7, letras finas, las A sin travesaño y la O cruzada). No van en los escenarios; quedan para detalles futuros. Las figuritas usan los logos originales (`public/assets/logos/kainoas.png` y `avtomata.png`). Abismal no tiene versión en 8 bits: el logo es de letras rotas y se pierde al pixelarlo; la figurita usa `public/assets/logos/abismal.png`.
 
 ## Firmas con el fibrón
 
@@ -173,6 +178,20 @@ Dónde va cada firma (esquina de arriba a la izquierda, en unidades de escena) y
 | Vereda de Vorterix | Puerta de ARTISTAS | 225, 84 | x 224-246, y 62-100 |
 | Vereda de Vorterix | Persiana del garaje | 262, 86 | x 260-288, y 62-100 |
 | Backstage de Vorterix | Espejo del camarín | 22, 46 | x 18-78, y 22-56 |
+
+## Misión 4: los lugares que cambian
+
+En la misión 4 cambian casi todos los lugares del mapa. Bocetos con los personajes en `assets/escenas/*-mision-4-boceto.svg`.
+
+- **Vorterix con HOY TRIBUTO:** `public/assets/escenas/vereda-vorterix-mision-4.svg`. La marquesina dice HOY TRIBUTO, AGOTADO en la boletería y la fila del tributo en siluetas. Usa la misma farola. Los equipos de Abismal van aparte: `equipos-abismal.svg` (58x26, en x 176, y 86: ampli grande con cabezal, bombo de costado, ampli chico y estuche). Dónde va cada uno: el patovica en la puerta (x 128), El Peke en x 214, Nikola en x 236 y FAT en x 256, junto a ARTISTAS; la camioneta de Abismal a la izquierda de la calle.
+- **Perrier con el Punk Fest:** el fondo de siempre con `flyer-punk-fest.svg` (37x38) en el lugar del flyer de Exiliado (x 186, y 55): fotocopia rosa, HOY, PUNK en letras recortadas y FEST sobre una franja negra. Genérico, sin bandas. Jota en x 96, Nube en x 120 y Raulo en x 145; la camioneta de Nube estacionada.
+- **Esquina de El Bunker:** `alfombra-enrollada.svg` (28x9, en x 228, y 101), la alfombra roja gastada, al lado de la puerta de El Bunker. `cartel-parada.svg` (31x26, en x 44, y 72): el cartón de la caja con HOY / ABISMAL / EN MOLE en la letra del fibrón y cinta arriba, pegado en la parada; se dibuja con el decorado de la parada para que tape al jugador igual que ella.
+- **Vereda de Mole Club:** `public/assets/escenas/vereda-mole-club.svg`, de noche. Fachada de chapa dorada con MOLE en letras grandes y CLUB abajo, la puerta abierta con luz cálida, dos portones negros, una casa de ladrillo con tejas, un local azul genérico, una casa con reja y árboles. Sin la marca de cerveza de la foto. Farola aparte: `farola-mole.svg` (17x89, en x 218, y 28, base en y 116). El encargado en la puerta (x 164), El Peke en x 186.
+- **El show en Mole Club:** `public/assets/escenas/mole-club-show.svg`, escena corta sin control. Club chico y nuevo: paredes negras con la chapa dorada en penumbra, tarima baja de madera, bafles en pie, tachos de luz roja, violeta y ámbar, y la alfombra roja de El Bunker debajo de la batería. La banda en siluetas; El Peke lo dibuja el juego con `peke-salta` (x 162, pies en y 77). El público de espaldas en el medio y, a los costados, los personajes ya pintados en el fondo: Nube, Raulo, Nikola y Jota a la izquierda; FAT, El S, Yakaré y el jugador a la derecha. Flash con las mismas reglas que Vorterix (rosa `#FF8FC0`). Sin logos.
+
+## Objetos de la misión 4
+
+En `public/assets/objetos/`, de 16x16: `alfombra.svg` (la alfombra enrollada), `caja-galletitas.svg` (la caja azul del kiosco, vacía y abierta) y `cartel-abismal.svg` (caja + fibrón: el cartón escrito).
 
 ## Interfaz
 
