@@ -6,6 +6,7 @@ import { pausarAmbiente } from '../systems/ambiente';
 import { guardarSonido } from '../systems/preferencias';
 import { sinLigaduras } from '../systems/textos';
 import { crearBoton } from '../ui/Boton';
+import { ESCENA_PROLOGO } from '../data/misiones/prologo';
 
 const ANCHO_PANEL = 440;
 const RELLENO = 32;
@@ -74,8 +75,8 @@ export class Pausa extends Phaser.Scene {
         return;
       }
       reiniciarPartida();
-      // La partida arranca de nuevo con la misión 1, en la esquina de El Bunker.
-      this.salirA('EsquinaBunker');
+      // La partida arranca de nuevo en la Plaza Mitre, con Loquillo.
+      this.salirA(ESCENA_PROLOGO);
     }, 'oscuro');
 
     crearBoton(this, x0 + RELLENO, siguiente(), ancho, 'Ir al inicio', () => this.salirA('Inicio'), 'oscuro');

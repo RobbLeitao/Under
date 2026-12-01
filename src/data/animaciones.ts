@@ -58,4 +58,10 @@ export const ANIMACIONES: Animacion[] = [
   { clave: 'peke-salta', ancho: 26, alto: 53, cuadros: 4, fps: 6 },
   // El encargado de Mole Club no camina: al hablar asiente y abre las manos.
   { clave: 'encargado-mole-habla', ancho: 28, alto: 46, cuadros: 3, fps: 4 },
+  // Loquillo, el amigo de la plaza: al hablar cabecea y levanta el puño.
+  { clave: 'loquillo-camina', ancho: 26, alto: 51, cuadros: 4, fps: 7 },
+  { clave: 'loquillo-habla', ancho: 26, alto: 51, cuadros: 3, fps: 4 },
+  // Los skaters de fondo de la plaza: la escena elige el cuadro (data/plaza.ts), no se animan solos.
+  { clave: 'skater-a-anda', ancho: 12, alto: 21, cuadros: 4, fps: 4 },
+  { clave: 'skater-b-anda', ancho: 12, alto: 21, cuadros: 4, fps: 4 },
 ];

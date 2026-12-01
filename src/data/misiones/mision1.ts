@@ -112,6 +112,13 @@ export const MISION_1: Mision = {
   // Botón de pistas (docs/diseno.md, Pistas). Primero lo que tiene en la mano, después las charlas.
   pistas: [
     {
+      paso: 'en-la-plaza',
+      escenas: ['PlazaMitre'],
+      // Provisoria: el guion solo dice que Loquillo lo manda a la esquina de El Bunker.
+      suave: 'Loquillo dijo que vaya a la esquina de El Bunker.',
+      concreta: 'Andá a la esquina de El Bunker: caminá hacia la derecha.',
+    },
+    {
       paso: 'fuera-de-la-esquina',
       escenas: ['VeredaPerrier', 'VeredaVorterix'],
       // Provisoria: el guion no dice qué pasa si se va de la esquina antes de terminar la misión 1.

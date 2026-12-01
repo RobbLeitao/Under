@@ -76,6 +76,11 @@ export interface Mision {
   siguiente: string;
   /** Música de fondo de la entrada: un pedazo de un tema de data/temas.ts (en segundos). */
   musicaEntrada?: { tema: string; desde: number; duracion: number; volumen: number };
+  /**
+   * Es el prólogo (la charla con Loquillo): termina sin el panel de "¡Misión cumplida!" y no
+   * cuenta entre las misiones del mapa.
+   */
+  prologo?: boolean;
   /** El fragmento que suena en la escena del show (en segundos). */
   musicaShow?: { tema: string; desde: number; duracion: number; volumen: number };
 }

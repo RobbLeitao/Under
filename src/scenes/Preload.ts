@@ -30,6 +30,8 @@ const SPRITES: Record<string, { archivo: string; ancho: number; alto: number }> 
   // Misión 4: El Peke (Abismal) y el encargado de Mole Club.
   peke: { archivo: 'peke.svg', ancho: 20, alto: 43 },
   'encargado-mole': { archivo: 'encargado-mole.svg', ancho: 22, alto: 44 },
+  // Loquillo, el amigo de la plaza.
+  loquillo: { archivo: 'loquillo.svg', ancho: 20, alto: 49 },
 };
 
 /** Partes de las escenas en SVG que van aparte del fondo (decorados y objetos), con su tamaño en unidades. */
@@ -56,6 +58,8 @@ const PIEZAS: Record<string, { archivo: string; ancho: number; alto: number }> =
   'alfombra-enrollada': { archivo: 'alfombra-enrollada.svg', ancho: 28, alto: 9 },
   'cartel-parada': { archivo: 'cartel-parada.svg', ancho: 31, alto: 26 },
   'farola-mole': { archivo: 'farola-mole.svg', ancho: 17, alto: 89 },
+  // El cerco de madera del skatepark de la Plaza Mitre: tapa a los skaters.
+  'cerco-skate': { archivo: 'cerco-skate.svg', ancho: 132, alto: 12 },
 };
 
 /** Fondos de 1280x560 (el SVG ya mide eso). */
@@ -74,6 +78,8 @@ const FONDOS: Record<string, string> = {
   'fondo-vereda-vorterix-mision-4': 'vereda-vorterix-mision-4.svg',
   'fondo-vereda-mole-club': 'vereda-mole-club.svg',
   'fondo-mole-club-show': 'mole-club-show.svg',
+  // El arranque.
+  'fondo-plaza-mitre': 'plaza-mitre.svg',
 };
 
 /** Íconos de la interfaz en pixel art, con su tamaño en unidades (se rasterizan a x4). */

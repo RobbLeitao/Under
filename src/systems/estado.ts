@@ -1,6 +1,7 @@
 import { borrar, escribirJSON, leerJSON } from './guardado';
 import { inventario } from './inventario';
 import type { Condicion } from '../data/misiones/tipos';
+import { ESCENA_PROLOGO, MARCA_PROLOGO } from '../data/misiones/prologo';
 
 /** Progreso de la partida, guardado en el dispositivo. */
 interface Guardado {
@@ -49,6 +50,13 @@ export function iniciarEstado() {
     escena = datos.escena ?? null;
     for (const [clave, nombre] of Object.entries(datos.firmas ?? {})) firmas.set(clave, nombre);
     (datos.visitados ?? []).forEach((v) => visitados.add(v));
+    // Una partida de antes de la Plaza Mitre, con avance en la misión 1 o más (o que quedó en
+    // otro lugar): el prólogo cuenta como cumplido y la salida de la plaza queda abierta.
+    const avance = datos.marcas.some((m) => m !== MARCA_NOVEDADES && !m.startsWith('prologo'));
+    if (!marcas.has(MARCA_PROLOGO) && (avance || (escena && escena !== ESCENA_PROLOGO))) {
+      marcas.add(MARCA_PROLOGO);
+      guardar();
+    }
   }
   inventario.on('cambio', guardar);
 }
