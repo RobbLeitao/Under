@@ -1061,6 +1061,10 @@ export const PLAZA_MITRE: DatosEscena = {
   anclas: {},
   salidas: { derecha: 'EsquinaBunker' },
   salidasCerradas: { derecha: { si: { sin: [MARCA_PROLOGO] }, respuesta: 'Primero hablo con Loquillo.' } },
+  // Con todas las misiones cumplidas (la 4 es la última), Loquillo lo dice y el jugador festeja.
+  reglas: [
+    { punto: 'loquillo', accion: 'hablar', si: { con: ['mision4-completa'] }, respuesta: { dialogo: 'loquillo-final' }, secuencia: 'festejo' },
+  ],
 };
 
 /** Todas las escenas de juego (el mapa las usa para saber a qué lugares se llega caminando). */

@@ -12,6 +12,14 @@ import { EscenaJuego } from './EscenaJuego';
 const PROFUNDIDAD_SKATERS = 0.8;
 
 /**
+ * El festejo del jugador cuando Loquillo ve que cumplió todas las misiones. Usa la hoja
+ * `jugador-festeja` cuando exista; mientras tanto, `jugador-habla` (placeholder: falta el arte).
+ */
+const ANIM_FESTEJO = 'jugador-festeja';
+const ANIM_FESTEJO_PROVISORIA = 'jugador-habla';
+const MS_FESTEJO = 2000;
+
+/**
  * La Plaza Mitre: el arranque del juego (docs/diseno.md). El jugador habla con Loquillo, que lo
  * manda a la esquina de El Bunker. En el skatepark andan dos skaters de fondo, que no se tocan.
  */
@@ -37,6 +45,23 @@ export class PlazaMitre extends EscenaJuego {
   update(tiempo: number, delta: number) {
     super.update(tiempo, delta);
     if (!this.quietos) this.moverSkaters(tiempo);
+  }
+
+  protected async secuencia(nombre: string) {
+    if (nombre === 'festejo') await this.automatico(this.festejar());
+  }
+
+  /** El jugador festeja un rato y vuelve a quedarse quieto. */
+  private festejar(): Promise<void> {
+    const animacion = this.anims.exists(ANIM_FESTEJO) ? ANIM_FESTEJO : ANIM_FESTEJO_PROVISORIA;
+    this.jugador.play(animacion);
+    return new Promise((resolver) =>
+      this.time.delayedCall(MS_FESTEJO, () => {
+        this.jugador.stop();
+        this.jugador.setTexture('jugador');
+        resolver();
+      }),
+    );
   }
 
   private moverSkaters(tiempo: number) {

@@ -78,6 +78,10 @@ export const DIALOGOS = {
       { quien: 'loquillo', texto: 'Y después me contás, gil.' },
     ],
   },
+  // Con todas las misiones cumplidas; después, el jugador festeja (secuencia "festejo" de PlazaMitre).
+  'loquillo-final': {
+    lineas: [{ quien: 'loquillo', texto: '¿Viste la cantidad de bandas que hay?' }],
+  },
   // Si se le vuelve a hablar: repite el final de la charla (el guion no tiene otra cosa).
   'loquillo-recordatorio': {
     lineas: [
