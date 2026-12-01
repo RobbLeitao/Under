@@ -110,7 +110,7 @@ Una app del Phone para viajar rápido entre los lugares. Surgió porque ir camin
 
 - **Cómo se ve:** se abre a pantalla completa. En el medio, Mar del Plata de noche en pixel art, con los lugares en los bordes y su nombre en una etiqueta: El Bunker, Vinoteca Perrier, Vorterix, Mole Club y la Plaza Mitre. Hay calles, árboles, la costanera, la playa y el mar abajo. En el centro hay un recuadro: sin lugar elegido, muestra el logo de UNDER y "Tocá un lugar del mapa".
 - **La ficha de un lugar:** al tocar un lugar, se marca en dorado y el recuadro muestra su ficha: el nombre, la foto del lugar (la vereda vacía, sin personajes ni cosas de la misión), una línea que dice qué es y el botón IR. Muestra el lugar, no una escena: no dice quién está ni qué pasa hoy.
-- **Adónde se puede ir:** a los mismos lugares a los que se llega caminando. Lo que está cerrado caminando, como Mole Club antes del OK de Nikola, se ve oscuro y con candado, y en vez de IR dice "Cerrado". La Plaza Mitre tiene candado hasta que exista. El lugar donde estás tiene la etiqueta en rojo, con "ESTÁS ACÁ".
+- **Adónde se puede ir:** a los mismos lugares a los que se llega caminando. Lo que está cerrado caminando, como Mole Club antes del OK de Nikola, se ve oscuro y con candado, y en vez de IR dice "Cerrado". La Plaza Mitre está abierta desde que existe la escena (antes tenía candado). El lugar donde estás tiene la etiqueta en rojo, con "ESTÁS ACÁ".
 - **A los costados:** a la izquierda, VOS: el nombre del jugador y cuántas misiones, figuritas, temas y lugares tiene. A la derecha, la misión en curso, el botón de Pista y Cerrar mapa.
 - **Tránsito:** el colectivo, la camioneta de Nube y un auto rojo se mueven por la calle de arriba y por la costanera. Más adelante se suman otros. Si el dispositivo pide reducir el movimiento, se quedan quietos.
 - **Cuándo no se abre:** durante un show, un diálogo o una escena automática.
@@ -217,6 +217,45 @@ Como el público incluye menores, la medición es anónima: los eventos no se as
 - **Permisos de personas y lugares:** cada músico y venue tiene que aceptar aparecer, idealmente por escrito.
 - **La hipótesis puede no cumplirse:** si la gente juega pero no escucha ni va a shows, la distribución o el formato pueden cambiar.
 - **Sustentabilidad:** a definir. Opciones: publicidad, compras dentro del juego o venta de espacios en el juego a comercios y venues.
+
+## Plaza Mitre: el arranque (guion)
+
+La primera escena del juego, después de poner el nombre. Es corta y funciona como tutorial: se aprende a mirar, hablar y caminar. Ahí el jugador charla con **Loquillo**, que lo manda a la esquina de El Bunker, donde arranca la misión 1. Diseño en el canvas: "Plaza Mitre: el arranque, con Loquillo" y "Loquillo, el amigo de la plaza".
+
+**Loquillo** (personaje inventado): punk de unos 20 años y amigo del jugador. Habla algo vulgar, pero apto para todo público ("boludo", "chabón", "gil", "ni en pedo"). Tiene cresta azul eléctrico, costados rapados, aros, campera de cuero con tachas y un parche, remera clara rota, jean negro roto y borcegos. Color de texto: azul `#6A9CFF`.
+
+### La escena
+
+La Plaza Mitre al anochecer, basada en fotos de la plaza real. De izquierda a derecha están el cartel verde PLAZA MITRE, la calesita entre los árboles, el monumento a Mitre (bronce verdoso con sombrero, sobre la base blanca escalonada con la placa), faroles de globo, un banco y el skatepark, con rampa curva, cajón con baranda, muro, grafitis y el cerco de madera. Atrás hay edificios blancos altos. Un sendero de baldosas cruza la escena y es por donde se camina. En el skatepark hay dos skaters de fondo, animados: uno anda, salta y sube la rampa; el otro hace grind en la baranda.
+
+### Paso a paso
+
+1. **Arranque.** Después de poner el nombre, el juego empieza en la plaza, con el jugador y Loquillo en el sendero.
+2. **Hablar con Loquillo.** La charla de abajo. Al terminar se habilita la salida por el borde derecho.
+3. **Ir a la esquina de El Bunker** caminando por la derecha. Ahí arranca la misión 1. Si el jugador intenta salir antes de hablar con Loquillo, dice "Primero hablo con Loquillo".
+4. Desde la esquina se vuelve a la plaza por el borde izquierdo. En el mapa, la Plaza Mitre queda abierta.
+
+### Diálogos
+
+- **Loquillo:** "¡Eh, {jugador}! ¿Qué onda, boludo? ¿Qué andás escuchando?"
+- **Jugador:** "Lo de siempre, bandas de afuera. Acá no hay nada."
+- **Loquillo:** "¿¡Qué!? ¿Que en Mar del Plata no hay bandas? Ni en pedo, chabón."
+- **Loquillo:** "Hay una banda de bandas. Lo que pasa es que vos no salís de tu cueva."
+- **Jugador:** "¿Y dónde están, a ver?"
+- **Loquillo:** "Andá a la esquina de El Bunker, por Independencia. Ahí ensayan todo el tiempo. Seguro te cruzás a alguno."
+- **Loquillo:** "Y después me contás, gil."
+
+**Mirar:**
+
+- El cartel: "Plaza Mitre. Acá arranca todo."
+- El monumento: "Mitre, con sombrero y todo."
+- El skatepark: "Rampas, grafitis y unos pibes que se la bancan."
+- La calesita: "La calesita. Ya estoy grande para la sortija… ¿o no?"
+- Loquillo: "Loquillo. Punk de ley, cresta azul y cero filtro."
+
+**Pistas:** primero la suave, "Loquillo te está esperando."; después la concreta, "Hablá con Loquillo, el de la cresta azul."
+
+**Después, como NPC** (borrador, para esa feature): Loquillo se queda en la plaza y comenta cada misión cumplida. Por ejemplo: "¿Viste, boludo? Te dije que había bandas." y "Me contaron que salvaste el show de Exiliado. ¡Sos un capo!"
 
 ## Misión 1: "El pasamontañas perdido" (guion)
 
