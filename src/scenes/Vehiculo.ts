@@ -24,11 +24,14 @@ export class Vehiculo {
   private ruedas?: Phaser.Time.TimerEvent;
   private cuadro = 0;
   private texturasActuales: readonly [string, string];
+  /** Los cuadros de esta pasada (los de la forma, o pintados de otro color). */
+  private texturas: FormaVehiculo['texturas'];
 
   constructor(
     protected readonly escena: Phaser.Scene,
     protected readonly forma: FormaVehiculo,
   ) {
+    this.texturas = forma.texturas;
     this.texturasActuales = forma.texturas.izquierda;
     this.sprite = escena.add
       .image(0, forma.yRuedas * ESCALA, this.texturasActuales[0])
@@ -55,8 +58,8 @@ export class Vehiculo {
   andar(desde: number, hasta: number, ease = 'Linear', ms = this.duracion(desde, hasta)): Promise<void> {
     const s = this.sprite;
     const derecha = hasta > desde;
-    const propias = derecha ? this.forma.texturas.derecha : undefined;
-    this.texturasActuales = propias ?? this.forma.texturas.izquierda;
+    const propias = derecha ? this.texturas.derecha : undefined;
+    this.texturasActuales = propias ?? this.texturas.izquierda;
     s.setVisible(true)
       .setFlipX(derecha && !propias)
       .setTexture(this.texturasActuales[this.cuadro])
@@ -84,6 +87,11 @@ export class Vehiculo {
         },
       }),
     );
+  }
+
+  /** Cambia los cuadros para las próximas pasadas (otro color de carrocería). */
+  pintar(texturas: FormaVehiculo['texturas']) {
+    this.texturas = texturas;
   }
 
   /** Se queda quieto, con las ruedas sin girar (el 523 en la parada). */

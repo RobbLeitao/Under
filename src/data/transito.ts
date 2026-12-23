@@ -26,7 +26,20 @@ export interface DatosVehiculo {
   escenas?: readonly string[];
   /** Frena en una parada: en esa escena, yendo hacia ese lado, con la x de la imagen en `x`. */
   parada?: { escena: string; hacia: 'izquierda' | 'derecha'; x: number; msEspera: number; msFrenar: number };
+  /**
+   * Colores de la carrocería (o de la caja de la bici): cada pasada elige uno al azar, distinto
+   * del de la pasada anterior de ese vehículo. `original` son los tres tonos que tiene el SVG
+   * (base, sombra y luz); cada variante los reemplaza, y la primera es la del SVG.
+   */
+  colores?: { original: Tonos; variantes: readonly Tonos[] };
 }
+
+/** Base, sombra y luz de un color, en hex. */
+export type Tonos = readonly [string, string, string];
+
+const ROJO: Tonos = ['#c8382e', '#8a2420', '#e85a48'];
+const AZUL_GASTADO: Tonos = ['#4a6a9a', '#34507a', '#6a8aba'];
+const VERDE_AGUA: Tonos = ['#2a8a7a', '#1e6a5e', '#4ab0a0'];
 
 export const VEHICULOS: readonly DatosVehiculo[] = [
   {
@@ -38,6 +51,17 @@ export const VEHICULOS: readonly DatosVehiculo[] = [
     msCuadro: 130,
     peso: 3,
     suena: true,
+    colores: {
+      original: ROJO,
+      variantes: [
+        ROJO,
+        ['#3a5ea8', '#263f78', '#5a80c8'], // azul
+        ['#3a8a4a', '#26603a', '#5aac64'], // verde
+        ['#e0b030', '#a87a1c', '#f4cc5a'], // amarillo
+        ['#a8acb4', '#74787f', '#c8ccd4'], // gris plata
+        ['#3a3644', '#24202c', '#5a5466'], // negro
+      ],
+    },
   },
   {
     clave: 'colectivo-523',
@@ -65,6 +89,17 @@ export const VEHICULOS: readonly DatosVehiculo[] = [
     msCuadro: 130,
     peso: 2,
     suena: true,
+    // Colores gastados, como el azul del SVG.
+    colores: {
+      original: AZUL_GASTADO,
+      variantes: [
+        AZUL_GASTADO,
+        ['#9a4a42', '#74342e', '#b86a60'], // rojo gastado
+        ['#5a7a4a', '#425c36', '#7a9a68'], // verde gastado
+        ['#c8c0b0', '#9a9284', '#e0d8c8'], // blanco sucio
+        ['#a07a3a', '#7a5a28', '#c09a58'], // ocre
+      ],
+    },
   },
   {
     clave: 'bici-reparto',
@@ -75,6 +110,8 @@ export const VEHICULOS: readonly DatosVehiculo[] = [
     msCuadro: 220,
     peso: 2,
     suena: false,
+    // La caja térmica: verde agua o roja (y como no repite, se turnan).
+    colores: { original: VERDE_AGUA, variantes: [VERDE_AGUA, ROJO] },
   },
   {
     // Darío Athernum en su chopper: cameo, más o menos una de cada diez pasadas.

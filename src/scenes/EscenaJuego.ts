@@ -15,6 +15,7 @@ import { aplicarEfectos, buscarCombinacion, buscarRegla, misionQueTermina, textu
 import { inventario } from '../systems/inventario';
 import { cortarFragmento, estaSonando, hayFragmento, tocarFragmento } from '../systems/musica';
 import { clic } from '../systems/clic';
+import { elegirColor, texturaPintada } from '../systems/colores';
 import { detenerAmbiente, iniciarAmbiente, pasaUnAuto } from '../systems/ambiente';
 import { BarraAcciones } from '../ui/BarraAcciones';
 import { reproducirDialogo } from '../ui/Vineta';
@@ -425,6 +426,15 @@ export abstract class EscenaJuego extends Phaser.Scene {
       if (!vehiculo) {
         vehiculo = new Vehiculo(this, { ...datos, yRuedas: TRANSITO.yRuedas });
         vehiculos.set(datos.clave, vehiculo);
+      }
+      // Un color al azar, distinto del de su pasada anterior (data/transito.ts).
+      const c = datos.colores;
+      if (c) {
+        const tonos = c.variantes[elegirColor(datos.clave, c.variantes.length)];
+        const pintar = (cuadros: readonly [string, string]) =>
+          cuadros.map((t) => texturaPintada(this, t, c.original, tonos)) as unknown as readonly [string, string];
+        const t = datos.texturas;
+        vehiculo.pintar({ izquierda: pintar(t.izquierda), derecha: t.derecha && pintar(t.derecha) });
       }
       await this.pasarVehiculo(datos, vehiculo);
       this.liberarCalle();
