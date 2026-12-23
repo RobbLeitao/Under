@@ -95,6 +95,17 @@ interface Paseante {
   x: number;
   quietoHasta: number;
   proximaParada: number;
+  /**
+   * Cambió el avance y el personaje que corresponde ya no pasea (Raulo, al terminar la misión 2):
+   * vuelve a su lugar en cuanto la escena queda libre y deja de pasear.
+   */
+  fin: boolean;
+}
+
+/** Un gesto en curso (la hoja -habla una vez): hasta cuándo dura y sobre qué textura base. */
+interface GestoEnCurso {
+  hasta: number;
+  base: string;
 }
 
 export const entre = ([min, max]: readonly number[]) => min + Math.random() * (max - min);
@@ -177,6 +188,18 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private gente: Gente | null = null;
   /** El que cruza y el jugador tocó: las acciones de la barra van para él (no se camina hacia él). */
   private peatonElegido: Peaton | null = null;
+  /** Con Menos movimiento, los personajes en plena misión se quedan quietos y sin gestos. */
+  private sinMovimiento = false;
+  /** Los gestos en curso, por personaje. */
+  private gestos = new Map<string, GestoEnCurso>();
+  /** Cuándo hace su próximo gesto cada personaje con `gesto`. */
+  private proximoGesto = new Map<string, number>();
+  /**
+   * Personajes que una escena automática tiene en su lugar (`aSuLugar`): no caminan ni
+   * gesticulan hasta que los suelta. Se cuenta: si dos escenas lo retienen a la vez (la visita
+   * de Nube y el depósito), sigue retenido hasta que lo suelten las dos.
+   */
+  private retenidos = new Map<string, number>();
 
   protected constructor(
     protected readonly datos: DatosEscena,
@@ -212,6 +235,9 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.enLaCalle = null;
     this.gente = null;
     this.peatonElegido = null;
+    this.gestos = new Map();
+    this.proximoGesto = new Map();
+    this.retenidos = new Map();
   }
 
   create() {
@@ -220,6 +246,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.personajes = elegirVariantes(this.datos.personajes, (p) => cumple(p.si));
     this.puntos = elegirVariantes(this.datos.puntos, (p) => cumple(p.si));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.apagada = true));
+    this.sinMovimiento = menosMovimiento();
     this.fondo = this.add.image(0, 0, this.texturaFondo()).setOrigin(0);
 
     for (const c of this.datos.carteles) {
@@ -248,13 +275,17 @@ export abstract class EscenaJuego extends Phaser.Scene {
       }
       if (p.paseo) {
         const ahora = this.time.now;
+        const pausa = p.paseo.pausa;
         this.paseantes.push({
           sprite,
           datos: p,
           sentido: Math.random() < 0.5 ? 1 : -1,
           x: sprite.x,
-          quietoHasta: 0,
-          proximaParada: ahora + entre(MS_PASEO_CAMINA),
+          // En plena misión arranca quieto en su lugar y solo se frena en las puntas. Con el
+          // reloj del juego, que es el que recibe update().
+          quietoHasta: pausa ? this.game.loop.time + entre(pausa) : 0,
+          proximaParada: pausa ? Infinity : ahora + entre(MS_PASEO_CAMINA),
+          fin: false,
         });
       }
     }
@@ -819,8 +850,126 @@ export abstract class EscenaJuego extends Phaser.Scene {
       const borde = (this.avisoBorde === 'izquierda' ? z.xMin : z.xMax) * ESCALA;
       if (Math.abs(this.pies.x - borde) > MARGEN_SALIDA * ESCALA) this.avisoBorde = null;
     }
-    for (const paseante of this.paseantes) this.pasear(paseante, tiempo, delta);
+    for (const paseante of [...this.paseantes]) this.pasear(paseante, tiempo, delta);
     for (const p of this.personajes) if (p.visita) this.seguirVisita(p);
+    this.animarGestos(tiempo);
+  }
+
+  /** El jugador tiene elegido a ese personaje o charla con él: se frena y lo mira. */
+  private atento(clave: string) {
+    const punto = this.personajes.find((p) => p.clave === clave)?.punto ?? clave;
+    return this.seleccionado?.clave === punto || this.enCharla.has(clave as ClaveHablante);
+  }
+
+  /**
+   * Los que tienen `gesto` (data/escenas.ts) hacen cada tanto su hoja -habla una vez, sin sonido.
+   * Solo con la escena libre, quietos y a la vista; si el jugador los elige o charla con ellos,
+   * el gesto se corta. Con Menos movimiento, nada.
+   */
+  private animarGestos(tiempo: number) {
+    for (const [clave, gesto] of this.gestos) {
+      const terminado = tiempo >= gesto.hasta || !this.sprite(clave)?.anims.isPlaying;
+      if (terminado || this.atento(clave) || this.retenidos.has(clave)) this.cortarGesto(clave);
+    }
+    for (const p of this.personajes) {
+      if (!p.gesto) continue;
+      const sprite = this.sprite(p.clave);
+      const proximo = this.proximoGesto.get(p.clave);
+      const esperar = () => this.proximoGesto.set(p.clave, tiempo + entre(p.gesto!));
+      if (!sprite || this.sinMovimiento || this.retenidos.has(p.clave) || this.atento(p.clave) || !sprite.visible || !this.presente(p)) {
+        this.cortarGesto(p.clave);
+        esperar();
+        continue;
+      }
+      if (proximo === undefined) esperar();
+      else if (tiempo >= proximo) {
+        esperar();
+        if (this.libre() && !sprite.anims.isPlaying) this.hacerGesto(p, tiempo);
+      }
+    }
+  }
+
+  /** El personaje hace su hoja -habla una vez y después vuelve al cuadro quieto (sin balbuceo). */
+  private hacerGesto(p: Personaje, tiempo: number) {
+    const sprite = this.sprite(p.clave);
+    const base = this.texturaPersonaje(p);
+    const animacion = this.anims.get(`${base}-habla`);
+    if (!sprite || !animacion || this.sinMovimiento) return;
+    sprite.play({ key: animacion.key, repeat: 0 });
+    this.gestos.set(p.clave, { hasta: tiempo + (animacion.frames.length / animacion.frameRate) * 1000, base });
+  }
+
+  /**
+   * Corta un gesto en curso y deja el cuadro quieto. Si el personaje ya está en un diálogo, el
+   * diálogo maneja su animación: no se le toca.
+   */
+  private cortarGesto(clave: string) {
+    const gesto = this.gestos.get(clave);
+    if (!gesto) return;
+    this.gestos.delete(clave);
+    const sprite = this.sprite(clave);
+    if (!sprite || this.enCharla.has(clave as ClaveHablante)) return;
+    if (sprite.texture.key === `${gesto.base}-habla`) {
+      sprite.stop();
+      sprite.setTexture(gesto.base);
+    }
+  }
+
+  /**
+   * Antes de una escena automática que lo usa (la entrada de Nikola, Raulo que va al depósito,
+   * la salida a Mole Club): el personaje deja de pasear y de gesticular y, si no está en su x de
+   * siempre, vuelve caminando. Queda ahí hasta `soltar`.
+   */
+  protected async aSuLugar(clave: string): Promise<void> {
+    this.retenidos.set(clave, (this.retenidos.get(clave) ?? 0) + 1);
+    this.cortarGesto(clave);
+    const p = this.paseantes.find((q) => q.datos.clave === clave);
+    if (!p) return;
+    const datos = this.personajes.find((q) => q.clave === clave) ?? p.datos;
+    const base = this.texturaPersonaje(datos);
+    if (Math.abs(p.sprite.x - datos.x * ESCALA) < ESCALA) {
+      // Ya está en su lugar: si venía caminando, se le saca el paso.
+      if (p.sprite.anims.isPlaying && p.sprite.anims.currentAnim?.key === `${base}-camina`) {
+        p.sprite.stop();
+        p.sprite.setTexture(base);
+      }
+      return;
+    }
+    await this.caminarPersonaje(p.sprite, base, datos.x, p.sprite.y / ESCALA);
+    p.x = p.sprite.x;
+  }
+
+  /** Termina lo de `aSuLugar`: vuelve a pasear (después de una pausa) y a gesticular. */
+  protected soltar(clave: string) {
+    const quedan = (this.retenidos.get(clave) ?? 0) - 1;
+    if (quedan > 0) {
+      this.retenidos.set(clave, quedan);
+      return;
+    }
+    this.retenidos.delete(clave);
+    const p = this.paseantes.find((q) => q.datos.clave === clave);
+    if (!p) return;
+    p.x = p.sprite.x;
+    const pausa = p.datos.paseo?.pausa;
+    if (pausa) p.quietoHasta = this.game.loop.time + entre(pausa);
+  }
+
+  /** Se frena en una punta del tramo (en plena misión) y, si le toca, hace su gesto. */
+  private pausar(p: Paseante, tiempo: number) {
+    const paseo = p.datos.paseo;
+    if (!paseo?.pausa) return;
+    p.quietoHasta = tiempo + entre(paseo.pausa);
+    const base = this.texturaPersonaje(p.datos);
+    p.sprite.stop();
+    p.sprite.setTexture(base);
+    if (paseo.gestoEnPausa && this.libre()) this.hacerGesto(p.datos, tiempo);
+  }
+
+  /** La zona tocable del paseante lo acompaña siempre, quieto o caminando. */
+  private seguirPaseante(p: Paseante) {
+    const zona = this.zonas.get(p.datos.clave);
+    const punto = this.puntos.find((q) => q.clave === p.datos.clave);
+    if (zona && punto) zona.x = p.sprite.x + (punto.zona.x - p.datos.x) * ESCALA;
   }
 
   /** La zona tocable de un personaje de visita lo acompaña adonde vaya. */
@@ -840,10 +989,30 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private pasear(p: Paseante, tiempo: number, delta: number) {
     const paseo = p.datos.paseo;
     if (!paseo) return;
+    const clave = p.datos.clave;
+    // Una escena automática lo tiene en su lugar (y lo mueve ella).
+    if (this.retenidos.has(clave)) return this.seguirPaseante(p);
+    // Ya no le toca pasear: vuelve a su lugar en cuanto se pueda y queda quieto.
+    if (p.fin) {
+      // Mientras espera, quieto (sin el paso puesto).
+      if (p.sprite.anims.isPlaying && p.sprite.anims.currentAnim?.key.endsWith('-camina')) {
+        p.sprite.stop();
+        p.sprite.setTexture(this.texturaPersonaje(p.datos));
+      }
+      if (this.libre() && !this.atento(clave)) {
+        void this.aSuLugar(clave).then(() => {
+          this.paseantes = this.paseantes.filter((q) => q !== p);
+          this.soltar(clave);
+        });
+      }
+      return this.seguirPaseante(p);
+    }
+    // En plena misión, con Menos movimiento, se queda en su lugar.
+    if (paseo.pausa && this.sinMovimiento) return this.seguirPaseante(p);
     const base = this.texturaPersonaje(p.datos);
     const camina = `${base}-camina`;
-    const atento = this.seleccionado?.clave === p.datos.clave || this.enCharla.has(p.datos.clave as ClaveHablante);
-    if (!atento && tiempo >= p.proximaParada) {
+    const atento = this.atento(clave);
+    if (!paseo.pausa && !atento && tiempo >= p.proximaParada) {
       p.quietoHasta = tiempo + entre(MS_PASEO_QUIETO);
       p.proximaParada = p.quietoHasta + entre(MS_PASEO_CAMINA);
     }
@@ -858,10 +1027,12 @@ export abstract class EscenaJuego extends Phaser.Scene {
       p.sprite.play(camina, true);
       p.sprite.setFlipX(p.sentido === -1);
       const siguiente = p.x + p.sentido * paseo.velocidad * ESCALA * (delta / 1000);
-      // No atraviesa al jugador ni a otro que pasea (el perro y Nikola): si lo va a chocar, se da vuelta.
-      const choca = (x: number) => this.chocaConJugador(p, x) || this.chocaConPaseante(p, x);
+      // No atraviesa al jugador ni a nadie con cuerpo (el perro, Nikola, el encargado): si lo va
+      // a chocar, se da vuelta (en plena misión, con una pausa, como en las puntas).
+      const choca = (x: number) => this.chocaConJugador(p, x) || this.chocaConOtro(p, x);
+      let vuelta = false;
       if (choca(siguiente) && !choca(p.x)) {
-        p.sentido = p.sentido === 1 ? -1 : 1;
+        vuelta = true;
       } else {
         p.x = siguiente;
       }
@@ -869,16 +1040,16 @@ export abstract class EscenaJuego extends Phaser.Scene {
       const max = paseo.xMax * ESCALA;
       if (p.x <= min || p.x >= max) {
         p.x = Phaser.Math.Clamp(p.x, min, max);
+        vuelta = true;
+      }
+      if (vuelta) {
         p.sentido = p.sentido === 1 ? -1 : 1;
+        this.pausar(p, tiempo);
       }
       p.sprite.setFlipX(p.sentido === -1);
     }
     p.sprite.x = Math.round(p.x / ESCALA) * ESCALA;
-
-    // La zona tocable acompaña al paseante siempre, quieto o caminando.
-    const zona = this.zonas.get(p.datos.clave);
-    const punto = this.puntos.find((q) => q.clave === p.datos.clave);
-    if (zona && punto) zona.x = p.sprite.x + (punto.zona.x - p.datos.x) * ESCALA;
+    this.seguirPaseante(p);
   }
 
   /**
@@ -989,16 +1160,18 @@ export abstract class EscenaJuego extends Phaser.Scene {
     );
   }
 
-  /** El paseante, en la posición x (píxeles), chocaría con otro que pasea. */
-  private chocaConPaseante(p: Paseante, x: number) {
+  /** El paseante, en la posición x (píxeles), chocaría con otro personaje con cuerpo (pasee o no). */
+  private chocaConOtro(p: Paseante, x: number) {
     const cuerpo = p.datos.cuerpo;
     if (!cuerpo) return false;
-    return this.paseantes.some((o) => {
-      const otro = o.datos.cuerpo;
-      if (o === p || !otro || !o.sprite.visible) return false;
+    return this.personajes.some((o) => {
+      const otro = o.cuerpo;
+      const sprite = this.sprite(o.clave);
+      if (o.clave === p.datos.clave || !otro || !sprite?.visible) return false;
+      const ox = this.paseantes.find((q) => q.datos.clave === o.clave)?.x ?? sprite.x;
       return (
-        Math.abs(x - o.x) < (cuerpo.mitadAncho + otro.mitadAncho) * ESCALA &&
-        Math.abs(p.sprite.y - o.sprite.y) < (cuerpo.mitadFondo + otro.mitadFondo) * ESCALA
+        Math.abs(x - ox) < (cuerpo.mitadAncho + otro.mitadAncho) * ESCALA &&
+        Math.abs(p.sprite.y - sprite.y) < (cuerpo.mitadFondo + otro.mitadFondo) * ESCALA
       );
     });
   }
@@ -1568,6 +1741,12 @@ export abstract class EscenaJuego extends Phaser.Scene {
       this.personajes,
       this.datos.personajes,
       (p) => {
+        // El que paseaba en plena misión vuelve caminando a su lugar (no salta).
+        const paseante = this.paseantes.find((q) => q.datos.clave === p.clave);
+        if (paseante) {
+          paseante.fin = true;
+          return;
+        }
         const sprite = this.sprite(p.clave);
         if (sprite && !sprite.anims.isPlaying) sprite.setPosition(p.x * ESCALA, p.y * ESCALA).setDepth(p.y * ESCALA);
       },

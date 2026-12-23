@@ -31,7 +31,28 @@ export interface Personaje {
    * el avance pide a este paseante en lugar del que estaba, el de antes se queda hasta que el
    * jugador se va (Nikola sigue con el pasamontañas puesto después de la misión 1).
    */
-  paseo?: { xMin: number; xMax: number; velocidad: number };
+  paseo?: {
+    xMin: number;
+    xMax: number;
+    velocidad: number;
+    /**
+     * En plena misión (docs/diseno.md, "Los personajes en plena misión"): en cada punta del
+     * tramo (o al toparse con alguien) se frena entre estos ms, al azar, en vez de las paradas
+     * al azar de los NPC. Al entrar a la escena arranca quieto en su x de siempre. Con Menos
+     * movimiento no camina. Antes de una escena automática que lo usa, vuelve a su x.
+     */
+    pausa?: readonly [number, number];
+    /** En cada pausa hace su gesto (la hoja <textura>-habla una vez, sin sonido): FAT en el backstage. */
+    gestoEnPausa?: boolean;
+  };
+  /**
+   * El que no se mueve de su lugar, en plena misión: cada tanto (al azar entre estos ms) hace su
+   * hoja <textura>-habla una vez, sin balbuceo ni sonido, y vuelve al cuadro quieto. Se corta si
+   * el jugador lo elige o charla con él; con Menos movimiento, no lo hace.
+   */
+  gesto?: readonly [number, number];
+  /** El punto con el que se lo toca, si no es su clave (el kiosquero, con el kiosco). */
+  punto?: string;
   /**
    * Lo que ocupa en el piso, en unidades: la mitad de su ancho y cuánto se extiende hacia atrás
    * y hacia adelante de sus pies. El jugador no lo puede atravesar: lo rodea por atrás.
@@ -181,6 +202,16 @@ export interface DatosEscena {
   musicaFondo?: { tema: string; desde: number; volumen: number };
 }
 
+/**
+ * Los personajes en plena misión (docs/diseno.md): las pausas en las puntas de su tramo y cada
+ * cuánto hace su gesto el que no se mueve, en ms, al azar entre los dos.
+ */
+const PAUSA_EN_MISION = [2000, 4000] as const;
+const GESTO_EN_MISION = [6000, 12000] as const;
+/** Velocidad de los que van y vienen en plena misión (FAT, un poco más rápido), en unidades por segundo. */
+const PASO_EN_MISION = 6;
+const PASO_FAT = 7;
+
 /** La alfombra de El Bunker está en la esquina desde que Nikola avisa hasta que el jugador la agarra. */
 const ALFOMBRA_EN_LA_ESQUINA: Condicion = { con: ['nikola-aviso-alfombra'], sin: ['agarro-alfombra'] };
 
@@ -206,9 +237,17 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
       paseo: { xMin: 62, xMax: 150, velocidad: 9 },
       cuerpo: { mitadAncho: 11, mitadFondo: 3 },
     },
-    // Misión 1: Nikola, quieto, buscando el pasamontañas. Al terminarla se lo pone y se queda así
-    // hasta que el jugador se va de la esquina.
-    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: { sin: ['mision1-completa'] } },
+    // Misión 1: Nikola va y viene buscando el pasamontañas, entre el kiosco y la puerta de El
+    // Bunker. Al terminarla se lo pone y sigue así hasta que el jugador se va de la esquina.
+    {
+      clave: 'nikola',
+      textura: 'nikola',
+      x: 198,
+      y: 116,
+      paseo: { xMin: 182, xMax: 222, velocidad: PASO_EN_MISION, pausa: PAUSA_EN_MISION },
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+      si: { sin: ['mision1-completa'] },
+    },
     // Después de la misión 1, de NPC: camina entre la parada y la puerta de El Bunker con el
     // pasamontañas en la mano, sin meterse en el tramo del perro. Está mientras ninguna misión lo
     // necesita en otro lado: no en la fila de Vorterix (misión 3) ni en la misión 4 (Vorterix y
@@ -230,6 +269,16 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
     ),
     // El kiosquero: una silueta detrás del mostrador del kiosco (la tapa está en y 84). No camina
     // ni ocupa lugar en la vereda; al hablar gesticula con kiosquero-habla. Se toca con el kiosco.
+    // En la misión 1, cada tanto hace su gesto.
+    {
+      clave: 'kiosquero',
+      textura: 'kiosquero',
+      x: 177,
+      y: 84,
+      punto: 'kiosco',
+      gesto: GESTO_EN_MISION,
+      si: { sin: ['mision1-completa'] },
+    },
     { clave: 'kiosquero', textura: 'kiosquero', x: 177, y: 84 },
   ],
   // La parada de colectivo (techo, postes, vidrio, banco y cartel), separada del fondo con
@@ -364,6 +413,8 @@ const DESPUES_DEL_SHOW: Condicion = { con: ['flyer-exiliado-retirado'] };
  * Perrier. Dos condiciones porque no tienen "o".
  */
 const RAULO_NPC: Condicion[] = [{ con: ['mision2-completa'], sin: ['vorterix-retirado'] }, { con: ['mision4-completa'] }];
+/** Raulo cuida la puerta (va y viene) durante la misión 2. */
+const RAULO_EN_MISION: Condicion = { con: ['mision1-completa'], sin: ['mision2-completa'] };
 /** Jota está en la vereda desde que sale (paso 3) hasta que vuelve a entrar para el show. */
 const JOTA_EN_LA_VEREDA: Condicion = { con: ['jota-salio'], sin: ['jota-entro'] };
 
@@ -387,6 +438,16 @@ export const VEREDA_PERRIER: DatosEscena = {
   inicioJugador: { x: 60, y: 114 },
   personajes: [
     // Raulo, en la pared entre el ventanal y la puerta: deja la puerta y la chapa a la vista.
+    // En la misión 2 cuida la puerta: da unos pasos y vuelve.
+    {
+      clave: 'raulo',
+      textura: 'raulo',
+      x: 145,
+      y: 108,
+      paseo: { xMin: 132, xMax: 160, velocidad: PASO_EN_MISION, pausa: PAUSA_EN_MISION },
+      cuerpo: { mitadAncho: 9, mitadFondo: 3 },
+      si: RAULO_EN_MISION,
+    },
     { clave: 'raulo', textura: 'raulo', x: 145, y: 108, cuerpo: { mitadAncho: 9, mitadFondo: 3 } },
     // Jota, delante de la parte izquierda del ventanal, lejos de la rejilla y de Raulo, desde que
     // sale a la vereda hasta que vuelve a entrar para el show. Diestro: nunca se espeja.
@@ -398,6 +459,8 @@ export const VEREDA_PERRIER: DatosEscena = {
       cuerpo: { mitadAncho: 9, mitadFondo: 3 },
       si: JOTA_EN_LA_VEREDA,
       sinEspejar: true,
+      // Con el bajo, que es un punto para tocar: no camina, hace su gesto.
+      gesto: GESTO_EN_MISION,
     },
     // Misión 4: Jota vino al Punk Fest, de público y sin el bajo. Va después del Jota de la
     // misión 2: ese aparece a mitad de la escena (sale por la puerta) y tiene que ser el elegido
@@ -624,13 +687,30 @@ export const VEREDA_VORTERIX: DatosEscena = {
   inicioJugador: { x: 100, y: 114 },
   personajes: [
     // Misión 4, primera parte: El Peke, Nikola y FAT junto a ARTISTAS (docs/estilo-visual.md).
-    { clave: 'peke', textura: 'peke', x: 214, y: 112, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: MISION4_EN_VORTERIX },
-    { clave: 'nikola', textura: 'nikola', x: 236, y: 111, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: MISION4_EN_VORTERIX },
-    { clave: 'fat', textura: 'fat', x: 256, y: 111, cuerpo: { mitadAncho: 8, mitadFondo: 3 }, si: MISION4_EN_VORTERIX },
+    // El Peke da vueltas, nervioso, al lado de los equipos; Nikola y FAT hacen su gesto.
+    {
+      clave: 'peke',
+      textura: 'peke',
+      x: 214,
+      y: 112,
+      paseo: { xMin: 206, xMax: 224, velocidad: PASO_EN_MISION, pausa: PAUSA_EN_MISION },
+      cuerpo: { mitadAncho: 6, mitadFondo: 3 },
+      si: MISION4_EN_VORTERIX,
+    },
+    { clave: 'nikola', textura: 'nikola', x: 236, y: 111, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: MISION4_EN_VORTERIX, gesto: GESTO_EN_MISION },
+    { clave: 'fat', textura: 'fat', x: 256, y: 111, cuerpo: { mitadAncho: 8, mitadFondo: 3 }, si: MISION4_EN_VORTERIX, gesto: GESTO_EN_MISION },
     // Misión 4: el patovica sigue en la puerta (hay un tributo).
-    { clave: 'patovica', textura: 'patovica', x: 128, y: 108, cuerpo: { mitadAncho: 9, mitadFondo: 3 }, si: MISION4_EN_CURSO },
+    {
+      clave: 'patovica',
+      textura: 'patovica',
+      x: 128,
+      y: 108,
+      cuerpo: { mitadAncho: 9, mitadFondo: 3 },
+      si: MISION4_EN_CURSO,
+      gesto: GESTO_EN_MISION,
+    },
     // En la fila, a la izquierda (docs/estilo-visual.md). Jota, de público y sin el bajo; diestro igual.
-    { clave: 'nikola', textura: 'nikola', x: 30, y: 110, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: EN_LA_FILA },
+    { clave: 'nikola', textura: 'nikola', x: 30, y: 110, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: EN_LA_FILA, gesto: GESTO_EN_MISION },
     {
       clave: 'jota',
       textura: 'jota-publico',
@@ -639,6 +719,7 @@ export const VEREDA_VORTERIX: DatosEscena = {
       cuerpo: { mitadAncho: 7, mitadFondo: 3 },
       si: EN_LA_FILA,
       sinEspejar: true,
+      gesto: GESTO_EN_MISION,
     },
     // El patovica, en la puerta del medio, que es la que está abierta. Después del show ya no está.
     {
@@ -648,9 +729,18 @@ export const VEREDA_VORTERIX: DatosEscena = {
       y: 108,
       cuerpo: { mitadAncho: 9, mitadFondo: 3 },
       si: EN_LA_FILA,
+      gesto: GESTO_EN_MISION,
     },
-    // El S, al costado de la puerta de ARTISTAS, tomando aire, hasta el show.
-    { clave: 'el-s', textura: 'el-s', x: 250, y: 107, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: EN_LA_FILA },
+    // El S, al costado de la puerta de ARTISTAS, hasta el show: nervioso, va y viene.
+    {
+      clave: 'el-s',
+      textura: 'el-s',
+      x: 250,
+      y: 107,
+      paseo: { xMin: 242, xMax: 262, velocidad: PASO_EN_MISION, pausa: PAUSA_EN_MISION },
+      cuerpo: { mitadAncho: 6, mitadFondo: 3 },
+      si: EN_LA_FILA,
+    },
     // FAT sale a la vereda con El S después del cierre, para despedirse, y quedan de NPC: FAT
     // quieto y El S caminando de ida y vuelta al lado.
     ...VORTERIX_NPC.map(
@@ -874,9 +964,24 @@ export const BACKSTAGE_VORTERIX: DatosEscena = {
   inicioJugador: { x: 69, y: 112 },
   personajes: [
     // FAT sale a la vereda con El S después del cierre, para despedirse.
-    { clave: 'fat', textura: 'fat', x: 128, y: 108, cuerpo: { mitadAncho: 8, mitadFondo: 3 } },
-    // Yakaré, delante de la consola de monitores.
-    { clave: 'yakare', textura: 'yakare', x: 230, y: 104, cuerpo: { mitadAncho: 7, mitadFondo: 3 } },
+    // Va y viene y, al frenar, gesticula.
+    {
+      clave: 'fat',
+      textura: 'fat',
+      x: 128,
+      y: 108,
+      paseo: { xMin: 112, xMax: 150, velocidad: PASO_FAT, pausa: PAUSA_EN_MISION, gestoEnPausa: true },
+      cuerpo: { mitadAncho: 8, mitadFondo: 3 },
+    },
+    // Yakaré, delante de la consola de monitores, revisando los cables: camina despacio.
+    {
+      clave: 'yakare',
+      textura: 'yakare',
+      x: 230,
+      y: 104,
+      paseo: { xMin: 214, xMax: 250, velocidad: PASO_EN_MISION, pausa: PAUSA_EN_MISION },
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+    },
   ],
   decorados: [],
   objetos: [
@@ -967,8 +1072,27 @@ export const VEREDA_MOLE_CLUB: DatosEscena = {
   inicioJugador: { x: 140, y: 114 },
   personajes: [
     // El encargado (genérico), en la puerta: no camina, solo gesticula al hablar.
+    // En la misión 4, cada tanto hace su gesto.
+    {
+      clave: 'encargado',
+      textura: 'encargado-mole',
+      x: 164,
+      y: 108,
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+      si: MISION4_EN_MOLE,
+      gesto: GESTO_EN_MISION,
+    },
     { clave: 'encargado', textura: 'encargado-mole', x: 164, y: 108, cuerpo: { mitadAncho: 7, mitadFondo: 3 } },
-    { clave: 'peke', textura: 'peke', x: 186, y: 110, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: MISION4_EN_MOLE },
+    // Misión 4: El Peke discute con el encargado, va y viene.
+    {
+      clave: 'peke',
+      textura: 'peke',
+      x: 186,
+      y: 110,
+      paseo: { xMin: 180, xMax: 206, velocidad: PASO_EN_MISION, pausa: PAUSA_EN_MISION },
+      cuerpo: { mitadAncho: 6, mitadFondo: 3 },
+      si: MISION4_EN_MOLE,
+    },
     // Después de la misión 4 (cuando el jugador ya se fue y volvió), El Peke queda de NPC:
     // camina frente a la puerta, con el encargado. Nikola y la camioneta ya no están.
     {
@@ -980,8 +1104,16 @@ export const VEREDA_MOLE_CLUB: DatosEscena = {
       cuerpo: { mitadAncho: 6, mitadFondo: 3 },
       si: { con: ['mole-retirado'] },
     },
-    // Nikola, delante del primer portón, lejos de la puerta.
-    { clave: 'nikola', textura: 'nikola', x: 104, y: 111, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: MISION4_EN_MOLE },
+    // Nikola, delante del primer portón, lejos de la puerta: espera la camioneta y camina un poco.
+    {
+      clave: 'nikola',
+      textura: 'nikola',
+      x: 104,
+      y: 111,
+      paseo: { xMin: 92, xMax: 122, velocidad: PASO_EN_MISION, pausa: PAUSA_EN_MISION },
+      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+      si: MISION4_EN_MOLE,
+    },
   ],
   decorados: [
     // La farola al borde de la vereda (el pie, en y 116): tapa al jugador cuando pasa por detrás.

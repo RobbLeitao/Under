@@ -75,6 +75,8 @@ export class VeredaVorterix extends EscenaJuego {
 
   /** El Peke, Nikola y FAT se van caminando por la derecha, y la camioneta de Abismal atrás. */
   private async irseAMole() {
+    // Primero cada uno vuelve a su lugar (El Peke daba vueltas; Nikola y FAT dejan el gesto).
+    await Promise.all(['peke', 'nikola', 'fat'].map((clave) => this.aSuLugar(clave)));
     const caminatas = ['peke', 'nikola', 'fat'].map(async (clave, i) => {
       const sprite = this.sprite(clave);
       const datos = this.personajes.find((p) => p.clave === clave);

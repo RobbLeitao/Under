@@ -85,6 +85,9 @@ export class VeredaPerrier extends EscenaJuego {
     registrarPasada();
     await camioneta.andar(Camioneta.afuera(v.entraPor), v.xEstacionada, 'Quad.easeOut');
     this.seguir();
+    // Raulo, que cuida la puerta, vuelve a su lugar y se queda ahí mientras Nube va y entra.
+    await this.aSuLugar('raulo');
+    this.seguir();
     await this.esperar(v.msBajarse);
 
     // Se baja (detrás de la camioneta) y camina hasta la puerta.
@@ -104,9 +107,12 @@ export class VeredaPerrier extends EscenaJuego {
 
     // Entra.
     await this.desvanecerNube(0);
+    this.soltar('raulo');
     await this.esperar(entre(v.msAdentro));
 
-    // Sale, se da vuelta hacia el jugador y le habla.
+    // Sale, se da vuelta hacia el jugador y le habla. Raulo, otra vez quieto en su lugar.
+    await this.paso();
+    await this.aSuLugar('raulo');
     await this.paso();
     nube.setTexture('nube').setFlipX(false).setPosition(v.puerta.x * ESCALA, v.puerta.y * ESCALA).setDepth(v.puerta.y * ESCALA);
     await this.desvanecerNube(1);
@@ -120,6 +126,7 @@ export class VeredaPerrier extends EscenaJuego {
     await this.caminarNube(v.vereda.x, v.vereda.y);
     await this.paso();
     await this.caminarNube(v.bajada.x, v.bajada.y);
+    this.soltar('raulo');
     await this.desvanecerNube(0);
     await this.esperar(v.msBajarse);
     await this.paso();
@@ -215,16 +222,21 @@ export class VeredaPerrier extends EscenaJuego {
     const jota = this.sprite('jota');
     const datos = this.personajes.find((p) => p.clave === 'jota');
     if (!jota || !datos) return;
+    // Pasa por detrás de Raulo: primero Raulo vuelve a su lugar.
+    await this.aSuLugar('raulo');
     jota.setTexture('jota').setPosition(X_PUERTA * ESCALA, Y_PUERTA * ESCALA).setDepth(Y_PUERTA * ESCALA);
     jota.setAlpha(0).setVisible(true);
     await this.tween({ targets: jota, alpha: 1, duration: MS_PUERTA });
     await this.caminarPersonaje(jota, 'jota', datos.x, datos.y);
+    this.soltar('raulo');
   }
 
   /** Paso 10: con las cuerdas nuevas, Jota camina hasta la puerta y entra a cambiar la cuarta. */
   private async jotaEntra() {
     const jota = this.sprite('jota');
     if (!jota) return;
+    // Raulo vuelve a su lugar (Jota pasa por la puerta) y Jota deja el gesto.
+    await Promise.all([this.aSuLugar('raulo'), this.aSuLugar('jota')]);
     await this.caminarPersonaje(jota, 'jota', X_PUERTA, Y_PUERTA);
     await this.tween({ targets: jota, alpha: 0, duration: MS_PUERTA });
   }
@@ -234,11 +246,13 @@ export class VeredaPerrier extends EscenaJuego {
     const raulo = this.sprite('raulo');
     const datos = this.personajes.find((p) => p.clave === 'raulo');
     if (!raulo || !datos) return;
+    await this.aSuLugar('raulo');
     await this.caminarPersonaje(raulo, 'raulo', X_PUERTA, Y_PUERTA);
     await this.tween({ targets: raulo, alpha: 0, duration: MS_PUERTA });
     await new Promise((r) => this.time.delayedCall(MS_DEPOSITO, r));
     await this.tween({ targets: raulo, alpha: 1, duration: MS_PUERTA });
     await this.caminarPersonaje(raulo, 'raulo', datos.x, datos.y);
+    this.soltar('raulo');
   }
 
   /** Paso 10: fundido y al salón, al show. */

@@ -32,9 +32,12 @@ export class EsquinaBunker extends EscenaJuego {
     const musica = MISION_1.musicaEntrada;
     if (musica) void tocarFragmento(this, musica.tema, musica);
     const lado = this.entrada.entrada ?? 'izquierda';
+    // Mientras entra, Nikola no pasea (todavía está en su x de siempre: arranca ahí).
+    void this.aSuLugar('nikola');
     void this.automatico(
       Promise.all([this.entrarCaminando(lado, lado === 'izquierda' ? this.datos.inicioJugador.x : undefined), this.entradaNikola()]),
     ).then(() => {
+      this.soltar('nikola');
       marcar(MISION_1.marcaInicio);
       this.barra.mostrarMensaje('Nikola parece preocupado. Tocalo y hablale.', 5000);
     });
