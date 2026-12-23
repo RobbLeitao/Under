@@ -315,6 +315,25 @@ Jota no queda como NPC: su misión termina con el show. Yakaré tampoco, porque 
 
 Las frases son borrador; Rob las revisa más adelante.
 
+## Los personajes en plena misión
+
+Decidido con Rob (23/12). Es la tercera parte de la vida en las pantallas. Mientras esperan al jugador en una misión, los personajes ya no están clavados. Diseño en el canvas, en el tablero "Vida en pantallas · los personajes en plena misión". No pide arte nuevo: usan sus hojas de caminar y de hablar.
+
+- **Ir y venir:** el personaje camina despacio (6 o 7 unidades por segundo) por un tramo corto y, en cada punta, frena entre 2 y 4 segundos. Es lo mismo que el `paseo` de los NPC, con pausas.
+- **Gesto:** el que no se mueve de su lugar hace cada tanto (entre 6 y 12 segundos) su animación de hablar una vez, sin sonido, como si comentara algo.
+- **Al tocarlos:** se frenan y miran al jugador, como los NPC, y siguen cuando termina el diálogo. Su zona tocable y el lugar donde se para el jugador para hablarles se mueven con ellos.
+- **Escenas automáticas:** al entrar a la escena arrancan en su lugar de siempre. Antes de una escena automática que los usa (una entrada, un festejo, una salida), vuelven a ese lugar caminando.
+- **Con Menos movimiento:** quietos y sin gestos.
+
+| Misión | Escena | Va y viene (tramo en x) | Gesto |
+| --- | --- | --- | --- |
+| 1 | Esquina de El Bunker | Nikola, buscando el pasamontañas (182 a 222) | El kiosquero |
+| 2 | Vereda de Perrier | Raulo, cuidando la puerta (132 a 160) | Jota, con el bajo (el bajo es un punto para tocar, así que no se mueve) |
+| 3 | Vereda de Vorterix, la fila | El S, nervioso junto a ARTISTAS (242 a 262) | Nikola, Jota y el patovica |
+| 3 | Backstage | FAT (112 a 150; al frenar, hace un gesto) y Yakaré, revisando los cables (214 a 250) | — |
+| 4 | Vorterix con HOY TRIBUTO | El Peke, al lado de los equipos (206 a 224) | Nikola, FAT y el patovica |
+| 4 | Vereda de Mole Club | Nikola, esperando la camioneta (92 a 122), y El Peke, discutiendo con el encargado (180 a 206) | El encargado |
+
 ## Plaza Mitre: el arranque (guion)
 
 La primera escena del juego, después de poner el nombre. Es corta y funciona como tutorial: se aprende a mirar, hablar y caminar. Ahí el jugador charla con **Loquillo**, que lo manda a la esquina de El Bunker, donde arranca la misión 1. Diseño en el canvas: "Plaza Mitre: el arranque, con Loquillo" y "Loquillo, el amigo de la plaza".
