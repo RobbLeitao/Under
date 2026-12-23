@@ -3,6 +3,7 @@ import { CAJA_LOGO, ESCALA } from '../config';
 import { ANIMACIONES } from '../data/animaciones';
 import { BANDAS } from '../data/bandas';
 import { OBJETOS } from '../data/objetos';
+import { VEHICULOS } from '../data/transito';
 import { inventario } from '../systems/inventario';
 import { iniciarEstado, reiniciarPartida } from '../systems/estado';
 
@@ -99,6 +100,16 @@ const MAPA: Record<string, { archivo: string; ancho: number; alto: number }> = {
   'mapa-auto-rojo': { archivo: 'auto-rojo.svg', ancho: 7, alto: 3 },
 };
 
+/** El tránsito de la calle (data/transito.ts): los dos cuadros de cada vehículo, en unidades (se rasterizan a x4). */
+const TRANSITO: Record<string, { archivo: string; ancho: number; alto: number }> = Object.fromEntries(
+  VEHICULOS.flatMap((v) =>
+    [...v.texturas.izquierda, ...(v.texturas.derecha ?? [])].map((clave) => [
+      clave,
+      { archivo: `${clave}.svg`, ancho: v.ancho, alto: v.alto },
+    ]),
+  ),
+);
+
 /** El menú de inicio: la silueta de Mar del Plata (320x44 unidades, se rasteriza a x4). */
 const INICIO: Record<string, { archivo: string; ancho: number; alto: number }> = {
   skyline: { archivo: 'skyline.svg', ancho: 320, alto: 44 },
@@ -125,6 +136,9 @@ export class Preload extends Phaser.Scene {
     }
     for (const [clave, i] of Object.entries(INICIO)) {
       this.load.svg(clave, `assets/inicio/${i.archivo}`, { width: i.ancho * ESCALA, height: i.alto * ESCALA });
+    }
+    for (const [clave, t] of Object.entries(TRANSITO)) {
+      this.load.svg(clave, `assets/transito/${t.archivo}`, { width: t.ancho * ESCALA, height: t.alto * ESCALA });
     }
     for (const [clave, m] of Object.entries(MAPA)) {
       this.load.svg(clave, `assets/mapa/${m.archivo}`, { width: m.ancho * ESCALA, height: m.alto * ESCALA });

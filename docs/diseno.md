@@ -273,7 +273,7 @@ Decidido con Rob (23/12). Es la primera parte de la vida en las pantallas; despu
 - **El colectivo 523:** blanco y bordó, como los de la línea, con el número en el cartel de LED y sin el nombre de la empresa. En la esquina de El Bunker, cuando va hacia la izquierda, frena en la parada unos 2,5 segundos y sigue.
 - **Darío Athernum en su chopper** (persona real, con permiso; cameo): pelado, lentes negros, barba negra larga, remera negra, muñequera con tachas, cadena y la guitarra a la espalda. Pasa rápido y de vez en cuando, así que verlo es medio sorpresa. Por ahora es un cameo; más adelante Athernum puede sumarse como banda.
 - **Genéricos, sin marcas:** el auto rojo (el del mapa), un flete azul gastado con un colchón atado y una bici de reparto con una caja térmica sin logo.
-- **Ritmo:** uno por vez en la calle, contando la camioneta de Nube. Entre uno y otro pasan entre 8 y 18 segundos al azar. Darío sale más o menos una de cada diez pasadas. No arranca uno nuevo durante un diálogo, una pista o una escena automática; el que ya está pasando termina.
+- **Ritmo:** uno por vez en la calle, contando la camioneta de Nube. Entre uno y otro pasan entre 8 y 18 segundos al azar. Darío sale de vez en cuando (una de cada ocho a doce pasadas). El colectivo 523 pasa solo por la esquina de El Bunker, la de avenida Independencia, y ahí sale una de cada tres. No arranca uno nuevo durante un diálogo, una pista o una escena automática; el que ya está pasando termina.
 - **Cuándo no pasa:** con algo estacionado en la calle (la camioneta de Abismal, o la de Nube en Perrier) y con Menos movimiento.
 - **No se tocan:** son parte del fondo. No tienen Mirar ni Hablar y no frenan al jugador.
 

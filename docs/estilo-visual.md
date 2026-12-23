@@ -269,7 +269,7 @@ Bocetos en `assets/bocetos/transito-*.png`; tableros "Vida en pantallas" del can
 | Bici de reparto | `bici-reparto-1/2.svg` | 40x50 | 32 | 220 ms |
 
 - **El 523 en la parada:** en la esquina de El Bunker, yendo hacia la izquierda, frena con la x de la imagen en 10 (la puerta delantera queda frente a la parada), espera 2,5 segundos y sigue. Frena y arranca en medio segundo, sin saltos.
-- **Sorteo:** cada pasada elige vehículo con estos pesos: auto 3, 523 2, flete 2, bici 2, Darío 1 (más o menos una de cada diez).
+- **Sorteo:** cada pasada elige vehículo con estos pesos: auto 3, 523 4, flete 2, bici 2, Darío 1. El 523 pasa solo por la esquina de El Bunker (avenida Independencia): ahí sale una de cada tres pasadas y Darío una de cada doce; en las otras escenas, Darío sale una de cada ocho.
 - **El colectivo del mapa** (`public/assets/mapa/colectivo.svg`) pasó a blanco y bordó, como el 523.
 
 ## El menú de inicio

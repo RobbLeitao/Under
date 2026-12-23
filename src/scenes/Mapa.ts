@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { menosMovimiento } from '../systems/preferencias';
+import { clic } from '../systems/clic';
 import { ANCHO, ALTO, ESCALA } from '../config';
 import { LUGARES, MAPA, MS_PAUSA_VEHICULO, TEXTOS_MAPA, VEHICULOS, type LugarMapa, type Vehiculo } from '../data/mapa';
 import { lugarCerrado, misionEnCurso, progresoJugador } from '../systems/mapa';
@@ -90,6 +91,11 @@ export class Mapa extends Phaser.Scene {
   create() {
     // Bloquea los toques a la escena de abajo.
     this.add.rectangle(0, 0, ANCHO, ALTO, COLOR.fondo).setOrigin(0).setInteractive();
+    // Es una app del Phone: cada toque en algo que se puede tocar (los que tienen la manito:
+    // lugares, IR, Pista, cerrar) hace clic. Los fondos que solo frenan toques, no.
+    this.input.on('gameobjectdown', (_p: Phaser.Input.Pointer, objeto: Phaser.GameObjects.GameObject) => {
+      if (objeto.input?.cursor) clic(this);
+    });
     this.add.image(X_MAPA, 0, 'mapa').setOrigin(0).setDepth(CAPA.fondo);
 
     this.crearTransito();
