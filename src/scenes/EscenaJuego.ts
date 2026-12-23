@@ -10,6 +10,7 @@ import { cumple, firmaEn, guardarEscena, guardarFirma, hayNovedades, marcarVisit
 import { pixelesFirma, type FuenteFibron } from '../systems/firmas';
 import { cargarNombre } from '../systems/guardado';
 import { contarSinAvance, pedirPista } from '../systems/pistas';
+import { dialogoNpc } from '../systems/npc';
 import { aplicarEfectos, buscarCombinacion, buscarRegla, misionQueTermina, texturaDe } from '../systems/misiones';
 import { inventario } from '../systems/inventario';
 import { cortarFragmento, estaSonando, hayFragmento, tocarFragmento } from '../systems/musica';
@@ -77,7 +78,7 @@ export interface EntradaEscena {
   viaje?: boolean;
 }
 
-/** Un personaje que pasea solo por la vereda (el perro). */
+/** Un personaje que pasea solo por la vereda (el perro, los NPC). */
 interface Paseante {
   sprite: Phaser.GameObjects.Sprite;
   datos: Personaje;
@@ -156,6 +157,13 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private decorados: { imagen: Phaser.GameObjects.Image; datos: Decorado }[] = [];
   /** El jugador ya dijo que no tiene nada que hacer por ese borde (hasta que se aleje o toque de nuevo). */
   private avisoBorde: Lado | null = null;
+  /** Quienes hablan en el diálogo que está en pantalla: si pasean, se frenan y miran al jugador. */
+  private enCharla = new Set<ClaveHablante>();
+  /**
+   * Personajes que ya no corresponden al avance pero se quedan hasta que el jugador se va, porque
+   * el que los reemplaza pasea y solo entra al llegar a la escena (Nikola, al terminar la misión 1).
+   */
+  private quedan = new Set<string>();
 
   protected constructor(
     protected readonly datos: DatosEscena,
@@ -186,6 +194,8 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.apagada = false;
     this.decorados = [];
     this.avisoBorde = null;
+    this.enCharla = new Set();
+    this.quedan = new Set();
   }
 
   create() {
@@ -664,29 +674,34 @@ export abstract class EscenaJuego extends Phaser.Scene {
   }
 
   /**
-   * El perro va y viene por su tramo de vereda a paso lento, se da vuelta en los extremos
-   * y a veces se frena. Mientras el jugador lo tiene elegido, se queda quieto.
+   * El perro (y los NPC que caminan) va y viene por su tramo de vereda a paso lento, se da vuelta
+   * en los extremos y a veces se frena. Mientras el jugador lo tiene elegido o charla con él, se
+   * queda quieto y lo mira.
    */
   private pasear(p: Paseante, tiempo: number, delta: number) {
     const paseo = p.datos.paseo;
     if (!paseo) return;
     const base = this.texturaPersonaje(p.datos);
-    const elegido = this.seleccionado?.clave === p.datos.clave;
-    if (!elegido && tiempo >= p.proximaParada) {
+    const camina = `${base}-camina`;
+    const atento = this.seleccionado?.clave === p.datos.clave || this.enCharla.has(p.datos.clave as ClaveHablante);
+    if (!atento && tiempo >= p.proximaParada) {
       p.quietoHasta = tiempo + entre(MS_PASEO_QUIETO);
       p.proximaParada = p.quietoHasta + entre(MS_PASEO_CAMINA);
     }
 
-    if (elegido || tiempo < p.quietoHasta) {
-      // Quieto: sprite base, en el lugar donde está.
-      if (p.sprite.anims.isPlaying) p.sprite.stop();
-      if (p.sprite.texture.key !== base) p.sprite.setTexture(base);
+    if (atento || tiempo < p.quietoHasta) {
+      // Quieto: sprite base, en el lugar donde está. Si está hablando, sigue el gesto.
+      if (p.sprite.anims.isPlaying && p.sprite.anims.currentAnim?.key === camina) p.sprite.stop();
+      if (!p.sprite.anims.isPlaying && p.sprite.texture.key !== base) p.sprite.setTexture(base);
+      if (atento) p.sprite.setFlipX(this.jugador.x < p.sprite.x);
     } else {
       // Primero la animación y después el paso: nunca se mueve sin animar.
-      p.sprite.play(`${base}-camina`, true);
+      p.sprite.play(camina, true);
+      p.sprite.setFlipX(p.sentido === -1);
       const siguiente = p.x + p.sentido * paseo.velocidad * ESCALA * (delta / 1000);
-      // No atraviesa al jugador: si lo va a chocar, se da vuelta.
-      if (this.chocaConJugador(p, siguiente) && !this.chocaConJugador(p, p.x)) {
+      // No atraviesa al jugador ni a otro que pasea (el perro y Nikola): si lo va a chocar, se da vuelta.
+      const choca = (x: number) => this.chocaConJugador(p, x) || this.chocaConPaseante(p, x);
+      if (choca(siguiente) && !choca(p.x)) {
         p.sentido = p.sentido === 1 ? -1 : 1;
       } else {
         p.x = siguiente;
@@ -707,19 +722,22 @@ export abstract class EscenaJuego extends Phaser.Scene {
     if (zona && punto) zona.x = p.sprite.x + (punto.zona.x - p.datos.x) * ESCALA;
   }
 
-  /** Adónde camina el jugador para interactuar: si el punto es un paseante, se mueve con él. */
+  /**
+   * Adónde camina el jugador para interactuar. Si el punto es alguien que se mueve (un paseante o
+   * una visita), se mueve con él: del lado de donde viene el jugador, a la misma distancia que en
+   * los datos (así no lo rodea ni se cruza con otros para llegar).
+   */
   private acercarseA(punto: PuntoInteres) {
-    const visita = this.personajes.find((p) => p.visita && p.clave === punto.clave);
-    const sprite = visita && this.sprite(visita.clave);
-    if (visita && sprite) {
-      // Del lado de donde viene el jugador, a la misma distancia que en los datos.
-      const dx = Math.abs(punto.acercarse.x - visita.x) * ESCALA;
+    const movil =
+      this.personajes.find((p) => p.visita && p.clave === punto.clave) ??
+      this.paseantes.find((p) => p.datos.clave === punto.clave)?.datos;
+    const sprite = movil && this.sprite(movil.clave);
+    if (movil && sprite) {
+      const dx = Math.abs(punto.acercarse.x - movil.x) * ESCALA;
       const lado = this.pies.x < sprite.x ? -1 : 1;
-      return { x: sprite.x + lado * dx, y: sprite.y + (punto.acercarse.y - visita.y) * ESCALA };
+      return { x: sprite.x + lado * dx, y: sprite.y + (punto.acercarse.y - movil.y) * ESCALA };
     }
-    const paseante = this.paseantes.find((p) => p.datos.clave === punto.clave);
-    const x = paseante ? paseante.sprite.x / ESCALA + (punto.acercarse.x - paseante.datos.x) : punto.acercarse.x;
-    return { x: x * ESCALA, y: punto.acercarse.y * ESCALA };
+    return { x: punto.acercarse.x * ESCALA, y: punto.acercarse.y * ESCALA };
   }
 
   private apretada(direccion: Direccion) {
@@ -810,6 +828,20 @@ export abstract class EscenaJuego extends Phaser.Scene {
       Math.abs(x - this.pies.x) < (cuerpo.mitadAncho + MITAD_JUGADOR) * ESCALA &&
       Math.abs(p.sprite.y - this.pies.y) < cuerpo.mitadFondo * ESCALA
     );
+  }
+
+  /** El paseante, en la posición x (píxeles), chocaría con otro que pasea. */
+  private chocaConPaseante(p: Paseante, x: number) {
+    const cuerpo = p.datos.cuerpo;
+    if (!cuerpo) return false;
+    return this.paseantes.some((o) => {
+      const otro = o.datos.cuerpo;
+      if (o === p || !otro || !o.sprite.visible) return false;
+      return (
+        Math.abs(x - o.x) < (cuerpo.mitadAncho + otro.mitadAncho) * ESCALA &&
+        Math.abs(p.sprite.y - o.sprite.y) < (cuerpo.mitadFondo + otro.mitadFondo) * ESCALA
+      );
+    });
   }
 
   /** Primer obstáculo que corta el tramo de a hasta b (se revisa cada 4 px). */
@@ -928,7 +960,9 @@ export abstract class EscenaJuego extends Phaser.Scene {
    */
   protected async dialogo(d: Dialogo, msAuto?: number) {
     const antes = this.enDialogo;
+    const charlaAntes = this.enCharla;
     this.enDialogo = true;
+    this.enCharla = new Set([...charlaAntes, ...d.lineas.map((l) => l.quien)]);
     await reproducirDialogo(
       this,
       d.lineas,
@@ -938,6 +972,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
       msAuto,
     );
     this.enDialogo = antes;
+    this.enCharla = charlaAntes;
   }
 
   /** Textura que le toca a un personaje según el avance de las misiones de la escena. */
@@ -1037,7 +1072,12 @@ export abstract class EscenaJuego extends Phaser.Scene {
       const sprite = this.sprite(personaje.clave);
       return !!sprite?.visible && sprite.alpha === 1;
     }
-    return !personaje || cumple(personaje.si);
+    return !personaje || this.presente(personaje);
+  }
+
+  /** Está en la escena según el avance, o se quedó hasta que el jugador se vaya. */
+  private presente(p: Personaje) {
+    return cumple(p.si) || this.quedan.has(p.clave);
   }
 
   /** Soltar un objeto del inventario: si cayó sobre algo, el jugador va y lo usa ahí. */
@@ -1175,7 +1215,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private estaEnEscena(clave: string) {
     const personaje = this.personajes.find((p) => p.clave === clave);
     const sprite = this.sprite(clave);
-    return !!personaje && cumple(personaje.si) && !!sprite?.visible && sprite.alpha === 1;
+    return !!personaje && this.presente(personaje) && !!sprite?.visible && sprite.alpha === 1;
   }
 
   /**
@@ -1202,9 +1242,14 @@ export abstract class EscenaJuego extends Phaser.Scene {
     return agregados;
   }
 
-  /** Una frase suelta la dice el jugador; si no, es un diálogo de data/dialogos.ts. */
+  /**
+   * Una frase suelta la dice el jugador; un NPC dice un agradecimiento y la pista (data/npc.ts);
+   * si no, es un diálogo de data/dialogos.ts.
+   */
   protected comoDialogo(respuesta: Respuesta): Dialogo {
-    return typeof respuesta === 'string' ? { lineas: [{ quien: 'jugador', texto: respuesta }] } : DIALOGOS[respuesta.dialogo];
+    if (typeof respuesta === 'string') return { lineas: [{ quien: 'jugador', texto: respuesta }] };
+    if ('npc' in respuesta) return dialogoNpc(respuesta.npc);
+    return DIALOGOS[respuesta.dialogo];
   }
 
   /**
@@ -1288,7 +1333,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
       const sprite = this.sprite(p.clave);
       if (!sprite) continue;
       // A los de visita los muestra y los esconde la escena.
-      if (!p.visita) sprite.setVisible(cumple(p.si));
+      if (!p.visita) sprite.setVisible(this.presente(p));
       if (!sprite.anims.isPlaying) sprite.setTexture(this.texturaPersonaje(p));
     }
     for (const punto of this.puntos) {
@@ -1300,21 +1345,36 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /**
    * Si el personaje o el punto elegido al entrar ya no corresponde y otro con la misma clave sí
    * (cambió el avance a mitad de la escena), se pasa a ese: el sprite va a su lugar y la zona
-   * tocable, a la suya.
+   * tocable, a la suya. Un personaje que pasea solo entra al llegar a la escena: mientras tanto
+   * se queda el que estaba (Nikola, con el pasamontañas puesto, al terminar la misión 1).
    */
   private cambiarVariantes() {
-    const cambiar = <T extends { clave: string; si?: Condicion }>(actuales: T[], todos: T[], alCambiar: (nuevo: T) => void) =>
+    const cambiar = <T extends { clave: string; si?: Condicion }>(
+      actuales: T[],
+      todos: T[],
+      alCambiar: (nuevo: T) => void,
+      entraAhora: (nuevo: T) => boolean = () => true,
+    ) =>
       actuales.map((actual) => {
         if (cumple(actual.si)) return actual;
         const nuevo = todos.find((t) => t.clave === actual.clave && t !== actual && cumple(t.si));
         if (!nuevo) return actual;
+        if (!entraAhora(nuevo)) {
+          this.quedan.add(actual.clave);
+          return actual;
+        }
         alCambiar(nuevo);
         return nuevo;
       });
-    this.personajes = cambiar(this.personajes, this.datos.personajes, (p) => {
-      const sprite = this.sprite(p.clave);
-      if (sprite && !sprite.anims.isPlaying) sprite.setPosition(p.x * ESCALA, p.y * ESCALA).setDepth(p.y * ESCALA);
-    });
+    this.personajes = cambiar(
+      this.personajes,
+      this.datos.personajes,
+      (p) => {
+        const sprite = this.sprite(p.clave);
+        if (sprite && !sprite.anims.isPlaying) sprite.setPosition(p.x * ESCALA, p.y * ESCALA).setDepth(p.y * ESCALA);
+      },
+      (p) => !p.paseo,
+    );
     this.puntos = cambiar(this.puntos, this.datos.puntos, (p) => {
       const z = p.zona;
       this.zonas.get(p.clave)?.setPosition(z.x * ESCALA, z.y * ESCALA).setSize(z.ancho * ESCALA, z.alto * ESCALA);

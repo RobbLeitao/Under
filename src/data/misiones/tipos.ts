@@ -35,6 +35,8 @@ export interface Regla {
 export interface Apariencia {
   personaje: string;
   textura: string;
+  /** Si está, solo cambia al personaje que tiene esta textura en la escena (no a otra variante suya). */
+  reemplaza?: string;
   si: Condicion;
 }
 

@@ -1,13 +1,18 @@
 import { MISIONES_EN_ORDEN, MS_SIN_AVANCE_PARA_TITILAR, PISTA_SIN_PENDIENTES } from '../data/pistas';
-import type { Pista } from '../data/misiones/tipos';
+import type { Mision, Pista } from '../data/misiones/tipos';
 import { cumple, firmaAvance, tieneMarca } from './estado';
 import { medirPista } from './medicion';
 
 export type NivelPista = 'suave' | 'concreta';
 
+/** La primera misión sin terminar (de ella salen las pistas), o null si ya están todas. */
+export function misionPendiente(): Mision | null {
+  return MISIONES_EN_ORDEN.find((m) => !tieneMarca(m.marcaFin)) ?? null;
+}
+
 /** La pista que corresponde al avance y a la escena, y de qué misión es. */
 export function pistaActual(escena: string): { mision: string; pista: Pista } {
-  const mision = MISIONES_EN_ORDEN.find((m) => !tieneMarca(m.marcaFin));
+  const mision = misionPendiente();
   if (!mision) return { mision: 'ninguna', pista: PISTA_SIN_PENDIENTES };
   const vale = (p: Pista) => cumple(p.si) && (!p.escenas || p.escenas.includes(escena));
   // La última de cada lista no tiene condición; por las dudas, si ninguna vale, la última.

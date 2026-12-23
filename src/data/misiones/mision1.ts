@@ -31,7 +31,7 @@ export const MISION_1: Mision = {
         { recompensa: 'figurita:nikola' },
       ],
     },
-    { punto: 'nikola', accion: 'hablar', si: { con: ['mision1-completa'] }, respuesta: { dialogo: 'nikola-listo' } },
+    // Después de la misión, Nikola habla como NPC (data/escenas.ts, reglas de la esquina).
     {
       punto: 'nikola',
       accion: 'hablar',
@@ -106,7 +106,8 @@ export const MISION_1: Mision = {
 
   apariencias: [
     { personaje: 'perro', textura: 'perro-sin-pasamontanas', si: { con: ['perro-solto'] } },
-    { personaje: 'nikola', textura: 'nikola-pasamontanas', si: { con: ['mision1-completa'] } },
+    // Solo al Nikola de la misión: el de NPC (nikola-mano) lo tiene en la mano.
+    { personaje: 'nikola', textura: 'nikola-pasamontanas', reemplaza: 'nikola', si: { con: ['mision1-completa'] } },
   ],
 
   // Botón de pistas (docs/diseno.md, Pistas). Primero lo que tiene en la mano, después las charlas.

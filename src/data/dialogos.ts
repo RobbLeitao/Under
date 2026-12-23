@@ -78,10 +78,6 @@ export const DIALOGOS = {
       { quien: 'loquillo', texto: 'Y después me contás, gil.' },
     ],
   },
-  // Con todas las misiones cumplidas; después, el jugador festeja (secuencia "festejo" de PlazaMitre).
-  'loquillo-final': {
-    lineas: [{ quien: 'loquillo', texto: '¿Viste la cantidad de bandas que hay?' }],
-  },
   // Si se le vuelve a hablar: repite el final de la charla (el guion no tiene otra cosa).
   'loquillo-recordatorio': {
     lineas: [
@@ -131,9 +127,6 @@ export const DIALOGOS = {
   // Provisorios: no están en el guion; revisar con Nikola.
   'nikola-recordatorio': {
     lineas: [{ quien: 'nikola', texto: 'El pasamontañas, man. Pasé por el kiosco y después ya no lo tenía.' }],
-  },
-  'nikola-listo': {
-    lineas: [{ quien: 'nikola', texto: '¡Ya estoy listo para el ensayo! Gracias, {jugador}.' }],
   },
   'kiosquero-saludo': {
     lineas: [{ quien: 'kiosquero', texto: 'Buenas. ¿Qué vas a llevar?' }],
@@ -297,15 +290,6 @@ export const DIALOGOS = {
       { quien: 'fat', texto: '¡Vieja, sos un genio! Tomá, escuchanos en {plataforma}.' },
       { quien: 'el-s', texto: 'Jaja, me salió la segunda estrofa y todo. Escuchá Avtomata también, eh.' },
     ],
-  },
-
-  // Si se les habla después de la despedida, cada uno repite su línea.
-  'fat-final': {
-    banda: 'kainoas',
-    lineas: [{ quien: 'fat', texto: '¡Vieja, sos un genio! Tomá, escuchanos en {plataforma}.' }],
-  },
-  'el-s-final': {
-    lineas: [{ quien: 'el-s', texto: 'Jaja, me salió la segunda estrofa y todo. Escuchá Avtomata también, eh.' }],
   },
 
   // Provisorios: no están en el guion; revisar con Nikola, El S, FAT y Yakaré.
