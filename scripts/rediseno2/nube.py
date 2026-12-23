@@ -50,7 +50,7 @@ def _sombrero_frente(c, dx=0.0, ala=16.0):
 
 
 def _anteojo(c, x0, x1, y0, y1):
-    c.linea([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], 1.0, 'marco')
+    c.linea([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], 1.2, 'marco')   # Rob: marco un 20% más grueso
     c.linea([(x0 + 0.9, y0 + 2.6), (x0 + 2.0, y0 + 1.0)], 0.5, 'reflejo')
 
 
@@ -68,9 +68,9 @@ def frente(c, gesto='neutra', boca='neutra', abiertos=True, mirar=0.0):
     for lado in (-1, 1):
         ex = 4.8 * lado
         _anteojo(c, ex - 3.4, ex + 3.4, 23.2, 28.4)
-    c.linea([(-1.4, 24.4), (1.4, 24.4)], 0.8, 'marco')
+    c.linea([(-1.4, 24.4), (1.4, 24.4)], 0.96, 'marco')
     for lado in (-1, 1):
-        c.linea([(8.2 * lado, 24.0), (10.6 * lado, 24.6)], 0.8, 'marco')
+        c.linea([(8.2 * lado, 24.0), (10.6 * lado, 24.6)], 0.96, 'marco')
     # el pelo largo, atado: se ve en las sienes y va para atrás
     for lado in (-1, 1):
         c.poligono([(10.8 * lado, 15), (12.6 * lado, 22), (12.6 * lado, 30), (10.4 * lado, 31), (9.6 * lado, 26), (9.4 * lado, 20), (9.0 * lado, 16)], 'pelo#sien%d' % lado)
@@ -100,7 +100,7 @@ def perfil(c, gesto='neutra', boca='neutra', abiertos=True):
         c.linea([(8.6, 34.3), (10.6, 34.3)], 0.8, 'labio')
     # anteojos de costado: el marco y la patilla hasta la oreja
     _anteojo(c, 5.4, 10.4, 23.2, 28.4)
-    c.linea([(5.4, 24.4), (-0.6, 24.8)], 0.9, 'marco')
+    c.linea([(5.4, 24.4), (-0.6, 24.8)], 1.08, 'marco')
     # pelo: debajo del sombrero, para atrás, y la cola de caballo
     c.poligono([(-1, 15), (-10.6, 16), (-11.6, 22), (-10.6, 30), (-8.4, 33), (-4.6, 31.4), (1.4, 29.6), (1.8, 23), (1, 17)], 'pelo')
     c.poligono([(-9.6, 29), (-11.4, 34.44), (-11.6, 43.24), (-10.6, 50.94), (-9.0, 53.14), (-7.8, 49.84), (-8.0, 41.04), (-7.6, 33.34)], 'pelo#cola')
@@ -123,7 +123,7 @@ def espalda(c):
         c.linea([(x0, y0), (x1, y1)], 0.6, 'pelo-brillo')
     c.linea([(-8.6, 20), (-8.8, 28)], 0.5, 'canas')
     for lado in (-1, 1):
-        c.linea([(10.4 * lado, 24.6), (9.4 * lado, 24.6)], 0.8, 'marco')
+        c.linea([(10.4 * lado, 24.6), (9.4 * lado, 24.6)], 0.96, 'marco')
     _sombrero_frente(c)
 
 
@@ -147,8 +147,8 @@ def frente_34(c, gesto='neutra', boca='neutra', abiertos=True):
     D.boca_34(c, boca, x0=1.6, x1=8.6)
     _anteojo(c, -3.0, 3.6, 23.2, 28.4)
     _anteojo(c, 5.2, 9.6, 23.2, 28.4)
-    c.linea([(3.6, 24.4), (5.2, 24.4)], 0.8, 'marco')
-    c.linea([(-3.0, 24.2), (-7.0, 24.8)], 0.8, 'marco')
+    c.linea([(3.6, 24.4), (5.2, 24.4)], 0.96, 'marco')
+    c.linea([(-3.0, 24.2), (-7.0, 24.8)], 0.96, 'marco')
     # el pelo tapa todo el costado de atrás de la cabeza, abajo del ala, y pasa por arriba de la oreja
     c.poligono([(-11.2, 15), (-3.4, 14.6), (-4.8, 17.8), (-5.6, 22), (-5.8, 26), (-6.6, 30), (-10.4, 31), (-11.8, 22)], 'pelo#sien')
     c.poligono([(10.4, 15.6), (11.4, 21), (10.6, 24), (9.8, 19)], 'pelo#lejos')
@@ -162,5 +162,5 @@ def espalda_34(c):
     c.poligono([(-3.6, 30.04), (1.2, 30.04), (1.6, 38.84), (1.2, 47.64), (-0.8, 53.14), (-3.0, 49.84), (-3.8, 41.04)], 'pelo#cola')
     c.poligono([(-4.0, 29.6), (1.6, 29.6), (1.6, 31.8), (-4.0, 31.8)], 'cinta#gomita')
     c.linea([(-6, 18), (-7, 30)], 0.6, 'pelo-brillo')
-    c.linea([(9.6, 24.2), (7.0, 24.6)], 0.8, 'marco')
+    c.linea([(9.6, 24.2), (7.0, 24.6)], 0.96, 'marco')
     _sombrero_frente(c, dx=-0.8, ala=15.6)
