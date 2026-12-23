@@ -265,6 +265,18 @@ Al terminar el juego, después del festejo con Loquillo en la Plaza Mitre (decid
 
 El kiosquero no está en la foto porque solo existe como silueta detrás del mostrador. Compartir la foto en redes queda para las apps.
 
+## Vida en las pantallas: el tránsito
+
+Decidido con Rob (23/12). Es la primera parte de la vida en las pantallas; después vienen la gente caminando, los perros y los personajes que caminan en plena misión. Diseño en el canvas, en los tableros "Vida en pantallas".
+
+- **Qué pasa:** por la calle de cada vereda (todas las escenas con calle, Perrier incluida) pasan vehículos de a uno, de un borde al otro, en un sentido al azar. Tapan lo que está en la vereda, como la camioneta de Nube.
+- **El colectivo 523:** blanco y bordó, como los de la línea, con el número en el cartel de LED y sin el nombre de la empresa. En la esquina de El Bunker, cuando va hacia la izquierda, frena en la parada unos 2,5 segundos y sigue.
+- **Darío Athernum en su chopper** (persona real, con permiso; cameo): pelado, lentes negros, barba negra larga, remera negra, muñequera con tachas, cadena y la guitarra a la espalda. Pasa rápido y de vez en cuando, así que verlo es medio sorpresa. Por ahora es un cameo; más adelante Athernum puede sumarse como banda.
+- **Genéricos, sin marcas:** el auto rojo (el del mapa), un flete azul gastado con un colchón atado y una bici de reparto con una caja térmica sin logo.
+- **Ritmo:** uno por vez en la calle, contando la camioneta de Nube. Entre uno y otro pasan entre 8 y 18 segundos al azar. Darío sale más o menos una de cada diez pasadas. No arranca uno nuevo durante un diálogo, una pista o una escena automática; el que ya está pasando termina.
+- **Cuándo no pasa:** con algo estacionado en la calle (la camioneta de Abismal, o la de Nube en Perrier) y con Menos movimiento.
+- **No se tocan:** son parte del fondo. No tienen Mirar ni Hablar y no frenan al jugador.
+
 ## Personajes después de su misión (NPC)
 
 Cuando un personaje cumple su misión, queda en la calle como NPC (decidido con Rob el 23/12). Si le hablás, dice una línea de agradecimiento al azar y después una pista hacia lo que sigue. Lo que pida una misión en curso gana: si una misión necesita al personaje en otro lugar, aparece ahí y no como NPC.
