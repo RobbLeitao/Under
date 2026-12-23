@@ -73,7 +73,8 @@ export const VEHICULOS: readonly DatosVehiculo[] = [
     alto: 80,
     velocidad: 60,
     msCuadro: 130,
-    peso: 2,
+    // Una de cada tres pasadas en la esquina (la única escena por la que pasa).
+    peso: 4,
     suena: true,
     // Su recorrido va por avenida Independencia: solo pasa por la esquina de El Bunker.
     escenas: ['EsquinaBunker'],
@@ -114,7 +115,8 @@ export const VEHICULOS: readonly DatosVehiculo[] = [
     colores: { original: VERDE_AGUA, variantes: [VERDE_AGUA, ROJO] },
   },
   {
-    // Darío Athernum en su chopper: cameo, más o menos una de cada diez pasadas.
+    // Darío Athernum en su chopper: cameo, de vez en cuando (una de cada doce pasadas en la
+    // esquina, una de cada ocho en las demás).
     clave: 'moto-dario',
     texturas: { izquierda: ['moto-dario-1', 'moto-dario-2'] },
     ancho: 72,
