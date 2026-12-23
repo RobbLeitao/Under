@@ -14,12 +14,13 @@ import { dialogoNpc } from '../systems/npc';
 import { aplicarEfectos, buscarCombinacion, buscarRegla, misionQueTermina, texturaDe } from '../systems/misiones';
 import { inventario } from '../systems/inventario';
 import { cortarFragmento, estaSonando, hayFragmento, tocarFragmento } from '../systems/musica';
+import { clic } from '../systems/clic';
 import { detenerAmbiente, iniciarAmbiente, pasaUnAuto } from '../systems/ambiente';
 import { BarraAcciones } from '../ui/BarraAcciones';
 import { reproducirDialogo } from '../ui/Vineta';
 import { mostrarMisionCumplida } from '../ui/PanelMision';
 import { NUBE } from '../data/nube';
-import { TRANSITO, VEHICULOS, sortearVehiculo, type DatosVehiculo } from '../data/transito';
+import { TRANSITO, sortearVehiculo, vehiculosDe, type DatosVehiculo } from '../data/transito';
 import { menosMovimiento } from '../systems/preferencias';
 import { Camioneta, msHastaPoderPasar, registrarPasada } from './Camioneta';
 import { Vehiculo } from './Vehiculo';
@@ -410,7 +411,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private programarTransito() {
     // Solo en desarrollo: ?transito hace que pase uno enseguida; ?transito=moto-dario, siempre ese.
     const parametros = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
-    const elegido = VEHICULOS.find((v) => v.clave === parametros?.get('transito'));
+    const elegido = vehiculosDe(this.datos.clave).find((v) => v.clave === parametros?.get('transito'));
     const apurado = parametros?.has('transito') ?? false;
     const vehiculos = new Map<string, Vehiculo>();
     const programar = (ms = entre(TRANSITO.msEntre)) => this.time.delayedCall(ms, () => void pasar());
@@ -419,7 +420,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
       // Con la calle ocupada (otro vehículo, una camioneta estacionada), se vuelve a sortear la espera.
       if (!this.calleLibre()) return programar();
       await this.tomarCalle('transito', true);
-      const datos = elegido ?? sortearVehiculo();
+      const datos = elegido ?? sortearVehiculo(this.datos.clave);
       let vehiculo = vehiculos.get(datos.clave);
       if (!vehiculo) {
         vehiculo = new Vehiculo(this, { ...datos, yRuedas: TRANSITO.yRuedas });
@@ -1174,6 +1175,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /** Abre el Phone encima de la escena, que queda en pausa hasta que se cierre. */
   protected abrirPhone(pantalla?: 'musica' | 'album') {
     if (this.ocupado) return;
+    clic(this);
     cortarFragmento();
     this.scene.launch('Phone', { volverA: this.scene.key, pantalla });
     this.scene.pause();

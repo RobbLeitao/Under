@@ -22,6 +22,8 @@ export interface DatosVehiculo {
   peso: number;
   /** Hace el ruido de un auto al pasar (la bici no). */
   suena: boolean;
+  /** Solo pasa por estas escenas (el 523, por avenida Independencia). Sin esto, por todas las de calle. */
+  escenas?: readonly string[];
   /** Frena en una parada: en esa escena, yendo hacia ese lado, con la x de la imagen en `x`. */
   parada?: { escena: string; hacia: 'izquierda' | 'derecha'; x: number; msEspera: number; msFrenar: number };
 }
@@ -49,6 +51,8 @@ export const VEHICULOS: readonly DatosVehiculo[] = [
     msCuadro: 130,
     peso: 2,
     suena: true,
+    // Su recorrido va por avenida Independencia: solo pasa por la esquina de El Bunker.
+    escenas: ['EsquinaBunker'],
     // La puerta delantera queda frente a la parada de la esquina.
     parada: { escena: 'EsquinaBunker', hacia: 'izquierda', x: 10, msEspera: 2_500, msFrenar: 500 },
   },
@@ -92,13 +96,19 @@ export const TRANSITO = {
   msEntre: [8_000, 18_000] as [number, number],
 } as const;
 
-/** Sortea el vehículo de una pasada según los pesos. */
-export function sortearVehiculo(azar = Math.random()): DatosVehiculo {
-  const total = VEHICULOS.reduce((suma, v) => suma + v.peso, 0);
+/** Los vehículos que pasan por esa escena. */
+export function vehiculosDe(escena: string): DatosVehiculo[] {
+  return VEHICULOS.filter((v) => !v.escenas || v.escenas.includes(escena));
+}
+
+/** Sortea el vehículo de una pasada por esa escena, según los pesos. */
+export function sortearVehiculo(escena: string, azar = Math.random()): DatosVehiculo {
+  const posibles = vehiculosDe(escena);
+  const total = posibles.reduce((suma, v) => suma + v.peso, 0);
   let resto = azar * total;
-  for (const v of VEHICULOS) {
+  for (const v of posibles) {
     resto -= v.peso;
     if (resto < 0) return v;
   }
-  return VEHICULOS[VEHICULOS.length - 1];
+  return posibles[posibles.length - 1];
 }

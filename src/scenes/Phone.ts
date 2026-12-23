@@ -7,6 +7,7 @@ import { listaRecompensas, novedadesVistas } from '../systems/estado';
 import { abrirPlataforma, textoBotonPlataforma } from '../systems/enlaces';
 import { alternar, estaSonando, formatoTiempo, progreso, temaActual } from '../systems/musica';
 import { sinLigaduras } from '../systems/textos';
+import { clic } from '../systems/clic';
 
 const FUENTE = '"Pixelify Sans"';
 const COLOR = {
@@ -79,11 +80,18 @@ export class Phone extends Phaser.Scene {
       .on('pointerup', () => this.cerrar());
 
     // Marco del celular (bloquea los toques para que no cierren).
-    this.add
+    const marco = this.add
       .rectangle(X0 - MARCO, Y0 - MARCO, W + MARCO * 2, H + MARCO * 2, COLOR.marco)
       .setOrigin(0)
       .setStrokeStyle(4, COLOR.bordeMarco)
       .setInteractive();
+
+    // Cada toque en algo del Phone (botones, apps, temas, figuritas, cerrar) hace clic al
+    // apretar, como un botón de verdad: al soltar ya puede haber cambiado la pantalla. Tocar el
+    // marco o la pantalla vacía, no.
+    this.input.on('gameobjectdown', (_p: Phaser.Input.Pointer, objeto: Phaser.GameObjects.GameObject) => {
+      if (objeto !== marco) clic(this);
+    });
     this.add.rectangle(X0, Y0, W, H, COLOR.fondo).setOrigin(0);
 
     this.contenido = this.add.container(0, 0);
