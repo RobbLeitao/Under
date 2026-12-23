@@ -118,11 +118,11 @@ Una app del Phone para viajar rápido entre los lugares. Surgió porque ir camin
 
 ## Contenido de la demo
 
-La demo tiene **2 venues, 5 bandas y 4 misiones**. Rob habla con las bandas y los venues para que se sumen; el resto se agrega de a poco.
+La demo tiene **3 venues, 5 bandas y 4 misiones**. Rob habla con las bandas y los venues para que se sumen; el resto se agrega de a poco.
 
 **Alcance de la demo (decidido el 30/11):** un MVP ambicioso. Además de las tres misiones hechas, suma la **misión de Abismal y Peke** y una **pantalla final con créditos**, con todos los personajes posando juntos para una foto.
 
-**Plan hacia la demo (decidido el 1/12):** primero todas las features y después una tanda de arreglos con todos los bugs juntos, antes de probar con gente. Los bugs que aparezcan se anotan en Trello y esperan a esa tanda, salvo que traben el desarrollo de una feature. Orden de las features: 1) misión 4, Abismal y Peke; 2) el arranque del juego (pantalla de inicio con menú y la Plaza Mitre con un amigo); 3) los personajes como NPC después de su misión; 4) la pantalla final con créditos y la foto de todos. Se suma el mapa para viajar rápido entre los lugares (pedido el 1/12), que va primero, antes del arranque del juego.
+**Plan hacia la demo (decidido el 1/12):** primero todas las features y después una tanda de arreglos con todos los bugs juntos, antes de probar con gente. Los bugs que aparezcan se anotan en Trello y esperan a esa tanda, salvo que traben el desarrollo de una feature. Orden de las features: 1) misión 4, Abismal y Peke; 2) el arranque del juego (pantalla de inicio con menú y la Plaza Mitre con un amigo); 3) los personajes como NPC después de su misión; 4) la pantalla final con créditos y la foto de todos. Se suma el mapa para viajar rápido entre los lugares (pedido el 1/12), que va primero, antes del arranque del juego. Después de los NPC, el menú de inicio y la pantalla final (decidido el 1/12) vienen los venues por sumar, otra tanda de bandas y easter eggs en todo el juego: cosas para encontrar, lugares que cuentan qué son y homenajes a personajes y bandas (los reales, con su permiso, como siempre). También más vida en las pantallas: vehículos por la calle, gente caminando, personajes que caminan en plena misión y perros. La tanda de arreglos va al final de todo eso, con los bugs que se vayan sumando (decidido el 1/12). Los easter eggs suman al juego: se cuentan y son parte de la jugabilidad, y la gracia es descubrir que son cosas de la vida real.
 
 | Banda | Estilo | Músico en el juego | Rol |
 | --- | --- | --- | --- |
@@ -133,6 +133,14 @@ La demo tiene **2 venues, 5 bandas y 4 misiones**. Rob habla con las bandas y lo
 | Exiliado | Rock metal alternativo | Jota | Bajista |
 
 **Venues:** Vinoteca Perrier y Teatro Vorterix. El dueño de Perrier es Nube (más abajo). En Perrier está Raulo, el encargado (persona real): aparece en todas las misiones que pasan por ahí y puede ser protagonista de más de una. En la pared de Perrier hay un flyer que cambia con cada misión (la banda que toca esa noche); si el jugador pasa por la vereda y no hay misión en curso, no hay flyer. En Vorterix está Yakaré, el sonidista (persona real), también recurrente. Sala de ensayo de todas las bandas, por ahora: El Bunker - Estudio y Salas de Ensayo.
+
+**Venues por sumar** (anotados por Rob el 1/12, para después de la demo o antes). Entran al juego recién cuando den su permiso, como el resto:
+
+- **America Libre** (Centro Cultural America Libre): espacio cultural comunitario y autogestivo, referente de la movida independiente, social y de bandas emergentes de Mar del Plata.
+- **Abbey Road:** clásico restobar y sala de conciertos con sonido profesional, muy elegido para shows de rock, tributos y bandas locales o nacionales.
+- **Biblioteca Juventud Moderna:** histórica biblioteca y sala independiente del centro, emblemática para recitales under, festivales autogestivos y expresiones culturales alternativas. Queda pegada a Vorterix, así que va en la misma pantalla: Vorterix se corre a la derecha y la Biblioteca entra a la izquierda (decidido por Rob, 1/12).
+
+Cada venue nuevo suma su lugar en el mapa. La Biblioteca comparte el de Vorterix o va al lado.
 
 **Nube, el dueño de Vinoteca Perrier** (persona real, NPC; permiso a confirmar). Estatura media/alta y esbelto, sombrero de paja con cinta negra, pelo largo atado, anteojos de marco grueso, saco claro y remera negra con estampa. Habla como un viejo, con modismos de antes y voz rasposa (su balbuceo es grave). Anda en su camioneta amarilla con la franja verde. Arte aprobado en el canvas ("Nube, el dueño de Perrier, y su camioneta"). Cuándo aparece (decidido): en las pantallas que no son Perrier, la camioneta pasa por la calle en un momento al azar, con al menos 20 segundos entre pasada y pasada. En Perrier, la camioneta llega y estaciona, Nube se baja, camina hasta la puerta y le dice a Raulo "¡Raulo, a estos los odio!" y entra. Al rato sale, mira al jugador, le dice "¡Te odio!", se sube a la camioneta y se va. En Perrier pasa una vez por visita, entre 5 y 15 segundos después de llegar, y espera si hay un diálogo, una pista o una escena en curso; si el jugador se va, se corta y vuelve a pasar en la próxima visita. Mientras está afuera, Mirar dice "Nube, el dueño de Perrier. Tiene cara de pocos amigos." y Hablar responde "¡Te odio!"; tiene cuerpo, así que no se lo atraviesa. Tiempos, posiciones y textos en `src/data/nube.ts`. Más adelante se suman más diálogos (borrador a revisar: "¡Epa, purrete! ¿Qué andás haciendo por acá?", "En mis tiempos los recitales eran con un parlante y gracias. ¡Ahora miralos!", "Esta chancha tiene más kilómetros que yo, eh.").
 
@@ -217,6 +225,35 @@ Como el público incluye menores, la medición es anónima: los eventos no se as
 - **Permisos de personas y lugares:** cada músico y venue tiene que aceptar aparecer, idealmente por escrito.
 - **La hipótesis puede no cumplirse:** si la gente juega pero no escucha ni va a shows, la distribución o el formato pueden cambiar.
 - **Sustentabilidad:** a definir. Opciones: publicidad, compras dentro del juego o venta de espacios en el juego a comercios y venues.
+- **Cómo se juega en el celular:** a definir dentro del rediseño con más detalle (anotado por Rob el 1/12), pensando en la app instalada (el APK de Android, y después iOS, empaquetados con Capacitor), no en la web abierta desde el celular. Hay que decidir si el juego va vertical u horizontal, o si se adapta a los dos, según lo que más convenga. Hoy es horizontal: 1280x720, con la escena arriba y la barra de acciones abajo.
+- **La partida no pasa de un dispositivo a otro:** hoy se guarda solo en el dispositivo (`localStorage`), sin base de datos ni servidor. Quien juega en la web y después instala la app de Android arranca de cero, y si borra los datos del navegador o desinstala la app, pierde la partida. Es una mejora a futuro (anotada por Rob el 1/12). Hay dos caminos:
+  - Un código o QR para pasar la partida de un dispositivo a otro, sin cuentas ni datos personales.
+  - Guardar la partida en la nube, lo que pide cuentas o inicio de sesión y cuidar mucho qué se guarda, porque el público incluye menores.
+
+  Al armar el APK, conviene pasar el guardado al almacenamiento propio de la app (Capacitor tiene uno), para que el sistema no lo borre al limpiar espacio.
+
+## Personajes después de su misión (NPC)
+
+Cuando un personaje cumple su misión, queda en la calle como NPC (decidido con Rob el 23/12). Si le hablás, dice una línea de agradecimiento al azar y después una pista hacia lo que sigue. Lo que pida una misión en curso gana: si una misión necesita al personaje en otro lugar, aparece ahí y no como NPC.
+
+| Personaje | Dónde queda | Qué hace | Qué dice (al azar) |
+| --- | --- | --- | --- |
+| Nikola (misión 1) | La esquina de El Bunker | Camina entre la parada y la puerta de El Bunker con el pasamontañas en la mano, como pasea el perro | “¡Gracias, {jugador}! Sin el pasamontañas no salgo al escenario.” / “Esta noche ensayamos, pasá cuando quieras.” |
+| Raulo (misión 2) | La puerta de Perrier, donde ya está | Quieto | “¡Qué noche la de Exiliado! Gracias a vos, pibe.” / “El finde tenemos show. Te esperamos.” |
+| FAT y El S (misión 3) | La vereda de Vorterix, también después de la misión 4. Durante la 4 manda su armado (FAT con El Peke y Nikola; El S no está) | Charlan entre ellos; El S camina un poco de ida y vuelta | FAT: “¡Cómo andás, vieja! ¿Viste lo que fue ese cierre?” / El S: “Todavía no lo puedo creer, ja.” |
+| El Peke (misión 4) | La vereda de Mole Club, con el encargado | Camina frente a la puerta | “¡Gracias, amigo! El show tenía que seguir.” / “Amigo, la próxima en Mole también.” |
+| Loquillo | La plaza, siempre | Comenta la última misión cumplida | “¿Viste, boludo? Te dije que había bandas.” / “Me contaron lo de Exiliado. ¡Sos un capo!” / “¿Estuviste en Vorterix? ¡Qué envidia, chabón!” / “¡Lo de Abismal en Mole estuvo tremendo!” |
+
+Jota no queda como NPC: su misión termina con el show. Yakaré tampoco, porque el backstage se cierra.
+
+**La pista que dan**, según lo que falte (la dice cada uno, después del agradecimiento):
+
+- Falta la misión 2: “Raulo te estaba buscando en Perrier.”
+- Falta la misión 3: “Dicen que en Vorterix tocan Avtomata y Kainoas. Pegate una vuelta.”
+- Falta la misión 4: “Los de Abismal están en la vereda de Vorterix. Algo les pasó.”
+- Está todo cumplido: “Andá a la plaza, que Loquillo te quiere ver.”
+
+Las frases son borrador; Rob las revisa más adelante.
 
 ## Plaza Mitre: el arranque (guion)
 
@@ -254,6 +291,8 @@ La Plaza Mitre al anochecer, basada en fotos de la plaza real. De izquierda a de
 - Loquillo: "Loquillo. Punk de ley, cresta azul y cero filtro."
 
 **Pistas:** primero la suave, "Loquillo te está esperando."; después la concreta, "Hablá con Loquillo, el de la cresta azul."
+
+**El final del juego en la plaza:** con todas las misiones cumplidas, Loquillo dice "¿Viste la cantidad de bandas que hay?" y el jugador festeja, con los brazos arriba y un salto (hoja `jugador-festeja`).
 
 **Después, como NPC** (borrador, para esa feature): Loquillo se queda en la plaza y comenta cada misión cumplida. Por ejemplo: "¿Viste, boludo? Te dije que había bandas." y "Me contaron que salvaste el show de Exiliado. ¡Sos un capo!"
 
