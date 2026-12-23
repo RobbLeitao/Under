@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { estaSonando } from './musica';
+import { efectosActivos } from './preferencias';
 
 /**
  * Sonido ambiente de calle, generado con Web Audio (sin archivos ni licencias):
  * un rumor de fondo de ruido filtrado y, cada tanto, un auto que pasa de un lado al otro.
  *
- * Todo sale por el destino del sonido de Phaser, así que respeta el Sonido sí/no de la pausa
- * y el volumen general. Baja todavía más mientras suena un tema en el Phone.
+ * Todo sale por el destino del sonido de Phaser (respeta el volumen general) y se apaga con la
+ * preferencia Efectos. Baja todavía más mientras suena un tema en el Phone.
  */
 
 /** Volumen del rumor de fondo: bajito, para acompañar sin molestar. */
@@ -71,10 +72,10 @@ export function iniciarAmbiente(escena: Phaser.Scene): void {
   revision = window.setInterval(ajustar, MS_REVISION);
 }
 
-/** Sube o baja el ambiente según haya pausa o un tema sonando en el Phone. */
+/** Sube o baja el ambiente según haya pausa, Efectos apagados o un tema sonando en el Phone. */
 function ajustar() {
   if (!contexto || !salida) return;
-  const objetivo = pausado ? 0 : estaSonando() ? FACTOR_CON_MUSICA : 1;
+  const objetivo = pausado || !efectosActivos() ? 0 : estaSonando() ? FACTOR_CON_MUSICA : 1;
   salida.gain.setTargetAtTime(objetivo, contexto.currentTime, 0.4);
 }
 
@@ -83,7 +84,7 @@ function ajustar() {
  * La camioneta de Nube pasa uno con su sentido y su duración (en segundos).
  */
 export function pasaUnAuto(opciones: { deIzquierda?: boolean; duracion?: number } = {}): void {
-  if (!contexto || !salida || !ruido || pausado) return;
+  if (!contexto || !salida || !ruido || pausado || !efectosActivos()) return;
   const ahora = contexto.currentTime;
   const duracion = opciones.duracion ?? 2.5 + Math.random() * 2;
   const deIzquierda = opciones.deIzquierda ?? Math.random() < 0.5;
@@ -116,6 +117,11 @@ export function pasaUnAuto(opciones: { deIzquierda?: boolean; duracion?: number 
 /** Nivel actual del ambiente (0 a 1, antes del volumen general), para pruebas en desarrollo. */
 export function nivelAmbiente(): number | null {
   return salida ? salida.gain.value : null;
+}
+
+/** Aplica la preferencia Efectos al ambiente que esté sonando (se llama al cambiarla). */
+export function aplicarPreferenciaEfectos(): void {
+  ajustar();
 }
 
 /** Silencia el ambiente mientras está abierto el menú de pausa. */

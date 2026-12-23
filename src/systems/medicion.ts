@@ -18,3 +18,13 @@ export function medirPista(mision: string, paso: string, nivel: 'suave' | 'concr
 export function medirViaje(desde: string, hasta: string) {
   registrarEvento('viaje', { desde, hasta });
 }
+
+/** Arrancó la pantalla final (el jugador terminó el juego, o la vuelve a ver con Loquillo). */
+export function medirFinal() {
+  registrarEvento('final');
+}
+
+/** Se guardó la foto del final. */
+export function medirFotoGuardada() {
+  registrarEvento('foto_guardada');
+}

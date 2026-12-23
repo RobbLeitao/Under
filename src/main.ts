@@ -15,6 +15,8 @@ import { ShowMoleClub } from './scenes/ShowMoleClub';
 import { Phone } from './scenes/Phone';
 import { Pausa } from './scenes/Pausa';
 import { Mapa } from './scenes/Mapa';
+import { Final } from './scenes/Final';
+import { Creditos } from './scenes/Creditos';
 import { ANCHO, ALTO } from './config';
 
 const config: Phaser.Types.Core.GameConfig = {
@@ -48,6 +50,8 @@ const config: Phaser.Types.Core.GameConfig = {
     Phone,
     Mapa,
     Pausa,
+    Final,
+    Creditos,
   ],
 };
 

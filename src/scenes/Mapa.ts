@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { menosMovimiento } from '../systems/preferencias';
 import { ANCHO, ALTO, ESCALA } from '../config';
 import { LUGARES, MAPA, MS_PAUSA_VEHICULO, TEXTOS_MAPA, VEHICULOS, type LugarMapa, type Vehiculo } from '../data/mapa';
 import { lugarCerrado, misionEnCurso, progresoJugador } from '../systems/mapa';
@@ -43,7 +44,6 @@ const MS_FUNDIDO = 400;
 /** Orden de las capas: el tránsito pasa por detrás del recuadro, de las etiquetas y de las columnas. */
 const CAPA = { fondo: 0, transito: 10, lugares: 20, recuadro: 30, etiquetas: 40, columnas: 50 };
 
-const reducirMovimiento = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** Unidades del mapa → píxeles de pantalla. */
 const px = (u: number) => X_MAPA + u * ESCALA;
@@ -150,7 +150,7 @@ export class Mapa extends Phaser.Scene {
    * lugar al azar para que el mapa no se abra vacío. Con reducir movimiento, quedan quietos.
    */
   private crearTransito() {
-    const quietos = reducirMovimiento();
+    const quietos = menosMovimiento();
     for (const datos of VEHICULOS) {
       const imagen = this.add.image(0, py(datos.y), datos.textura).setDepth(CAPA.transito).setFlipX(datos.sentido === -1);
       const x = quietos ? datos.xQuieto : Phaser.Math.FloatBetween(0, MAPA.ancho);

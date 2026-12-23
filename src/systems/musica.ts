@@ -1,9 +1,13 @@
 import Phaser from 'phaser';
 import { TEMAS } from '../data/temas';
+import { musicaActiva } from './preferencias';
 
 /**
  * Reproductor de la app Música. Usa el sonido global del juego, así que el tema
  * sigue sonando aunque se cierre el Phone. Los MP3 se cargan recién cuando se tocan.
+ *
+ * Todo lo que suena acá son temas de las bandas: respeta la preferencia Música (los ruidos
+ * del juego van por Efectos, en ambiente.ts y voz.ts).
  */
 let actual: { clave: string; sonido: Phaser.Sound.BaseSound } | null = null;
 
@@ -50,7 +54,7 @@ export async function alternar(escena: Phaser.Scene, tema: string): Promise<void
   actual = null;
 
   if (!(await cargarTema(escena, tema))) return;
-  const sonido = escena.sound.add(claveAudio(tema));
+  const sonido = escena.sound.add(claveAudio(tema), { mute: !musicaActiva() });
   sonido.once(Phaser.Sound.Events.COMPLETE, () => sonido.stop());
   actual = { clave: tema, sonido };
   sonido.play();
@@ -76,9 +80,9 @@ export async function tocarFragmento(
 
   const duracion = opciones.duracion;
   const bucle = duracion === undefined;
-  const sonido = escena.sound.add(claveAudio(tema), { volume: 0, loop: bucle }) as Phaser.Sound.WebAudioSound;
+  const sonido = escena.sound.add(claveAudio(tema), { volume: 0, loop: bucle, mute: !musicaActiva() }) as Phaser.Sound.WebAudioSound;
   fragmento = { sonido };
-  sonido.play({ seek: opciones.desde, volume: 0, loop: bucle });
+  sonido.play({ seek: opciones.desde, volume: 0, loop: bucle, mute: !musicaActiva() });
   fragmento.fundido = escena.tweens.add({ targets: sonido, volume: opciones.volumen, duration: MS_FUNDIDO });
   if (duracion === undefined) return;
   escena.time.delayedCall(Math.max(0, duracion * 1000 - MS_FUNDIDO), () => {
@@ -104,6 +108,14 @@ export function cortarFragmento() {
   fragmento.sonido.stop();
   fragmento.sonido.destroy();
   fragmento = null;
+}
+
+/** Aplica la preferencia Música a lo que esté sonando (se llama al cambiarla). */
+export function aplicarPreferenciaMusica() {
+  const mute = !musicaActiva();
+  for (const s of [actual?.sonido, fragmento?.sonido]) {
+    if (s && 'setMute' in s) (s as Phaser.Sound.WebAudioSound).setMute(mute);
+  }
 }
 
 /** Pausa el tema del Phone si está sonando (por ejemplo, para que se escuche el show). */

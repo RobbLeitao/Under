@@ -3,6 +3,7 @@ import { ANCHO, ESCALA } from '../config';
 import { DIALOGOS } from '../data/dialogos';
 import type { Show } from '../data/shows';
 import { cortarFragmento, pausarReproductor, tocarFragmento } from '../systems/musica';
+import { menosMovimiento } from '../systems/preferencias';
 import { crearBoton } from '../ui/Boton';
 import { reproducirDialogo } from '../ui/Vineta';
 
@@ -17,11 +18,6 @@ const MS_MINIMO_ENTRE_DESTELLOS = 1000 / 3;
 const ALFA_DESTELLO = 0.28;
 const MS_SUBE = 70;
 const MS_BAJA = 220;
-
-/** El dispositivo pide reducir movimiento: sin flash. */
-function reducirMovimiento(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-}
 
 /**
  * Un show en Vorterix (misión 3): escena corta y sin control, armada con los datos de
@@ -62,7 +58,8 @@ export abstract class ShowVorterix extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => cortarFragmento());
     void tocarFragmento(this, show.musica.tema, show.musica).then(() => {
       if (this.terminando) return;
-      if (!reducirMovimiento()) this.flash();
+      // Con Menos movimiento (o si el dispositivo lo pide), sin flash.
+      if (!menosMovimiento()) this.flash();
     });
 
     void this.saludo(cantantes);

@@ -9,7 +9,7 @@ movimiento que jugador-camina (4 cuadros, en fila):
   3:     lo mismo con el pie izquierdo.
 
 Uso (desde la raíz del repo, con Pillow instalado):
-  python scripts/generar-caminar.py
+  python scripts/generar-caminar.py [personaje ...]   (sin nombres, todos)
 
 Lee el primer cuadro de la hoja de hablar (que es el personaje quieto, con el mismo margen
 de 3 unidades a cada lado y 2 arriba) y escribe en public/assets/sprites/anim/ el PNG a
@@ -30,6 +30,11 @@ PERSONAJES = {
     'nikola-pasamontanas': dict(quieto='nikola-pasamontanas-habla', ancho=28, alto=53,
                                 centro=14, separar=41, pies=48,
                                 brazos=(27, 36), brazo_izq=(4, 7), brazo_der=(21, 24)),
+    # Jota de público (sin el bajo), para la foto del final: el pelo largo le tapa los hombros,
+    # así que solo se mueven los antebrazos y las manos.
+    'jota-publico': dict(quieto='jota-publico-habla', ancho=26, alto=53,
+                         centro=13, separar=36, pies=49,
+                         brazos=(27, 35), brazo_izq=(3, 6), brazo_der=(20, 23)),
 }
 
 VACIO = (0, 0, 0, 0)
@@ -98,7 +103,9 @@ def svg(hoja):
             + ''.join(rects) + '\n</svg>\n')
 
 
-for nombre, c in PERSONAJES.items():
+import sys
+elegidos = sys.argv[1:] or list(PERSONAJES)
+for nombre, c in ((n, PERSONAJES[n]) for n in elegidos):
     base = leer_quieto(c['quieto'], c['ancho'], c['alto'])
     cuadros = [paso_largo(base, c), pie_en_el_aire(base, c, True),
                paso_largo(base, c), pie_en_el_aire(base, c, False)]

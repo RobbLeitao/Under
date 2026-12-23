@@ -3,6 +3,7 @@ import { ESCALA } from '../config';
 import { PLAZA_MITRE } from '../data/escenas';
 import { PROLOGO } from '../data/misiones/prologo';
 import { poseSkater, SKATERS, type Skater } from '../data/plaza';
+import { menosMovimiento } from '../systems/preferencias';
 import { EscenaJuego } from './EscenaJuego';
 
 /**
@@ -21,7 +22,7 @@ const MS_FESTEJO = 2000;
  */
 export class PlazaMitre extends EscenaJuego {
   private skaters: { sprite: Phaser.GameObjects.Sprite; datos: Skater }[] = [];
-  /** Con `prefers-reduced-motion`, los skaters se quedan quietos al principio de su vuelta. */
+  /** Con Menos movimiento (o `prefers-reduced-motion`), los skaters se quedan quietos al principio de su vuelta. */
   private quietos = false;
 
   constructor() {
@@ -30,7 +31,7 @@ export class PlazaMitre extends EscenaJuego {
 
   create() {
     super.create();
-    this.quietos = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    this.quietos = menosMovimiento();
     this.skaters = SKATERS.map((datos) => ({
       sprite: this.add.sprite(0, 0, datos.textura, 0).setOrigin(0).setDepth(PROFUNDIDAD_SKATERS),
       datos,
@@ -43,8 +44,15 @@ export class PlazaMitre extends EscenaJuego {
     if (!this.quietos) this.moverSkaters(tiempo);
   }
 
+  /**
+   * Con todo cumplido, Loquillo dice el final y el jugador festeja; después, la pantalla final
+   * (se puede volver a ver hablándole otra vez).
+   */
   protected async secuencia(nombre: string) {
-    if (nombre === 'festejo') await this.automatico(this.festejar());
+    if (nombre !== 'festejo') return;
+    await this.automatico(this.festejar());
+    const jugador = { x: Math.round(this.pies.x / ESCALA), y: Math.round(this.pies.y / ESCALA) };
+    await this.automatico(this.fundirA('Final', { jugador }));
   }
 
   /** El jugador festeja un rato y vuelve a quedarse quieto. */
