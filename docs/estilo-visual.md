@@ -247,11 +247,30 @@ Una app del Phone que se abre a pantalla completa. Diseño en el canvas, en los 
   - **Izquierda, VOS:** {jugador} y barras de misiones, figuritas, temas y lugares.
   - **Derecha:** misión en curso (nombre y una línea), el botón Pista (`#2B1D3A` con borde dorado) y Cerrar mapa, abajo.
 - **Tránsito:** vehículos vistos desde arriba, mirando a la derecha; hacia la izquierda se espejan.
-  - **Los vehículos:** `colectivo.svg` (20x4, blanco y azul), `camioneta-nube.svg` (11x4, amarilla y verde) y `auto-rojo.svg` (7x3).
+  - **Los vehículos:** `colectivo.svg` (20x4, blanco y bordó, como el 523), `camioneta-nube.svg` (11x4, amarilla y verde) y `auto-rojo.svg` (7x3).
   - **Por dónde andan:** van por la derecha, en la calle de arriba (hacia la derecha en y 41,5; hacia la izquierda en y 39) y en la costanera (hacia la izquierda en y 147,5; hacia la derecha en y 150,5).
   - **Cómo se mueven:** entran y salen por los bordes del mapa, por detrás de las columnas, y pasan por detrás del recuadro y de las etiquetas.
   - **En el diseño:** el colectivo va por arriba hacia la derecha (unas 18 unidades por segundo), el auto por arriba hacia la izquierda (36 por segundo) y la camioneta de Nube por la costanera hacia la izquierda (23 por segundo).
   - **Sin movimiento:** se quedan quietos con `prefers-reduced-motion`.
+
+## Vida en pantallas: el tránsito
+
+Bocetos en `assets/bocetos/transito-*.png`; tableros "Vida en pantallas" del canvas (el de la esquina está animado). Los vehículos se generan con `scripts/vehiculos.py` (mapas de píxeles con el contorno de siempre) y quedan en `public/assets/transito/`.
+
+- **Cómo se ven:** de costado, mirando a la izquierda, con contorno `#140F1C`. Hacia la derecha se espejan, salvo el 523, que tiene una versión para cada lado (`-izq` y `-der`) para que el número nunca quede al revés. Cada uno tiene dos cuadros (`-1` y `-2`) que se alternan mientras anda: las ruedas giran y la bici pedalea.
+- **Dónde andan:** por la calle, con la base de la imagen (las ruedas) en y 138, como la camioneta de Nube. Tapan todo lo que está en la vereda.
+
+| Vehículo | Archivos | Tamaño (unidades) | Velocidad (u/s) | Cambio de cuadro |
+| --- | --- | --- | --- | --- |
+| Colectivo 523 | `colectivo-523-izq-1/2.svg`, `colectivo-523-der-1/2.svg` | 206x80 | 60 | 130 ms |
+| Darío en su chopper | `moto-dario-1/2.svg` | 72x54 | 90 | 100 ms |
+| Auto rojo | `auto-rojo-1/2.svg` | 94x45 | 80 | 130 ms |
+| Flete | `flete-1/2.svg` | 135x68 | 55 | 130 ms |
+| Bici de reparto | `bici-reparto-1/2.svg` | 40x50 | 32 | 220 ms |
+
+- **El 523 en la parada:** en la esquina de El Bunker, yendo hacia la izquierda, frena con la x de la imagen en 10 (la puerta delantera queda frente a la parada), espera 2,5 segundos y sigue. Frena y arranca en medio segundo, sin saltos.
+- **Sorteo:** cada pasada elige vehículo con estos pesos: auto 3, 523 2, flete 2, bici 2, Darío 1 (más o menos una de cada diez).
+- **El colectivo del mapa** (`public/assets/mapa/colectivo.svg`) pasó a blanco y bordó, como el 523.
 
 ## El menú de inicio
 
