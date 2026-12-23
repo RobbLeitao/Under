@@ -272,6 +272,26 @@ Bocetos en `assets/bocetos/transito-*.png`; tableros "Vida en pantallas" del can
 - **Sorteo:** cada pasada elige vehículo con estos pesos: auto 3, 523 4, flete 2, bici 2, Darío 1. El 523 pasa solo por la esquina de El Bunker (avenida Independencia): ahí sale una de cada tres pasadas y Darío una de cada doce; en las otras escenas, Darío sale una de cada ocho.
 - **El colectivo del mapa** (`public/assets/mapa/colectivo.svg`) pasó a blanco y bordó, como el 523.
 
+## Vida en pantallas: la gente y los perros
+
+Bocetos en `assets/bocetos/gente-*.png`; tableros "Vida en pantallas · la gente y los perros" del canvas (el de la esquina está animado). Se generan con `scripts/peatones.py`: mapas de píxeles con el contorno de color y la hoja de caminar con el mismo esquema de 4 cuadros que `generar-caminar.py`.
+
+- **La gente:** de frente y cabezona, con margen de 3 unidades a los costados y 2 arriba, como las hojas de hablar. Los pies van en la base de la imagen. Hacia la derecha se espejan.
+- **Los perros:** de costado, mirando a la izquierda, como el perro de la esquina; trotan con 4 cuadros de patas.
+- **Dónde caminan:** por el fondo de la vereda, con los pies una unidad por detrás del borde de atrás de la zona caminable de cada escena (`zonaCaminable.yMin - 1`). Así quedan detrás de todo lo que se ordena por los pies.
+
+| Quién | Quieto | Hoja de caminar | Tamaño (unidades) | Velocidad (u/s) | Por cuadro |
+| --- | --- | --- | --- | --- | --- |
+| La del changuito | `peaton-senora.svg` | `peaton-senora-camina.png` | 32x49 | 12 | 190 ms |
+| El del mate | `peaton-mate.svg` | `peaton-mate-camina.png` | 24x50 | 15 | 170 ms |
+| El del celular | `peaton-celular.svg` | `peaton-celular-camina.png` | 24x50 | 11 | 205 ms |
+| La piba metalera | `peaton-metalera.svg` | `peaton-metalera-camina.png` | 24x49 | 20 | 140 ms |
+| El perro negro | `perro-negro.svg` | `perro-negro-camina.png` | 30x16 | 34 | 85 ms |
+| El salchicha | `perro-salchicha.svg` | `perro-salchicha-camina.png` | 30x12 | 24 | 75 ms |
+
+- **Sorteo:** cada persona pesa 2 y cada perro 1. No sale uno que ya está en pantalla.
+- **Detalles:** el changuito de la señora rueda con ella (no se mueve con las piernas); la pantalla del celular le ilumina la cara al que la mira.
+
 ## El menú de inicio
 
 Bocetos en `assets/bocetos/inicio-*.png`; tableros "Inicio" del canvas.
