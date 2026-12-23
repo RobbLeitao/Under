@@ -90,9 +90,11 @@ export class VeredaVorterix extends EscenaJuego {
     if (!estacionada?.visible) return;
     const camioneta = new Camioneta(this, ['camioneta-abismal-1', 'camioneta-abismal-2']);
     estacionada.setVisible(false);
+    this.ocuparCalle('camioneta-abismal');
     registrarPasada();
     await camioneta.andar(estacionada.x / ESCALA, Camioneta.afuera('derecha'), 'Quad.easeIn');
     camioneta.esconder();
+    this.liberarCalle();
     registrarPasada();
   }
 }

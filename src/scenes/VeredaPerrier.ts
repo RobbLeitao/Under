@@ -78,8 +78,10 @@ export class VeredaPerrier extends EscenaJuego {
     if (!nube) return;
     const camioneta = new Camioneta(this);
 
-    // Llega y estaciona.
+    // Llega y estaciona. Desde que llega hasta que se va, la calle es suya: no pasa otro vehículo.
     await this.paso();
+    await this.tomarCalle('camioneta-nube', true);
+    this.seguir();
     registrarPasada();
     await camioneta.andar(Camioneta.afuera(v.entraPor), v.xEstacionada, 'Quad.easeOut');
     this.seguir();
@@ -124,6 +126,7 @@ export class VeredaPerrier extends EscenaJuego {
     await camioneta.andar(v.xEstacionada, Camioneta.afuera(v.seVaPor), 'Quad.easeIn');
     this.seguir();
     camioneta.esconder();
+    this.liberarCalle();
     registrarPasada();
   }
 

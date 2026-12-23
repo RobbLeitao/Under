@@ -19,7 +19,10 @@ import { BarraAcciones } from '../ui/BarraAcciones';
 import { reproducirDialogo } from '../ui/Vineta';
 import { mostrarMisionCumplida } from '../ui/PanelMision';
 import { NUBE } from '../data/nube';
+import { TRANSITO, VEHICULOS, sortearVehiculo, type DatosVehiculo } from '../data/transito';
+import { menosMovimiento } from '../systems/preferencias';
 import { Camioneta, msHastaPoderPasar, registrarPasada } from './Camioneta';
+import { Vehiculo } from './Vehiculo';
 
 /** Velocidad del jugador, en píxeles por segundo. */
 const VELOCIDAD = 260;
@@ -164,6 +167,8 @@ export abstract class EscenaJuego extends Phaser.Scene {
    * el que los reemplaza pasea y solo entra al llegar a la escena (Nikola, al terminar la misión 1).
    */
   private quedan = new Set<string>();
+  /** Quién está en la calle (un vehículo del tránsito o una camioneta): pasan de a uno. */
+  private enLaCalle: string | null = null;
 
   protected constructor(
     protected readonly datos: DatosEscena,
@@ -196,6 +201,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.avisoBorde = null;
     this.enCharla = new Set();
     this.quedan = new Set();
+    this.enLaCalle = null;
   }
 
   create() {
@@ -305,9 +311,11 @@ export abstract class EscenaJuego extends Phaser.Scene {
     }
     this.actualizarApariencias();
 
-    // Ambiente de calle: rumor de fondo y, cada tanto, un auto. Adentro (el backstage), no.
-    if (!this.datos.interior) {
-      iniciarAmbiente(this);
+    // Ambiente de calle: rumor de fondo y, cada tanto, un auto que se oye pasar. Adentro (el
+    // backstage), no. Donde los autos se ven pasar (el tránsito), suena cada uno al pasar.
+    const hayTransito = this.datos.camioneta !== undefined && !menosMovimiento();
+    if (!this.datos.interior) iniciarAmbiente(this);
+    if (!this.datos.interior && !hayTransito) {
       const programarAuto = () =>
         this.time.delayedCall(entre(MS_ENTRE_AUTOS), () => {
           pasaUnAuto();
@@ -316,6 +324,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
       programarAuto();
     }
     if (this.datos.camioneta === 'pasa') this.programarCamioneta();
+    if (hayTransito) this.programarTransito();
     this.tocarMusicaFondo();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       detenerAmbiente();
@@ -375,7 +384,9 @@ export abstract class EscenaJuego extends Phaser.Scene {
     const pasar = async () => {
       if (msHastaPoderPasar() > 0 && !apurada) return programar();
       // Con algo estacionado en la calle (la camioneta de Abismal), no pasa: se la llevaría puesta.
-      if (this.decorados.some((d) => d.imagen.visible && d.datos.base >= NUBE.camioneta.yRuedas)) return programar();
+      if (this.hayEstacionado()) return programar();
+      // De a uno: si pasa un vehículo, espera a que termine.
+      await this.tomarCalle('camioneta-nube', false);
       const deIzquierda = Math.random() < 0.5;
       const desde = Camioneta.afuera(deIzquierda ? 'izquierda' : 'derecha');
       const hasta = Camioneta.afuera(deIzquierda ? 'derecha' : 'izquierda');
@@ -383,10 +394,115 @@ export abstract class EscenaJuego extends Phaser.Scene {
       pasaUnAuto({ deIzquierda, duracion: Camioneta.duracion(desde, hasta) / 1000 });
       await camioneta.andar(desde, hasta);
       camioneta.esconder();
+      this.liberarCalle();
       registrarPasada();
       programar();
     };
     programar(true);
+  }
+
+  /**
+   * El tránsito (data/transito.ts): cada tanto pasa un vehículo sorteado de un borde al otro,
+   * en un sentido al azar. De a uno, contando la camioneta de Nube; no arranca durante un
+   * diálogo, una pista o una escena automática (el que ya pasa, termina), ni con algo
+   * estacionado en la calle.
+   */
+  private programarTransito() {
+    // Solo en desarrollo: ?transito hace que pase uno enseguida; ?transito=moto-dario, siempre ese.
+    const parametros = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
+    const elegido = VEHICULOS.find((v) => v.clave === parametros?.get('transito'));
+    const apurado = parametros?.has('transito') ?? false;
+    const vehiculos = new Map<string, Vehiculo>();
+    const programar = (ms = entre(TRANSITO.msEntre)) => this.time.delayedCall(ms, () => void pasar());
+    const pasar = async () => {
+      if (menosMovimiento()) return programar();
+      // Con la calle ocupada (otro vehículo, una camioneta estacionada), se vuelve a sortear la espera.
+      if (!this.calleLibre()) return programar();
+      await this.tomarCalle('transito', true);
+      const datos = elegido ?? sortearVehiculo();
+      let vehiculo = vehiculos.get(datos.clave);
+      if (!vehiculo) {
+        vehiculo = new Vehiculo(this, { ...datos, yRuedas: TRANSITO.yRuedas });
+        vehiculos.set(datos.clave, vehiculo);
+      }
+      await this.pasarVehiculo(datos, vehiculo);
+      this.liberarCalle();
+      programar();
+    };
+    programar(apurado ? 1000 : undefined);
+  }
+
+  /** Una pasada de un vehículo, con su ruido. El 523 frena en la parada si le toca (data/transito.ts). */
+  private async pasarVehiculo(datos: DatosVehiculo, vehiculo: Vehiculo) {
+    const haciaDerecha = Math.random() < 0.5;
+    const desde = vehiculo.afuera(haciaDerecha ? 'izquierda' : 'derecha');
+    const hasta = vehiculo.afuera(haciaDerecha ? 'derecha' : 'izquierda');
+    const sonar = (ms: number) => {
+      if (datos.suena) pasaUnAuto({ deIzquierda: haciaDerecha, duracion: ms / 1000 });
+    };
+    const p = datos.parada;
+    if (!p || p.escena !== this.datos.clave || p.hacia !== (haciaDerecha ? 'derecha' : 'izquierda')) {
+      sonar(vehiculo.duracion(desde, hasta));
+      await vehiculo.andar(desde, hasta);
+    } else {
+      // Frena y arranca en msFrenar, sin saltos: al frenar parejo recorre la mitad que a velocidad plena.
+      const sentido = haciaDerecha ? 1 : -1;
+      const tramo = (datos.velocidad * p.msFrenar) / 2000;
+      const antes = p.x - sentido * tramo;
+      const despues = p.x + sentido * tramo;
+      sonar(vehiculo.duracion(desde, antes) + p.msFrenar);
+      await vehiculo.andar(desde, antes);
+      await vehiculo.andar(antes, p.x, 'Quad.easeOut', p.msFrenar);
+      await vehiculo.quieto(p.msEspera);
+      sonar(p.msFrenar + vehiculo.duracion(despues, hasta));
+      await vehiculo.andar(p.x, despues, 'Quad.easeIn', p.msFrenar);
+      await vehiculo.andar(despues, hasta);
+    }
+    vehiculo.esconder();
+  }
+
+  /** Hay algo estacionado en la calle (la camioneta de Abismal): no pasa nadie. */
+  private hayEstacionado() {
+    return this.decorados.some((d) => d.imagen.visible && d.datos.base >= TRANSITO.yRuedas);
+  }
+
+  /** Nadie anda por la calle ni hay nada estacionado. */
+  protected calleLibre() {
+    return this.enLaCalle === null && !this.hayEstacionado();
+  }
+
+  /**
+   * Se cumple cuando `quien` ya tiene la calle para él: libre y, con `conEscenaLibre`, sin
+   * diálogo, pista ni escena automática. La ocupa en el mismo momento en que la ve libre, así
+   * dos que esperan no salen juntos. Si el jugador se va antes, no se cumple nunca.
+   */
+  protected tomarCalle(quien: string, conEscenaLibre: boolean): Promise<void> {
+    const puede = () => this.calleLibre() && (!conEscenaLibre || this.libre());
+    if (puede()) {
+      this.enLaCalle = quien;
+      return Promise.resolve();
+    }
+    return new Promise((resolver) => {
+      const revision = this.time.addEvent({
+        delay: MS_REVISAR_LIBRE,
+        loop: true,
+        callback: () => {
+          if (!puede()) return;
+          revision.remove();
+          this.enLaCalle = quien;
+          resolver();
+        },
+      });
+    });
+  }
+
+  /** Ocupa la calle sin esperar (la camioneta de Abismal, que arranca desde donde estaba estacionada). */
+  protected ocuparCalle(quien: string) {
+    this.enLaCalle = quien;
+  }
+
+  protected liberarCalle() {
+    this.enLaCalle = null;
   }
 
   /**
