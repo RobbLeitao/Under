@@ -277,6 +277,21 @@ Decidido con Rob (23/12). Es la primera parte de la vida en las pantallas; despu
 - **Cuándo no pasa:** con algo estacionado en la calle (la camioneta de Abismal, o la de Nube en Perrier) y con Menos movimiento.
 - **No se tocan:** son parte del fondo. No tienen Mirar ni Hablar y no frenan al jugador.
 
+### La gente y los perros
+
+Decidido con Rob (23/12). Diseño en el canvas, en los tableros "Vida en pantallas · la gente y los perros".
+
+- **Quiénes:** gente genérica e inventada, de frente y cabezona como el resto: la señora del changuito, el del mate, el del celular y la piba metalera. Y dos perros: un callejero negro y un salchicha.
+- **Por dónde:** por el fondo de la vereda, de un borde al otro, en las veredas y en la Plaza Mitre. Quedan detrás de todos: personajes, parada y farola. No ocupan lugar y no frenan al jugador.
+- **Ritmo:** como mucho dos a la vez, cada uno a su paso. Uno nuevo sale entre 6 y 15 segundos después del anterior. Los perros salen menos que la gente. Con Menos movimiento no sale nadie.
+- **Se pueden mirar** (un pequeño easter egg): Mirar dice una frase al azar de las suyas, y el jugador no camina hacia ellos ni los frena. Hablar responde "Va en la suya, mejor no lo freno." y Agarrar, "Ni ahí." Si un toque cae sobre ellos y sobre algo de la escena, gana lo de la escena. Frases (borrador a revisar):
+  - **La del changuito:** "Una señora con su changuito. Seguro viene de la feria." / "Lleva el changuito lleno. Mejor no meterse en su camino."
+  - **El del mate:** "Un señor con su mate. Ni lo mires, no te va a convidar." / "Termo bajo el brazo y mate en la mano. Un clásico."
+  - **El del celular:** "Va mirando el celular. Si no levanta la vista, se come la farola." / "Ni se dio cuenta de que existo."
+  - **La piba metalera:** "Una piba metalera. Buena remera." / "Seguro va para un show. Capaz que nos cruzamos ahí."
+  - **El perro negro:** "Un perro negro, trotando como si llegara tarde a algo." / "Callejero y feliz."
+  - **El salchicha:** "Un salchicha. Las patas no le dan, pero le pone onda." / "Es más largo que el changuito de la señora."
+
 ## Personajes después de su misión (NPC)
 
 Cuando un personaje cumple su misión, queda en la calle como NPC (decidido con Rob el 23/12). Si le hablás, dice una línea de agradecimiento al azar y después una pista hacia lo que sigue. Lo que pida una misión en curso gana: si una misión necesita al personaje en otro lugar, aparece ahí y no como NPC.
