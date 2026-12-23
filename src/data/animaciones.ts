@@ -41,8 +41,10 @@ export const ANIMACIONES: Animacion[] = [
   // Jota (Exiliado): camina sin balancear los brazos porque sostiene el bajo. Nunca se espeja.
   { clave: 'jota-camina', ancho: 42, alto: 53, cuadros: 4, fps: 7 },
   { clave: 'jota-habla', ancho: 42, alto: 53, cuadros: 3, fps: 4 },
-  // Misión 3. Jota, de público en la fila de Vorterix (sin el bajo): solo habla.
+  // Misión 3. Jota, de público en la fila de Vorterix (sin el bajo). Camina recién en la foto
+  // del final (hoja de scripts/generar-caminar.py).
   { clave: 'jota-publico-habla', ancho: 26, alto: 53, cuadros: 3, fps: 4 },
+  { clave: 'jota-publico-camina', ancho: 26, alto: 53, cuadros: 4, fps: 7 },
   // FAT (Kainoas) y El S (Avtomata). Las hojas -salta tienen 10 filas más arriba para el salto:
   // los pies quedan en la misma línea que en el sprite base. Se usan en bucle en los shows.
   { clave: 'fat-camina', ancho: 32, alto: 57, cuadros: 4, fps: 7 },

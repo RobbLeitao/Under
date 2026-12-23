@@ -5,7 +5,6 @@ import { BANDAS } from '../data/bandas';
 import { OBJETOS } from '../data/objetos';
 import { inventario } from '../systems/inventario';
 import { iniciarEstado, reiniciarPartida } from '../systems/estado';
-import { sonidoActivo } from '../systems/preferencias';
 
 /** Sprites en SVG con su tamaño en unidades; se rasterizan ya escalados x4. */
 const SPRITES: Record<string, { archivo: string; ancho: number; alto: number }> = {
@@ -100,6 +99,11 @@ const MAPA: Record<string, { archivo: string; ancho: number; alto: number }> = {
   'mapa-auto-rojo': { archivo: 'auto-rojo.svg', ancho: 7, alto: 3 },
 };
 
+/** El menú de inicio: la silueta de Mar del Plata (320x44 unidades, se rasteriza a x4). */
+const INICIO: Record<string, { archivo: string; ancho: number; alto: number }> = {
+  skyline: { archivo: 'skyline.svg', ancho: 320, alto: 44 },
+};
+
 /** Los íconos del inventario miden 16x16 unidades. */
 const LADO_ICONO = 16;
 
@@ -118,6 +122,9 @@ export class Preload extends Phaser.Scene {
     }
     for (const [clave, i] of Object.entries(INTERFAZ)) {
       this.load.svg(clave, `assets/ui/${i.archivo}`, { width: i.ancho * ESCALA, height: i.alto * ESCALA });
+    }
+    for (const [clave, i] of Object.entries(INICIO)) {
+      this.load.svg(clave, `assets/inicio/${i.archivo}`, { width: i.ancho * ESCALA, height: i.alto * ESCALA });
     }
     for (const [clave, m] of Object.entries(MAPA)) {
       this.load.svg(clave, `assets/mapa/${m.archivo}`, { width: m.ancho * ESCALA, height: m.alto * ESCALA });
@@ -157,7 +164,6 @@ export class Preload extends Phaser.Scene {
       });
     }
     iniciarEstado();
-    this.sound.mute = !sonidoActivo();
 
     // Solo en desarrollo: ?reiniciar borra el progreso, ?objetos=a,b carga esos objetos
     // en el inventario y ?escena=Clave arranca directo en esa escena.

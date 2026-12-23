@@ -23,6 +23,8 @@ export interface LugarMapa {
   foto?: string;
   /** Qué es el lugar, en una línea. */
   linea: string;
+  /** Dónde quedó el jugador, para la línea de avance del inicio ("en la Plaza Mitre"). */
+  donde: string;
   /** Rectángulo tocable, sobre el dibujo del lugar en el fondo. */
   rect: Rect;
   /** Dónde va el borde de arriba de la etiqueta (unidades). */
@@ -34,6 +36,7 @@ export const LUGARES: LugarMapa[] = [
   {
     clave: 'bunker',
     nombre: 'El Bunker',
+    donde: 'en la esquina de El Bunker',
     escena: 'EsquinaBunker',
     foto: 'fondo-esquina-el-bunker',
     linea: 'La sala de ensayo de la cuadra, al lado del kiosco.',
@@ -43,6 +46,7 @@ export const LUGARES: LugarMapa[] = [
   {
     clave: 'perrier',
     nombre: 'Vinoteca Perrier',
+    donde: 'en la vereda de Perrier',
     escena: 'VeredaPerrier',
     foto: 'fondo-vereda-perrier',
     linea: 'La vinoteca y bar de Nube. Al fondo tiene un salón donde tocan bandas.',
@@ -52,6 +56,7 @@ export const LUGARES: LugarMapa[] = [
   {
     clave: 'plaza-mitre',
     nombre: 'Plaza Mitre',
+    donde: 'en la Plaza Mitre',
     escena: 'PlazaMitre',
     foto: 'fondo-plaza-mitre',
     linea: 'La plaza del centro, con skatepark y calesita.',
@@ -61,6 +66,7 @@ export const LUGARES: LugarMapa[] = [
   {
     clave: 'vorterix',
     nombre: 'Vorterix',
+    donde: 'en la vereda de Vorterix',
     escena: 'VeredaVorterix',
     foto: 'fondo-vereda-vorterix',
     linea: 'El teatro de la ciudad donde tocan las bandas grandes.',
@@ -70,6 +76,7 @@ export const LUGARES: LugarMapa[] = [
   {
     clave: 'mole-club',
     nombre: 'Mole Club',
+    donde: 'en Mole Club',
     escena: 'VeredaMoleClub',
     foto: 'fondo-vereda-mole-club',
     linea: 'Un lugar nuevo y chico, al lado de Vorterix.',
@@ -77,6 +84,14 @@ export const LUGARES: LugarMapa[] = [
     yEtiqueta: 137,
   },
 ];
+
+/**
+ * Escenas que no son un lugar del mapa (los interiores), con cómo se dicen en la línea de
+ * avance del inicio.
+ */
+export const DONDE_INTERIORES: Record<string, string> = {
+  BackstageVorterix: 'en el backstage de Vorterix',
+};
 
 /** Medidas del mapa y de lo que va encima (unidades del mapa). */
 export const MAPA = {

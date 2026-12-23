@@ -1,16 +1,17 @@
 import Phaser from 'phaser';
 import type { Hablante } from '../data/dialogos';
+import { efectosActivos } from './preferencias';
 
 /**
  * Balbuceo de los diálogos: blips cortos sintetizados con Web Audio,
- * con un tono base por personaje. No usa archivos de audio.
+ * con un tono base por personaje. No usa archivos de audio. Es un efecto: se apaga con Efectos.
  *
  * La voz rasposa (Nube) suma a la onda cuadrada una de sierra apenas desafinada, que la
  * hace áspera, y cae un poco de tono en cada blip, como un carraspeo.
  */
 export function balbucear(escena: Phaser.Scene, tono: number, voz?: Hablante['voz']): void {
   const sonido = escena.sound;
-  if (!(sonido instanceof Phaser.Sound.WebAudioSoundManager) || sonido.locked || sonido.mute) return;
+  if (!(sonido instanceof Phaser.Sound.WebAudioSoundManager) || sonido.locked || sonido.mute || !efectosActivos()) return;
 
   const contexto = sonido.context;
   const ahora = contexto.currentTime;
