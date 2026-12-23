@@ -141,8 +141,7 @@ export const MISION_4: Mision = {
       efectos: FINAL,
       secuencia: 'show-abismal',
     },
-    // Después del show, El Peke repite su despedida.
-    { punto: 'peke', accion: 'hablar', si: { con: ['mision4-completa'] }, respuesta: { dialogo: 'peke-despedida' } },
+    // Después del show, El Peke habla como NPC (data/escenas.ts, reglas de Mole Club).
     // Paso 6: lo que falta.
     {
       punto: 'peke',

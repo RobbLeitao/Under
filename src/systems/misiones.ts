@@ -33,7 +33,9 @@ export function aplicarEfectos(efectos: Efecto[] = []): string[] {
 /** Textura que le toca a un personaje según el avance (o la de base). */
 export function texturaDe(misiones: Mision[], personaje: string, base: string): string {
   for (const mision of misiones) {
-    const apariencia = mision.apariencias.find((a) => a.personaje === personaje && cumple(a.si));
+    const apariencia = mision.apariencias.find(
+      (a) => a.personaje === personaje && (!a.reemplaza || a.reemplaza === base) && cumple(a.si),
+    );
     if (apariencia) return apariencia.textura;
   }
   return base;

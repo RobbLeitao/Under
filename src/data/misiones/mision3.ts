@@ -104,7 +104,6 @@ export const MISION_3: Mision = {
     { punto: 'nikola', accion: 'hablar', respuesta: { dialogo: 'nikola-fila-despues' } },
 
     // Paso 4: El S da la credencial, pero solo a quien viene de parte de Jota.
-    { punto: 'el-s', accion: 'hablar', si: { con: ['mision3-completa'] }, respuesta: { dialogo: 'el-s-final' } },
     {
       punto: 'el-s',
       accion: 'hablar',
@@ -115,8 +114,7 @@ export const MISION_3: Mision = {
     { punto: 'el-s', accion: 'hablar', si: { sin: ['jota-fila-conto'] }, respuesta: { dialogo: 'el-s-quien-sos' } },
     { punto: 'el-s', accion: 'hablar', respuesta: { dialogo: 'el-s-despues' } },
 
-    // Después del show, FAT está en la vereda y repite su línea.
-    { punto: 'fat', accion: 'hablar', si: { con: ['mision3-completa'] }, respuesta: { dialogo: 'fat-final' } },
+    // Después del show, FAT y El S hablan como NPC (data/escenas.ts, reglas de Vorterix).
 
     // ---------- Segunda parte: la sorpresa (backstage) ----------
 

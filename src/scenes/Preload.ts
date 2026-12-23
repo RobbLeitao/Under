@@ -12,6 +12,9 @@ const SPRITES: Record<string, { archivo: string; ancho: number; alto: number }> 
   jugador: { archivo: 'jugador-metalero.svg', ancho: 20, alto: 49 },
   nikola: { archivo: 'nikola.svg', ancho: 22, alto: 51 },
   'nikola-pasamontanas': { archivo: 'nikola-pasamontanas.svg', ancho: 22, alto: 51 },
+  // De NPC, con el pasamontañas en la mano: del tamaño de sus hojas (3 unidades libres a los
+  // costados y 2 arriba), así los pies quedan en el mismo lugar.
+  'nikola-mano': { archivo: 'nikola-mano.svg', ancho: 28, alto: 53 },
   perro: { archivo: 'perro.svg', ancho: 26, alto: 15 },
   // Silueta del kiosquero, de la cintura para arriba, detrás del mostrador.
   kiosquero: { archivo: 'kiosquero.svg', ancho: 18, alto: 23 },

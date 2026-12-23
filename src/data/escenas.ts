@@ -3,6 +3,7 @@ import type { ClaveDialogo, ClaveHablante } from './dialogos';
 import type { Condicion, Regla } from './misiones/tipos';
 import { MISION4_EN_CURSO, MISION4_EN_MOLE, MISION4_EN_VORTERIX } from './misiones/mision4';
 import { ESCENA_PROLOGO, MARCA_PROLOGO } from './misiones/prologo';
+import type { ClaveNpc } from './npc';
 
 /**
  * Datos de cada escena. Todas las medidas van en unidades de la grilla de 320x140
@@ -25,7 +26,10 @@ export interface Personaje {
   /**
    * Si está, el personaje pasea solo de un lado al otro entre xMin y xMax (posición de los
    * pies), a `velocidad` unidades por segundo. Su zona tocable y su punto "acercarse" se
-   * mueven con él. Usa la animación <textura>-camina.
+   * mueven con él. Usa la animación <textura>-camina. Mientras el jugador lo tiene elegido o
+   * charla con él, se frena y lo mira. Solo entra al llegar a la escena: si a mitad de la visita
+   * el avance pide a este paseante en lugar del que estaba, el de antes se queda hasta que el
+   * jugador se va (Nikola sigue con el pasamontañas puesto después de la misión 1).
    */
   paseo?: { xMin: number; xMax: number; velocidad: number };
   /**
@@ -69,8 +73,11 @@ export interface Cartel {
   color: string;
 }
 
-/** Una frase que dice el jugador, o un diálogo de data/dialogos.ts. */
-export type Respuesta = string | { dialogo: ClaveDialogo };
+/**
+ * Una frase que dice el jugador, un diálogo de data/dialogos.ts o lo que dice un personaje
+ * después de su misión (data/npc.ts: un agradecimiento al azar y la pista).
+ */
+export type Respuesta = string | { dialogo: ClaveDialogo } | { npc: ClaveNpc };
 
 /** Algo que se puede tocar en la escena: un personaje o un objeto del fondo. */
 export interface PuntoInteres {
@@ -199,19 +206,28 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
       paseo: { xMin: 62, xMax: 150, velocidad: 9 },
       cuerpo: { mitadAncho: 11, mitadFondo: 3 },
     },
-    // Nikola está en la esquina mientras no participa de ninguna misión: en la 1 y la 2, entre
-    // la despedida de la 3 y el tributo, y después de la 4. En la 3 (la fila de Vorterix) y en la
-    // 4 (Vorterix y Mole Club) no está. Son tres entradas porque las condiciones no tienen "o".
-    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: { sin: ['mision2-completa'] } },
-    {
-      clave: 'nikola',
-      textura: 'nikola',
-      x: 198,
-      y: 116,
-      cuerpo: { mitadAncho: 7, mitadFondo: 3 },
-      si: { con: ['mision3-completa'], sin: ['vorterix-retirado'] },
-    },
-    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: { con: ['mole-retirado'] } },
+    // Misión 1: Nikola, quieto, buscando el pasamontañas. Al terminarla se lo pone y se queda así
+    // hasta que el jugador se va de la esquina.
+    { clave: 'nikola', textura: 'nikola', x: 198, y: 116, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: { sin: ['mision1-completa'] } },
+    // Después de la misión 1, de NPC: camina entre la parada y la puerta de El Bunker con el
+    // pasamontañas en la mano, sin meterse en el tramo del perro. Está mientras ninguna misión lo
+    // necesita en otro lado: no en la fila de Vorterix (misión 3) ni en la misión 4 (Vorterix y
+    // Mole Club). Son tres entradas porque las condiciones no tienen "o".
+    ...[
+      { con: ['mision1-completa'], sin: ['mision2-completa'] },
+      { con: ['mision3-completa'], sin: ['vorterix-retirado'] },
+      { con: ['mole-retirado'] },
+    ].map(
+      (si): Personaje => ({
+        clave: 'nikola',
+        textura: 'nikola-mano',
+        x: 198,
+        y: 116,
+        paseo: { xMin: 156, xMax: 226, velocidad: 9 },
+        cuerpo: { mitadAncho: 7, mitadFondo: 3 },
+        si,
+      }),
+    ),
     // El kiosquero: una silueta detrás del mostrador del kiosco (la tapa está en y 84). No camina
     // ni ocupa lugar en la vereda; al hablar gesticula con kiosquero-habla. Se toca con el kiosco.
     { clave: 'kiosquero', textura: 'kiosquero', x: 177, y: 84 },
@@ -330,8 +346,9 @@ export const ESQUINA_EL_BUNKER: DatosEscena = {
   anclas: {},
   salidas: { izquierda: 'PlazaMitre', derecha: 'VeredaPerrier' },
   camioneta: 'pasa',
-  // Cuando Nikola está en la esquina después de la misión 1, dice lo suyo, no lo de la misión 4.
-  reglas: [{ punto: 'nikola', accion: 'hablar', si: { con: ['mision1-completa'] }, respuesta: { dialogo: 'nikola-listo' } }],
+  // Después de la misión 1, Nikola habla como NPC. En la esquina solo está cuando ninguna misión
+  // lo necesita en otro lado (ver sus entradas en `personajes`).
+  reglas: [{ punto: 'nikola', accion: 'hablar', si: { con: ['mision1-completa'] }, respuesta: { npc: 'nikola' } }],
 };
 
 /** Marca de avance con la que la vereda de Perrier pasa a tener misión (flyer y ventanal encendido). */
@@ -342,6 +359,11 @@ const SIN_MISION: Condicion = { sin: ['mision1-completa'] };
  * en curso, así que la vereda vuelve a estar sin misión (ventanal apagado).
  */
 const DESPUES_DEL_SHOW: Condicion = { con: ['flyer-exiliado-retirado'] };
+/**
+ * Después de su misión, Raulo habla como NPC, salvo en la misión 4 (el Punk Fest), que pasa por
+ * Perrier. Dos condiciones porque no tienen "o".
+ */
+const RAULO_NPC: Condicion[] = [{ con: ['mision2-completa'], sin: ['vorterix-retirado'] }, { con: ['mision4-completa'] }];
 /** Jota está en la vereda desde que sale (paso 3) hasta que vuelve a entrar para el show. */
 const JOTA_EN_LA_VEREDA: Condicion = { con: ['jota-salio'], sin: ['jota-entro'] };
 
@@ -553,6 +575,7 @@ export const VEREDA_PERRIER: DatosEscena = {
     // Provisoria: no está en el guion. En la misión 4 el ventanal está encendido (el Punk Fest).
     { punto: 'ventanal', accion: 'mirar', si: MISION4_EN_CURSO, respuesta: 'Adentro no entra un alfiler. Puro punk.' },
     { punto: 'raulo', accion: 'hablar', si: SIN_MISION, respuesta: { dialogo: 'raulo-sin-mision' } },
+    ...RAULO_NPC.map((si): Regla => ({ punto: 'raulo', accion: 'hablar', si, respuesta: { npc: 'raulo' } })),
     { punto: 'ventanal', accion: 'mirar', si: SIN_MISION, respuesta: 'Está oscuro. No hay nadie.' },
     { punto: 'ventanal', accion: 'mirar', si: DESPUES_DEL_SHOW, respuesta: 'Está oscuro. No hay nadie.' },
   ],
@@ -574,6 +597,11 @@ const VORTERIX_DESPUES: Condicion = { con: ['mision4-completa'] };
 const VORTERIX_DESPEDIDA: Condicion = { con: ['mision3-completa'], sin: ['vorterix-retirado'] };
 /** Nikola, Jota y el patovica están hasta el show; después, la gente sale y ya no están. */
 const EN_LA_FILA: Condicion = { con: ['mision2-completa'], sin: ['mision3-completa'] };
+/**
+ * FAT y El S, de NPC: desde la despedida, y otra vez después de la misión 4 (durante la 4 manda
+ * su armado: FAT con El Peke y Nikola, El S no está). Dos condiciones porque no tienen "o".
+ */
+const VORTERIX_NPC: Condicion[] = [VORTERIX_DESPEDIDA, { con: ['mision4-completa'] }];
 
 /**
  * La vereda de Teatro Vorterix, a la derecha de la de Perrier (misión 3). Sin la misión 2
@@ -621,10 +649,22 @@ export const VEREDA_VORTERIX: DatosEscena = {
       cuerpo: { mitadAncho: 9, mitadFondo: 3 },
       si: EN_LA_FILA,
     },
-    // El S, al costado de la puerta de ARTISTAS, tomando aire.
-    { clave: 'el-s', textura: 'el-s', x: 250, y: 107, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: VORTERIX_CON_MISION },
-    // FAT sale a la vereda con El S después del cierre, para despedirse.
-    { clave: 'fat', textura: 'fat', x: 272, y: 108, cuerpo: { mitadAncho: 8, mitadFondo: 3 }, si: VORTERIX_DESPEDIDA },
+    // El S, al costado de la puerta de ARTISTAS, tomando aire, hasta el show.
+    { clave: 'el-s', textura: 'el-s', x: 250, y: 107, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: EN_LA_FILA },
+    // FAT sale a la vereda con El S después del cierre, para despedirse, y quedan de NPC: FAT
+    // quieto y El S caminando de ida y vuelta al lado.
+    ...VORTERIX_NPC.map(
+      (si): Personaje => ({
+        clave: 'el-s',
+        textura: 'el-s',
+        x: 250,
+        y: 107,
+        paseo: { xMin: 232, xMax: 258, velocidad: 7 },
+        cuerpo: { mitadAncho: 6, mitadFondo: 3 },
+        si,
+      }),
+    ),
+    ...VORTERIX_NPC.map((si): Personaje => ({ clave: 'fat', textura: 'fat', x: 272, y: 108, cuerpo: { mitadAncho: 8, mitadFondo: 3 }, si })),
   ],
   decorados: [
     // La farola al borde de la vereda (el pie, en y 116): tapa al jugador cuando pasa por detrás.
@@ -807,6 +847,11 @@ export const VEREDA_VORTERIX: DatosEscena = {
   camioneta: 'pasa',
   // Se revisan antes que las reglas de la misión: sin misión, la misión 3 no arranca.
   reglas: [
+    // FAT y El S, de NPC (después de la despedida y después de la misión 4).
+    ...VORTERIX_NPC.flatMap((si): Regla[] => [
+      { punto: 'fat', accion: 'hablar', si, respuesta: { npc: 'fat' } },
+      { punto: 'el-s', accion: 'hablar', si, respuesta: { npc: 'el-s' } },
+    ]),
     { punto: 'marquesina', accion: 'mirar', si: VORTERIX_SIN_MISION, respuesta: 'Hoy no hay nada. Habrá que volver otra noche.' },
     { punto: 'marquesina', accion: 'mirar', si: VORTERIX_DESPUES, respuesta: 'Hoy no hay nada. Habrá que volver otra noche.' },
     { punto: 'marquesina', accion: 'mirar', si: VORTERIX_DESPEDIDA, respuesta: 'Ya terminó todo. Qué nochecita.' },
@@ -924,6 +969,17 @@ export const VEREDA_MOLE_CLUB: DatosEscena = {
     // El encargado (genérico), en la puerta: no camina, solo gesticula al hablar.
     { clave: 'encargado', textura: 'encargado-mole', x: 164, y: 108, cuerpo: { mitadAncho: 7, mitadFondo: 3 } },
     { clave: 'peke', textura: 'peke', x: 186, y: 110, cuerpo: { mitadAncho: 6, mitadFondo: 3 }, si: MISION4_EN_MOLE },
+    // Después de la misión 4 (cuando el jugador ya se fue y volvió), El Peke queda de NPC:
+    // camina frente a la puerta, con el encargado. Nikola y la camioneta ya no están.
+    {
+      clave: 'peke',
+      textura: 'peke',
+      x: 186,
+      y: 110,
+      paseo: { xMin: 180, xMax: 232, velocidad: 9 },
+      cuerpo: { mitadAncho: 6, mitadFondo: 3 },
+      si: { con: ['mole-retirado'] },
+    },
     // Nikola, delante del primer portón, lejos de la puerta.
     { clave: 'nikola', textura: 'nikola', x: 104, y: 111, cuerpo: { mitadAncho: 7, mitadFondo: 3 }, si: MISION4_EN_MOLE },
   ],
@@ -998,6 +1054,8 @@ export const VEREDA_MOLE_CLUB: DatosEscena = {
   salidas: { izquierda: 'VeredaVorterix' },
   // Pasa recién cuando la de Abismal ya no está estacionada (la calle tiene que estar libre).
   camioneta: 'pasa',
+  // Después del show (y de su despedida, que es automática), El Peke habla como NPC.
+  reglas: [{ punto: 'peke', accion: 'hablar', si: { con: ['mision4-completa'] }, respuesta: { npc: 'peke' } }],
 };
 
 /**
@@ -1061,9 +1119,11 @@ export const PLAZA_MITRE: DatosEscena = {
   anclas: {},
   salidas: { derecha: 'EsquinaBunker' },
   salidasCerradas: { derecha: { si: { sin: [MARCA_PROLOGO] }, respuesta: 'Primero hablo con Loquillo.' } },
-  // Con todas las misiones cumplidas (la 4 es la última), Loquillo lo dice y el jugador festeja.
+  // Loquillo, de NPC, comenta la última misión cumplida y da la pista. Con todas cumplidas (la 4
+  // es la última), en lugar de la pista dice el final y el jugador festeja.
   reglas: [
-    { punto: 'loquillo', accion: 'hablar', si: { con: ['mision4-completa'] }, respuesta: { dialogo: 'loquillo-final' }, secuencia: 'festejo' },
+    { punto: 'loquillo', accion: 'hablar', si: { con: ['mision4-completa'] }, respuesta: { npc: 'loquillo' }, secuencia: 'festejo' },
+    { punto: 'loquillo', accion: 'hablar', si: { con: ['mision1-completa'] }, respuesta: { npc: 'loquillo' } },
   ],
 };
 
