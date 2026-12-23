@@ -76,6 +76,8 @@ const ESTILO = `
   .saludo b { color: #E8C46A; }
   .avance { font-size: 24px; color: #9A8FB0; margin: 8px 0 14px; }
   .grande { width: 360px; height: 64px; font-size: 32px; margin-bottom: 16px; }
+  /* La confirmación de Partida nueva es más larga: más chica, en una línea, dentro del botón. */
+  .grande.confirmar { font-size: 24px; white-space: nowrap; }
   .esquina { position: absolute; bottom: 28px; height: 52px; padding: 0 22px; font-size: 24px; font-weight: 400; }
   .esquina.izq { left: 32px; }
   .esquina.der { right: 32px; }
@@ -217,6 +219,7 @@ export class Inicio extends Phaser.Scene {
         if (!confirmar) {
           confirmar = true;
           boton.textContent = T.confirmarPartidaNueva;
+          boton.classList.add('confirmar');
           return;
         }
         reiniciarPartida();
