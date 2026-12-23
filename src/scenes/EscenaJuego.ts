@@ -25,6 +25,8 @@ import { TRANSITO, sortearVehiculo, vehiculosDe, type DatosVehiculo } from '../d
 import { menosMovimiento } from '../systems/preferencias';
 import { Camioneta, msHastaPoderPasar, registrarPasada } from './Camioneta';
 import { Vehiculo } from './Vehiculo';
+import { Gente, type Peaton } from './Gente';
+import { PASO_GENTE } from '../data/gente';
 
 /** Velocidad del jugador, en píxeles por segundo. */
 const VELOCIDAD = 260;
@@ -171,6 +173,10 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private quedan = new Set<string>();
   /** Quién está en la calle (un vehículo del tránsito o una camioneta): pasan de a uno. */
   private enLaCalle: string | null = null;
+  /** La gente y los perros que cruzan por el fondo de la vereda (null donde no pasan). */
+  private gente: Gente | null = null;
+  /** El que cruza y el jugador tocó: las acciones de la barra van para él (no se camina hacia él). */
+  private peatonElegido: Peaton | null = null;
 
   protected constructor(
     protected readonly datos: DatosEscena,
@@ -204,6 +210,8 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.enCharla = new Set();
     this.quedan = new Set();
     this.enLaCalle = null;
+    this.gente = null;
+    this.peatonElegido = null;
   }
 
   create() {
@@ -327,6 +335,18 @@ export abstract class EscenaJuego extends Phaser.Scene {
     }
     if (this.datos.camioneta === 'pasa') this.programarCamioneta();
     if (hayTransito) this.programarTransito();
+    // La gente y los perros, por el fondo de la vereda (data/gente.ts). No en interiores ni shows.
+    if (!this.datos.interior && PASO_GENTE.escenas.includes(this.datos.clave)) {
+      this.gente = new Gente(this, {
+        yPies: this.datos.zonaCaminable.yMin - 1,
+        puedeSalir: () => this.libre(),
+        alIrse: (peaton) => {
+          if (this.peatonElegido !== peaton) return;
+          this.peatonElegido = null;
+          if (!this.seleccionado) this.barra.setObjetivo(null);
+        },
+      });
+    }
     this.tocarMusicaFondo();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       detenerAmbiente();
@@ -337,7 +357,19 @@ export abstract class EscenaJuego extends Phaser.Scene {
     this.input.on('pointerdown', (puntero: Phaser.Input.Pointer, tocados: Phaser.GameObjects.GameObject[]) => {
       if (puntero.y >= ALTO_ESCENA || tocados.length > 0 || this.ocupado) return;
       this.avisoBorde = null;
+      // Lo de la escena ya ganó (tocados): si el toque cae sobre alguien que cruza, se lo elige.
+      const peaton = this.gente?.tocado(puntero.x, puntero.y);
+      if (peaton) {
+        const objeto = this.barra.objetoElegido;
+        this.elegirPeaton(peaton);
+        if (objeto) {
+          this.barra.elegirObjeto(null);
+          void this.actuar({ usar: objeto });
+        }
+        return;
+      }
       this.seleccionado = null;
+      this.peatonElegido = null;
       this.barra.elegirObjeto(null);
       this.barra.setObjetivo(null);
       this.caminarHacia(puntero.x, puntero.y);
@@ -1212,7 +1244,15 @@ export abstract class EscenaJuego extends Phaser.Scene {
   private soltarObjeto(objeto: string, x: number, y: number) {
     if (this.ocupado) return;
     const punto = this.puntos.find((q) => this.puntoActivo(q) && this.zonas.get(q.clave)?.getBounds().contains(x, y));
-    if (!punto) return;
+    if (!punto) {
+      // Sobre alguien que cruza: lo comenta, sin ir hacia él.
+      const peaton = this.gente?.tocado(x, y);
+      if (peaton) {
+        this.elegirPeaton(peaton);
+        void this.actuar({ usar: objeto });
+      }
+      return;
+    }
     this.seleccionar(punto, objeto);
     void this.actuar({ usar: objeto });
   }
@@ -1231,6 +1271,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /** Elige el punto y camina hasta él (para firmar con el marcador, al costado de la superficie). */
   private seleccionar(punto: PuntoInteres, objeto?: string | null) {
     this.seleccionado = punto;
+    this.peatonElegido = null;
     this.barra.setObjetivo(punto.nombre);
     const firma = objeto === 'marcador' ? this.datos.superficies?.find((s) => s.punto === punto.clave)?.acercarse : undefined;
     const destino = firma ? { x: firma.x * ESCALA, y: firma.y * ESCALA } : this.acercarseA(punto);
@@ -1240,6 +1281,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
   /** Suelta lo que estaba elegido en la escena (la barra vuelve a "Tocá algo…"). */
   protected soltarSeleccion() {
     this.seleccionado = null;
+    this.peatonElegido = null;
     this.barra.setObjetivo(null);
   }
 
@@ -1248,6 +1290,7 @@ export abstract class EscenaJuego extends Phaser.Scene {
    * y muestra la respuesta en viñetas.
    */
   private async actuar(accion: Accion) {
+    if (!this.seleccionado && this.peatonElegido) return this.actuarPeaton(this.peatonElegido, accion);
     const punto = this.seleccionado;
     if (!punto || this.ocupado) return;
     this.ocupado = true;
@@ -1311,6 +1354,33 @@ export abstract class EscenaJuego extends Phaser.Scene {
       const nombres = agregados.map((o) => OBJETOS[o]?.nombre ?? o).join(' y ');
       this.barra.mostrarMensaje(`Conseguiste ${nombres}. Tocá el objeto abajo y después dónde usarlo.`, 6000);
     }
+    this.ocupado = false;
+  }
+
+  /** Elige a uno de los que cruzan: la barra lo nombra, pero el jugador no camina hacia él. */
+  private elegirPeaton(peaton: Peaton) {
+    this.seleccionado = null;
+    this.peatonElegido = peaton;
+    this.barra.setObjetivo(peaton.datos.nombre);
+  }
+
+  /**
+   * Una acción sobre alguien que cruza (data/gente.ts): el jugador lo comenta desde donde está y
+   * el otro sigue de largo. No toca el avance ni las pistas.
+   */
+  private async actuarPeaton(peaton: Peaton, accion: Accion) {
+    if (this.ocupado) return;
+    this.ocupado = true;
+    const { frases } = peaton.datos;
+    const texto =
+      typeof accion !== 'string'
+        ? (OBJETOS[accion.usar]?.usarEnOtraCosa ?? RESPUESTA_USAR_POR_DEFECTO)
+        : accion === 'mirar'
+          ? frases[Math.floor(Math.random() * frases.length)]
+          : PASO_GENTE[accion];
+    // Si está quieto, se da vuelta para mirarlo.
+    if (this.ruta.length === 0) this.jugador.setFlipX(peaton.sprite.x < this.pies.x);
+    await this.dialogo(this.comoDialogo(texto));
     this.ocupado = false;
   }
 
