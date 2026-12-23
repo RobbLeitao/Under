@@ -225,12 +225,45 @@ Como el público incluye menores, la medición es anónima: los eventos no se as
 - **Permisos de personas y lugares:** cada músico y venue tiene que aceptar aparecer, idealmente por escrito.
 - **La hipótesis puede no cumplirse:** si la gente juega pero no escucha ni va a shows, la distribución o el formato pueden cambiar.
 - **Sustentabilidad:** a definir. Opciones: publicidad, compras dentro del juego o venta de espacios en el juego a comercios y venues.
-- **Cómo se juega en el celular:** a definir dentro del rediseño con más detalle (anotado por Rob el 1/12), pensando en la app instalada (el APK de Android, y después iOS, empaquetados con Capacitor), no en la web abierta desde el celular. Hay que decidir si el juego va vertical u horizontal, o si se adapta a los dos, según lo que más convenga. Hoy es horizontal: 1280x720, con la escena arriba y la barra de acciones abajo.
+- **Cómo se juega en el celular:** a definir dentro del rediseño con más detalle (anotado por Rob el 1/12), pensando en la app instalada (el APK de Android, y después iOS, empaquetados con Capacitor), no en la web abierta desde el celular. Hay que decidir si el juego va vertical u horizontal, o si se adapta a los dos, según lo que más convenga. Hoy es horizontal: 1280x720, con la escena arriba y la barra de acciones abajo. Pasa a ser una feature propia (23/12): el diseño mobile de cero, con controles, vistas y orientación, que después respetan las apps.
 - **La partida no pasa de un dispositivo a otro:** hoy se guarda solo en el dispositivo (`localStorage`), sin base de datos ni servidor. Quien juega en la web y después instala la app de Android arranca de cero, y si borra los datos del navegador o desinstala la app, pierde la partida. Es una mejora a futuro (anotada por Rob el 1/12). Hay dos caminos:
   - Un código o QR para pasar la partida de un dispositivo a otro, sin cuentas ni datos personales.
   - Guardar la partida en la nube, lo que pide cuentas o inicio de sesión y cuidar mucho qué se guarda, porque el público incluye menores.
 
   Al armar el APK, conviene pasar el guardado al almacenamiento propio de la app (Capacitor tiene uno), para que el sistema no lo borre al limpiar espacio.
+
+## El menú de inicio
+
+La pantalla que aparece al abrir el juego (decidido con Rob el 23/12). Fondo: el cielo del atardecer, la silueta real de Mar del Plata en pixel art (el Casino y el Hotel Provincial a la izquierda, las torres del centro y los edificios frente al mar) y la rambla, con el mar de noche abajo reflejando las ventanas. Arriba, el logo UNDER y “rock · metal · punk de Mar del Plata”. Diseño en el canvas: “Inicio”.
+
+- **La primera vez** (sin partida): “¿Cómo te llamás?”, el campo del nombre y Jugar, que lleva a la Plaza Mitre.
+- **Con partida guardada:** “¡Hola, {jugador}!”, una línea con el avance que cambia sola (por ejemplo “Misión 3 de 4 · en la vereda de Vorterix”, “Recién arrancás · en la Plaza Mitre” o “¡Terminaste las 4 misiones! · en Mole Club”), Continuar y Partida nueva. Partida nueva pide confirmación y borra el avance, no el nombre, como Empezar de nuevo.
+- **Siempre, en las esquinas de abajo:** Configuración y Créditos.
+- **Configuración:** Música (los temas de las bandas) y Efectos (los ruidos del juego) por separado, Menos movimiento (frena los flashes, los skaters y el tránsito; arranca en Sí si el dispositivo ya lo pide) y cambiar el nombre. La pausa también pasa a tener Música y Efectos por separado.
+- **Créditos:** los mismos de la pantalla final, sin la foto.
+
+## La pantalla final y los créditos
+
+Al terminar el juego, después del festejo con Loquillo en la Plaza Mitre (decidido con Rob el 23/12). Diseño en el canvas: “Pantalla final”.
+
+1. **Se juntan:** todos los personajes caminan hacia el medio de la plaza y arman la foto. Atrás, Raulo, Nube, FAT, El S, Yakaré y Jota; adelante, el perro, Nikola, Loquillo, el jugador y El Peke.
+2. **Flash:** un solo destello de cámara, corto y sin llegar al blanco total. Con Menos movimiento no hay destello.
+3. **Foto congelada:** la imagen queda quieta unos 5 segundos con un marco de polaroid y el epígrafe “{jugador} y la escena under · Mar del Plata”.
+4. **Créditos:** la foto se oscurece y los créditos suben solos sobre ella. Se aceleran al tocar y tienen Saltar.
+5. **Al final:** “¡Gracias por jugar, {jugador}!”, la foto y los botones Guardar la foto (la baja como imagen), Ver créditos y Volver al inicio.
+
+**Créditos** (borrador):
+
+- Idea y dirección: Rob Leitao.
+- Diseño, arte y guion: Rob Leitao, con Claude.
+- Desarrollo: Rob Leitao, con Claude Code.
+- Las bandas: Orate, «Psicopata (El Loco de la Ruta)»; Exiliado, «El Hombre en el Cuadro»; Avtomata, «Arruinado»; Kainoas, «Magnética»; Abismal, «La ceguera del engaño».
+- Los lugares: Vinoteca Perrier, Teatro Vorterix Mar del Plata, Mole Club, El Bunker · Estudio y Salas de Ensayo, Plaza Mitre.
+- La gente de la escena: Nikola (Orate), Jota (Exiliado), El S (Avtomata), FAT (Kainoas), El Peke (Abismal), Raulo y Nube (Vinoteca Perrier), Yakaré (Vorterix).
+- Y vos: {jugador}.
+- Cierre: “Las bandas existen. Andá a verlas en vivo.”
+
+El kiosquero no está en la foto porque solo existe como silueta detrás del mostrador. Compartir la foto en redes queda para las apps.
 
 ## Personajes después de su misión (NPC)
 

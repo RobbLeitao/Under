@@ -253,6 +253,37 @@ Una app del Phone que se abre a pantalla completa. Diseño en el canvas, en los 
   - **En el diseño:** el colectivo va por arriba hacia la derecha (unas 18 unidades por segundo), el auto por arriba hacia la izquierda (36 por segundo) y la camioneta de Nube por la costanera hacia la izquierda (23 por segundo).
   - **Sin movimiento:** se quedan quietos con `prefers-reduced-motion`.
 
+## El menú de inicio
+
+Bocetos en `assets/bocetos/inicio-*.png`; tableros "Inicio" del canvas.
+
+- **Fondo:**
+  - Cielo en cinco franjas planas, igual que hoy.
+  - La silueta de Mar del Plata, `public/assets/inicio/skyline.svg` (320x44, a x4: 1280x176, en y 224). Tiene el Casino y el Hotel Provincial a la izquierda, las torres del centro y la rambla con faroles. Las ventanas encendidas son `#E8C46A`.
+  - Debajo, de y 400 a 720, el mar de noche `#15131A`, con líneas `#2B1D3A` cada 4 unidades y reflejos cortos de ventanas que se apagan hacia abajo (opacidad de 0,22 a 0,04).
+- **Logo:** "UNDER" en Pixelify Sans bold de 176 px, `#E8C46A` con sombra dura de 8 px `#15131A`, centrado en y 160. Debajo, el lema en 32 px `#F4EFE6`, con sombra de 3 px.
+- **Columna central:** arranca en y 420.
+  - Primera vez: la etiqueta, el campo de 520x72 y Jugar.
+  - Con partida: el saludo (40 px), la línea de avance (24 px, `#9A8FB0`), Continuar (360x64, dorado) y Partida nueva (360x64, `#241F2E` con borde `#3A3348`).
+- **Esquinas de abajo:** Configuración (a 32 px de la izquierda) y Créditos (a 32 px de la derecha), de 52 px de alto y 28 px del borde de abajo.
+- **Configuración:** panel de 600 px de ancho, con fondo `#1C1924`, borde dorado de 6 px y sombra dura, sobre el inicio oscurecido al 70 %. Los interruptores Sí/No son dos celdas: la elegida dorada con texto oscuro, la otra `#241F2E` con texto `#9A8FB0`.
+
+## La pantalla final
+
+Bocetos en `assets/bocetos/final-*.png`; tablero animado "Pantalla final" del canvas.
+
+- **Se juntan** (unos 3 s): sobre la Plaza Mitre, cada uno camina con su hoja `-camina` hasta su lugar. Las x son en unidades de la escena y entre paréntesis van los pies:
+  - Atrás: Raulo 100 (112), Nube 124 (111), FAT 150 (112), El S 196 (111), Yakaré 220 (112), Jota 246 (112, con `jota-publico`).
+  - Adelante: el perro 76 (130, mirando a la derecha), Nikola 110 (129), Loquillo 140 (130), el jugador 170 (131), El Peke 202 (130).
+  - Todos terminan mirando a cámara: el cuadro quieto.
+- **Flash:** blanco al 80 % que sube en 0,15 s y baja en 0,5 s. Es uno solo, y no hay con `prefers-reduced-motion` ni con Menos movimiento.
+- **Foto congelada** (unos 5 s): un marco `#F4EFE6` de 16 px alrededor de la escena y, en la franja de abajo (los 160 px de la barra), el epígrafe "{jugador} y la escena under · Mar del Plata" en 36 px `#2B1D3A`.
+- **Créditos:** la foto se oscurece con `#0B0810` al 78 % en 1,5 s y los créditos suben solos, centrados.
+  - Rubros en 24 px `#9A8FB0` y nombres en 30 px `#F4EFE6`, con las bandas en dorado.
+  - Arriba, "UNDER" de 96 px y el lema.
+  - Se aceleran al tocar y tienen "Saltar ›" abajo a la derecha.
+- **Al final:** "¡Gracias por jugar, {jugador}!" (44 px, dorado) y la foto en una polaroid apenas torcida (−1,2°). Abajo, Guardar la foto (dorado), Ver créditos y Volver al inicio. Guardar la foto baja un PNG con la foto y su epígrafe.
+
 ## Interfaz
 
 - **Botón de pistas:** arriba a la derecha, a la izquierda de la pausa, del mismo tamaño (56x56) y con borde dorado `#E8C46A`. Lleva una lamparita amarilla en pixel art (10x11 unidades, a x4). Si pasa un minuto sin avanzar, titila una vez, suave. Boceto en el tablero "Botón de pistas" del canvas.
