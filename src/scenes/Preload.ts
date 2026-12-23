@@ -3,6 +3,7 @@ import { CAJA_LOGO, ESCALA } from '../config';
 import { ANIMACIONES } from '../data/animaciones';
 import { BANDAS } from '../data/bandas';
 import { OBJETOS } from '../data/objetos';
+import { GENTE } from '../data/gente';
 import { VEHICULOS } from '../data/transito';
 import { inventario } from '../systems/inventario';
 import { iniciarEstado, reiniciarPartida } from '../systems/estado';
@@ -155,6 +156,14 @@ export class Preload extends Phaser.Scene {
         frameHeight: a.alto * ESCALA,
       });
     }
+    // La gente y los perros (data/gente.ts): el cuadro quieto y la hoja de caminar, del mismo tamaño.
+    for (const p of GENTE) {
+      this.load.svg(p.textura, `assets/sprites/${p.textura}.svg`, { width: p.ancho * ESCALA, height: p.alto * ESCALA });
+      this.load.spritesheet(`${p.textura}-camina`, `assets/sprites/anim/${p.textura}-camina.png`, {
+        frameWidth: p.ancho * ESCALA,
+        frameHeight: p.alto * ESCALA,
+      });
+    }
     for (const banda of Object.values(BANDAS)) {
       if (banda.logo) this.load.image(`logo-original-${banda.clave}`, `assets/logos/${banda.logo}`);
     }
@@ -174,6 +183,16 @@ export class Preload extends Phaser.Scene {
         key: a.clave,
         frames: this.anims.generateFrameNumbers(a.clave, { start: 0, end: a.cuadros - 1 }),
         frameRate: a.fps,
+        repeat: -1,
+      });
+    }
+    for (const p of GENTE) {
+      const clave = `${p.textura}-camina`;
+      if (this.anims.exists(clave)) continue;
+      this.anims.create({
+        key: clave,
+        frames: this.anims.generateFrameNumbers(clave, { start: 0, end: 3 }),
+        frameRate: 1000 / p.msCuadro,
         repeat: -1,
       });
     }
